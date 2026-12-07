@@ -37,15 +37,15 @@
   .steps li::before { content:counter(step); flex:none; width:30px; height:30px; border-radius:50%; background:var(--accent); color:var(--on-accent); font-weight:800; font-size:14px; display:grid; place-items:center; }
   .steps b { display:block; font-size:15px; font-weight:700; line-height:1.25; }
   .sdesc { display:block; font-size:13px; line-height:1.35; color:var(--hero-muted2); }
-  .trust { display:flex; flex-direction:row; align-items:center; align-self:start; gap:14px; max-width:270px; margin:16px 0; padding:16px 22px; border-radius:16px; background:var(--panel); color:#fff; }
-  .tbadge { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#f0589a,#8a3ee0); display:grid; place-items:center; flex:none; }
-  .tbadge svg { width:22px; height:22px; }
-  .trust b { display:block; font-size:19px; font-weight:800; line-height:1.2; text-wrap:balance; }
+  .trust { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:14px; max-width:270px; margin:16px 0; padding:24px 28px; border-radius:18px; background:var(--panel); color:#fff; }
+  .tbadge { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#f0589a,#8a3ee0); display:grid; place-items:center; flex:none; }
+  .tbadge svg { width:28px; height:28px; }
+  .trust b { display:block; font-size:24px; font-weight:800; line-height:1.2; text-wrap:balance; }
   @media (max-width: 1100px) { .steps { grid-template-columns:1fr; } }
   @media (max-width: 900px) {
     header { grid-template-columns:1fr; }
     .hmain { padding:22px 0 16px; }
-    .trust { align-self:stretch; max-width:none; margin:0 0 16px; padding:16px; border-radius:14px; }
+    .trust { flex-direction:row; align-items:center; max-width:none; margin:0 0 16px; padding:16px; border-radius:14px; }
     .trust b { font-size:17px; }
   }
   @media (max-width: 600px) {
@@ -57,7 +57,7 @@
   body.working .hmain { padding-top:0; padding-bottom:0; flex-direction:row; align-items:center; }
   body.working h1 { font-size:20px; }
   body.working .tag, body.working .steps { display:none; }
-  body.working .trust { align-self:stretch; max-width:none; gap:10px; margin:8px 0; padding:0 18px; border-radius:12px; }
+  body.working .trust { flex-direction:row; align-items:center; max-width:none; gap:10px; margin:8px 0; padding:0 18px; border-radius:12px; }
   body.working .tbadge { width:28px; height:28px; }
   body.working .tbadge svg { width:15px; height:15px; }
   body.working .trust b { font-size:14px; white-space:nowrap; }
