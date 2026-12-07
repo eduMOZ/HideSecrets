@@ -6,8 +6,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- No-send rule, enforced by the browser: the page cannot reach any other site.
-     Only its own address is allowed, to load the image text reader (ocr/ folder). -->
+<!-- Safety net, enforced by the browser: requests, images and forms to other sites are blocked. Only the page's own
+     address is allowed, to load the image text reader (ocr/ folder). It is not a complete guarantee (tested in Chromium):
+     the page can still reach its own address, and the rule does not stop a navigation to another address. So the page's
+     own code must never send anything, and the interface must not claim more than this. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'">
 <title>HideSecrets</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -39,14 +41,12 @@
   .tbadge { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#f0589a,#8a3ee0); display:grid; place-items:center; flex:none; }
   .tbadge svg { width:28px; height:28px; }
   .trust b { display:block; font-size:clamp(20px,1.7vw,28px); font-weight:800; line-height:1.2; }
-  .tsub { display:block; font-size:15px; line-height:1.5; color:rgb(255 255 255 / .88); }
   @media (max-width: 1100px) { .steps { grid-template-columns:1fr; } }
   @media (max-width: 900px) {
     header { grid-template-columns:1fr; }
     .hmain { padding:22px 16px; }
     .trust { flex-direction:row; align-items:center; padding:16px; }
     .trust b { font-size:17px; }
-    .tsub { font-size:13px; }
   }
   @media (max-width: 600px) {
     .brand { align-items:flex-start; gap:12px; }
@@ -64,7 +64,6 @@
   body.working .tbadge { width:28px; height:28px; }
   body.working .tbadge svg { width:15px; height:15px; }
   body.working .trust b { font-size:14px; }
-  body.working .tsub { display:none; }
   @media (max-width: 600px) { body.working .trust b { display:none; } body.working .trust { padding:0 14px; } }
   body.working #work { height:calc(100vh - 88px); scroll-margin-top:60px; }
   @media (max-width:800px) { body.working #work { height:auto; } }
@@ -185,7 +184,7 @@
   </div>
   <aside class="trust" role="note">
     <span class="tbadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
-    <div><b>Nothing leaves your browser</b><span class="tsub">A security rule stops this page from contacting any site.</span></div>
+    <div><b>Nothing leaves your browser</b></div>
   </aside>
 </header>
 <main>

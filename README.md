@@ -208,7 +208,7 @@ HideSecrets works without any settings. To make it recognize the product you ins
 
 ## Privacy
 
-- A browser security rule (Content-Security-Policy) forbids the page from contacting any other site. Only its own address is allowed, to load the OCR engine from the `ocr/` folder.
+- The page contains no code that sends your files or text anywhere. As a safety net, a browser security rule (Content-Security-Policy) blocks requests, images and forms to other sites. It is not a complete guarantee: the page may still contact its own address (used to load the OCR engine from the `ocr/` folder), and the rule does not stop a navigation to another address. That is why the check below matters, and why a local copy is the way to be sure of the exact code that runs.
 - No file is sent and no data is stored. Only the masking level, the categories and the two lists of words (to always mask, to never mask) are remembered, in your browser.
 - Exported images are re-encoded, which strips their metadata (EXIF).
 
