@@ -2126,8 +2126,9 @@ function nearSecretName(name) {
   return name.toLowerCase().split(/[_.-]+/).some(function (p) { return p.length >= 5 && NEAR_SECRET_WORDS.some(function (w) { return off1(p, w); }); });
 }
 function regionsFromOcr(lines, opts) {
-  // OCR junk: a word of low confidence with no letter or digit pair, or one letter repeated ("©", "~", "EEE" read on a border)
-  lines = lines.map(function (ws) { return ws.filter(function (w) { return !(typeof w.conf === 'number' && (w.conf < 30 && !/[\p{L}\d]{2}/u.test(w.text) || w.conf < 40 && /^(.)\1*$/u.test(w.text))); }); })
+  // OCR junk: a word of low confidence with no letter or digit pair, or one letter repeated ("©", "~", "EEE" read on a border),
+  // or a box far wider than its letters (over three line heights each: "us:" boxed over 800 px of a blank panel)
+  lines = lines.map(function (ws) { return ws.filter(function (w) { return !(typeof w.conf === 'number' && (w.conf < 30 && !/[\p{L}\d]{2}/u.test(w.text) || w.conf < 40 && /^(.)\1*$/u.test(w.text) || w.conf < 60 && w.bbox.x1 - w.bbox.x0 > 3 * w.text.length * (w.bbox.y1 - w.bbox.y0))); }); })
     .filter(function (ws) { return ws.length; });
   // The OCR also reads specks on borders and blank panels as lines of one or two characters ("5 ... 5", "= |"), spread across the
   // whole image. Beside a real row they join it into one row that spans the panels, and the row is then cut away from its neighbours:
