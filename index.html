@@ -1899,20 +1899,28 @@ function ocrText(lines, tight) {
   });
   return { text: text, spans: spans };
 }
-// Where characters a to z (text positions) of a word lie in the image. From the OCR's box of each character when it gave
-// them: those boxes are approximate (a few pixels short at times), so the mask reaches up to one character beyond the
-// edge, never past the next character. And from the average width of the word's characters, with one and a half
-// characters of margin (narrow letters such as "i", "/" or "." shift that estimate in a proportional font). The mask
-// covers both, as either can be wrong.
-function spanX(sp, a, z) {
-  var len = sp.e - sp.s, cw = (sp.b.x1 - sp.b.x0) / len, i = a - sp.s, j = z - sp.s, x0, x1;
+// Where characters a to z (text positions) of a word lie in the image: [left, right, tight]. From the OCR's box of each
+// character when it gave them: those boxes are approximate (a few pixels short at times), so the mask reaches up to one
+// character beyond the edge, never past the next character. And from the average width of the word's characters, with one
+// and a half characters of margin (narrow letters such as "i", "/" or "." shift that estimate in a proportional font). The
+// mask covers both, as either can be wrong.
+// One exception, on the left: a value that starts after a delimiter inside a word (customer_name="Camille, id=42, user:jane)
+// has nothing of itself before that delimiter, and the label there should stay readable. When the two estimates agree on
+// where it starts (within half a character: a fixed-width font, a clean reading), the mask starts half a character before
+// it ("tight"). Anywhere else the wide margin stays: a value the detector picked up late (a "0" read as "O" before a date)
+// may have more of itself on the left.
+var VALUE_AFTER = /["'=:\[{<>,;|&?\/]/;   // not an opening parenthesis or a backslash: either can open the value itself, (089) 123456 or DOMAIN\user
+function spanX(sp, a, z, before) {
+  var len = sp.e - sp.s, cw = (sp.b.x1 - sp.b.x0) / len, i = a - sp.s, j = z - sp.s, x0, x1, tight = false;
   x0 = sp.b.x0 + cw * i - (i ? cw * 1.5 : 0);
   x1 = sp.b.x0 + cw * j + (j < len ? cw * 1.5 : 0);
   if (sp.sy) {   // the union of both: the character boxes can be far off in a long word read badly
     x0 = Math.min(x0, i ? Math.max(sp.sy[i - 1][0], sp.sy[i][0] - cw) : sp.b.x0);
     x1 = Math.max(x1, j < len ? Math.min(sp.sy[j][1], sp.sy[j - 1][1] + cw) : sp.b.x1);
+    var avg0 = sp.b.x0 + cw * i;
+    if (i && VALUE_AFTER.test(before) && Math.abs(sp.sy[i][0] - avg0) <= 0.5 * cw) { x0 = Math.min(avg0, sp.sy[i][0]) - 0.5 * cw; tight = true; }
   }
-  return [Math.max(sp.b.x0, x0), Math.min(sp.b.x1, x1)];
+  return [Math.max(sp.b.x0, x0), Math.min(sp.b.x1, x1), tight];
 }
 // A form's label standing alone: "Kennwort", "API-Schlüssel", "Gerätename" (its value is the next text on the row)
 var FORM_LABEL_RE = new RegExp('^(?:' + ['secret', 'userLabel', 'deviceLabel', 'dob', 'address', 'idDoc', 'idSpaced', 'serial', 'cvv', 'expiry', 'personLabel', 'recovery', 'pin', 'accessCode']
@@ -2163,13 +2171,18 @@ function regionsFromOcr(lines, opts) {
       spans.forEach(function (sp) {
         var a = Math.max(d.start, sp.s), z = Math.min(d.end, sp.e);
         if (a >= z) return;
-        var x = spanX(sp, a, z), L = byLine[sp.line], cw = (sp.b.x1 - sp.b.x0) / Math.max(1, sp.e - sp.s);
-        if (!L) byLine[sp.line] = { x0: x[0], x1: x[1], y0: sp.b.y0, y1: sp.b.y1, cw: cw };
-        else { L.x0 = Math.min(L.x0, x[0]); L.x1 = Math.max(L.x1, x[1]); L.y0 = Math.min(L.y0, sp.b.y0); L.y1 = Math.max(L.y1, sp.b.y1); }
+        var x = spanX(sp, a, z, a > sp.s ? text.charAt(a - 1) : ''), L = byLine[sp.line], cw = (sp.b.x1 - sp.b.x0) / Math.max(1, sp.e - sp.s);
+        if (!L) byLine[sp.line] = { x0: x[0], x1: x[1], tight: x[2], y0: sp.b.y0, y1: sp.b.y1, cw: cw };
+        else {
+          if (x[0] < L.x0) { L.x0 = x[0]; L.tight = x[2]; }
+          L.x1 = Math.max(L.x1, x[1]); L.y0 = Math.min(L.y0, sp.b.y0); L.y1 = Math.max(L.y1, sp.b.y1);
+        }
       });
       Object.keys(byLine).forEach(function (k) {
-        var L = byLine[k], pad = Math.max(2, (L.y1 - L.y0) * 0.15), px = Math.max(pad, L.cw);   // the OCR's box can miss part of a first or last letter (a whole "V" at times)
-        var r = { x: L.x0 - px, y: L.y0 - pad, w: L.x1 - L.x0 + 2 * px, h: L.y1 - L.y0 + 2 * pad, type: d.type, value: d.value, key: d.key, checked: true, sens: d.sens, line: +k };
+        // the OCR's box can miss part of a first or last letter (a whole "V" at times): a character of margin on both sides,
+        // except at a tight start (see spanX), where the value is known to start there
+        var L = byLine[k], pad = Math.max(2, (L.y1 - L.y0) * 0.15), px = Math.max(pad, L.cw), px0 = L.tight ? pad : px;
+        var r = { x: L.x0 - px0, y: L.y0 - pad, w: L.x1 - L.x0 + px0 + px, h: L.y1 - L.y0 + 2 * pad, type: d.type, value: d.value, key: d.key, checked: true, sens: d.sens, line: +k };
         // the second reading adds only what the first did not already cover
         if (pass && out.slice(0, first).some(function (q) { return q.x <= r.x + 1 && q.x + q.w >= r.x + r.w - 1 && q.y <= r.y + 1 && q.y + q.h >= r.y + r.h - 1; })) return;
         out.push(r);
