@@ -23,44 +23,40 @@
   * { box-sizing:border-box; }
   html { scrollbar-gutter:stable; }   /* the page does not shift when the scrollbar appears */
   body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
-  /* Header: a light gradient with the fox, the title and the steps; the privacy promise in a dark panel as tall as the header */
-  header { display:grid; grid-template-columns:minmax(0,1fr) clamp(300px,26vw,520px); background:var(--hero-bg); color:var(--hero-ink); border-bottom:1px solid var(--hero-line); }
-  .hmain { min-width:0; padding:28px 40px 28px max(16px, calc((100vw - 1440px) / 2 + 16px)); display:flex; flex-direction:column; justify-content:space-between; gap:20px; }
-  .brand { display:flex; align-items:center; gap:20px; }
-  .logo { width:116px; height:auto; flex:none; }
-  @media (prefers-color-scheme: dark) { .logo { filter:drop-shadow(0 0 1px rgb(255 255 255 / .6)) drop-shadow(0 0 7px rgb(185 160 245 / .4)); } }   /* the dark hair and sweater need an edge on a dark header */
+  /* Header: a light gradient with the title and the steps; the privacy promise in a dark card on the right. The header uses the
+     same column as <main> (1440 px, 16 px sides, in % so the scrollbar is not counted): the title lines up with the left edge of
+     the cards below, and the dark card with their right edge, at every window width */
+  header { display:grid; grid-template-columns:minmax(0,1fr) clamp(300px,26vw,520px); padding:0 max(16px, calc((100% - 1440px) / 2 + 16px)); background:var(--hero-bg); color:var(--hero-ink); border-bottom:1px solid var(--hero-line); }
+  .hmain { min-width:0; padding:28px 40px 28px 0; display:flex; flex-direction:column; justify-content:space-between; gap:20px; }
   h1 { margin:0; font-size:38px; line-height:1.1; font-weight:800; letter-spacing:-.5px; color:var(--hero-title); }
   header p { margin:0; color:var(--hero-muted); }
-  .tag { margin-top:6px !important; font-size:17px; line-height:1.45; }
+  .tag { margin-top:6px !important; font-size:17px; line-height:1.45; text-wrap:balance; }
   .steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; counter-reset:step; }
   .steps li { counter-increment:step; display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:14px; background:var(--glass); border:1px solid var(--hero-line); }
   .steps li::before { content:counter(step); flex:none; width:30px; height:30px; border-radius:50%; background:var(--accent); color:var(--on-accent); font-weight:800; font-size:14px; display:grid; place-items:center; }
   .steps b { display:block; font-size:15px; font-weight:700; line-height:1.25; }
   .sdesc { display:block; font-size:13px; line-height:1.35; color:var(--hero-muted2); }
-  .trust { display:flex; flex-direction:column; justify-content:center; gap:14px; padding:32px 36px; background:var(--panel); color:#fff; }
+  .trust { display:flex; flex-direction:column; justify-content:center; gap:14px; margin:16px 0; padding:24px 32px; border-radius:18px; background:var(--panel); color:#fff; }
   .tbadge { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#f0589a,#8a3ee0); display:grid; place-items:center; flex:none; }
   .tbadge svg { width:28px; height:28px; }
   .trust b { display:block; font-size:clamp(20px,1.7vw,28px); font-weight:800; line-height:1.2; }
   @media (max-width: 1100px) { .steps { grid-template-columns:1fr; } }
   @media (max-width: 900px) {
     header { grid-template-columns:1fr; }
-    .hmain { padding:22px 16px; }
-    .trust { flex-direction:row; align-items:center; padding:16px; }
+    .hmain { padding:22px 0 16px; }
+    .trust { flex-direction:row; align-items:center; margin:0 0 16px; padding:16px; border-radius:14px; }
     .trust b { font-size:17px; }
   }
   @media (max-width: 600px) {
-    .brand { align-items:flex-start; gap:12px; }
-    .logo { width:76px; }
     h1 { font-size:28px; }
     .tag { font-size:14.5px; }
   }
   /* Once files are loaded: a compact bar that stays on screen */
   body.working header { position:sticky; top:0; z-index:20; grid-template-columns:minmax(0,1fr) auto; height:56px; box-shadow:0 1px 6px rgb(0 0 0 / .12); }
   body.working .hmain { padding-top:0; padding-bottom:0; flex-direction:row; align-items:center; }
-  body.working .logo { width:40px; }
   body.working h1 { font-size:20px; }
   body.working .tag, body.working .steps { display:none; }
-  body.working .trust { flex-direction:row; align-items:center; gap:10px; padding:0 22px; }
+  body.working .trust { flex-direction:row; align-items:center; gap:10px; margin:8px 0; padding:0 18px; border-radius:12px; }
   body.working .tbadge { width:28px; height:28px; }
   body.working .tbadge svg { width:15px; height:15px; }
   body.working .trust b { font-size:14px; }
@@ -169,12 +165,9 @@
 <body>
 <header>
   <div class="hmain">
-    <div class="brand">
-      <img class="logo" src="assets/logo.png" alt="" width="116" height="116">
-      <div>
-        <h1>HideSecrets</h1>
-        <p class="tag">Mask secrets and personal data before you share a log, a network capture, a screenshot or a support bundle.</p>
-      </div>
+    <div>
+      <h1>HideSecrets</h1>
+      <p class="tag">Sanitize logs, network captures, screenshots and support bundles: mask secrets and personal data before you share them.</p>
     </div>
     <ol class="steps">
       <li><div><b>Drop or paste</b><span class="sdesc">logs, configuration, archives, screenshots</span></div></li>

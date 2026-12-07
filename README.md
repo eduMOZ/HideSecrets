@@ -302,7 +302,7 @@ The tool helps you review; it does not guarantee that nothing is left. Always ch
 ```text
 index.html          the page: interface, detection engine and archive reader (inside <script id="engine">)
 config.example.js   example product settings (copy to config.local.js, which is not published)
-assets/               the logo (header) and the page icons
+assets/             the page icons
 ocr/                Tesseract.js OCR engine and language data (English, French, German), with their licenses
 examples/           invented test data: cases/ (one subject per file, checked by the tests) and demo/ (a realistic batch to drop on the page)
 tests/verify.js     checks the engine against the test data, the leak corpora and the OCR replays
@@ -319,9 +319,9 @@ LICENSE             Mozilla Public License 2.0
 
 The `ocr/` folder contains [Tesseract.js](https://github.com/naptha/tesseract.js) and [tesseract.js-core](https://github.com/naptha/tesseract.js-core) 7.0.0, plus the English, French and German language data from [tessdata_fast](https://github.com/tesseract-ocr/tessdata). They are redistributed unchanged under the [Apache License 2.0](ocr/LICENSE). See [`ocr/NOTICE.md`](ocr/NOTICE.md) for the details and the notices of the small libraries they bundle.
 
-## The logo
+## The page icon
 
-`assets/logo.png` is the logo of the project, shown in the header. The page icon (`assets/favicon.svg`, `assets/favicon-48.png`, `assets/apple-touch-icon.png`) is the same drawing on a soft background. Replace these files to change them.
+The header has no logo. The icon shown in the browser tab (`assets/favicon.svg`, `assets/favicon-48.png`, `assets/apple-touch-icon.png`) is a plain violet padlock. Replace these files to change it.
 
 ## License
 
