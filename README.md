@@ -1,6 +1,6 @@
 # HideSecrets
 
-Mask the secrets and sensitive data in a log, a HAR file, text copied from a console, or a batch of screenshots **before** you share them with colleagues or hand them to an AI assistant. Everything happens in your browser: the page cannot send anything over the Internet.
+Sanitize logs: mask the secrets and sensitive data in a log, a HAR file, text copied from a console, or a batch of screenshots **before** you share them with colleagues or hand them to an AI assistant. Everything happens in your browser: nothing you drop or paste is sent anywhere.
 
 **Try it now, nothing to install: <https://edumoz.github.io/HideSecrets/>** (the page is served by GitHub Pages, screenshots included). GitHub serves the page; the files you drop and the text you paste stay in your browser. That online copy has no [product settings](#product-settings-optional), and it is made for a computer with a mouse (see [Known limitations](#known-limitations)). To recognize your own product, or to be sure of the exact code that runs, use a local copy: see [Getting started](#getting-started).
 
