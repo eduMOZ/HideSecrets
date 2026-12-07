@@ -265,6 +265,66 @@ async function archiveTests() {
     eq('columns: the address is masked, the side panel is not', [covered(cr, 40, 20, '18 Beispielgasse, Wohnung 4'), covered(cr, 40, 972, '4.12.3'), covered(cr, 70, 900, 'HTTP-Status 200')], [true, false, false]);
   }
 
+  // ---------- Screenshot masks: where a mask starts on a label="value" line ----------
+  // The OCR reads customer_name="Camille as one word, so the mask starts inside that word. It must start at the value: the label
+  // stays readable (over-masking hides what the line is about) and the whole value is covered (a leak otherwise).
+  {
+    const R = require('./lib/replay');
+    const H = 26, X = 20;   // line height, left margin
+    // A word as the OCR gives it. adv: the width of a character cell. With boxes, each character has its own box, a little inside its
+    // cell (a glyph is 4 px narrower than its cell), as the OCR's boxes are.
+    const wordAt = (text, x0, y, adv, noBoxes) => {
+      let x = x0;
+      const syms = [...text].map((ch) => { const b = [x + 2, x + adv(ch) - 2]; x += adv(ch); return b; });
+      return { text, bbox: { x0, x1: x, y0: y, y1: y + H }, conf: 90, ...(noBoxes ? {} : { syms }) };
+    };
+    // The words of  label="value"  (cut at the spaces of the value), and where the label, its "=" and the value stand
+    const lineOf = (label, value, y, adv, noBoxes) => {
+      const words = [], at = {};
+      let x = X;
+      (label + '="' + value + '"').split(' ').forEach((p) => { const w = wordAt(p, x, y, adv, noBoxes); words.push(w); x = w.bbox.x1 + adv(' '); });
+      const width = (s) => [...s].reduce((n, ch) => n + adv(ch), 0);
+      return { words, y, label1: X + width(label), eq1: X + width(label + '='), value0: X + width(label + '="'), value1: X + width(label + '="' + value) };
+    };
+    const mono = () => 16;
+    const prop = (ch) => ('iljtfr.:"=,;'.includes(ch) ? 7 : 'mwMW@'.includes(ch) ? 24 : 16);   // narrow and wide letters, as in a proportional font
+    const ROWS = [['customer_name', 'Camille Exemple'], ['email', 'camille.exemple@example.com'], ['phone_fr', '+33 1 99 00 12 34'], ['gps', '48.8566, 2.3522']];
+    // keep: what must stay visible before the value: the label and its "=" (none: only the value is checked)
+    const check = (name, adv, noBoxes, keep) => {
+      const lines = ROWS.map(([l, v], i) => lineOf(l, v, 10 + 40 * i, adv, noBoxes));
+      const rects = ctx.regionsFromOcr(lines.map((l) => l.words), { sensitive: true }).map((r) => ctx.pixelRect(r, 4000, 4000));
+      const box = (l, x0, x1) => ({ x0: Math.round(x0), y0: l.y, x1: Math.round(x1), y1: l.y + H });
+      eq(name, lines.map((l) => ({
+        value: R.uncovered(box(l, l.value0 + 3, l.value1 - 3), rects) === 0,           // every letter of the value is under a mask
+        label: !keep || R.coveredShare(box(l, X, l.eq1), rects) === 0                   // the label and its "=" are not
+      })), lines.map(() => ({ value: true, label: true })));
+    };
+    check('mask start: with the box of each character, label and "=" stay visible', mono, false, true);
+    // Only a start that the character boxes confirm is tight. Without them, or with narrow and wide letters that move the average
+    // width off, the wide margin stays, and the whole value is covered.
+    check('mask start: without the box of each character, the whole value is covered', mono, true);
+    check('mask start: a proportional font, the whole value is covered', prop, false);
+    check('mask start: a proportional font, average width only', prop, true);
+    // A value the detector picks up late (a "0" read as "O" before a date) may have more of itself on its left: after a letter, the
+    // wide margin stays, so the "O" is covered too
+    const date = [[wordAt('geboren', 20, 10, mono), wordAt('am', 20 + 16 * 8, 10, mono), wordAt('O7.12.1988', 20 + 16 * 11, 10, mono)]];
+    const dr = ctx.regionsFromOcr(date, { sensitive: true }).map((r) => ctx.pixelRect(r, 4000, 4000));
+    eq('mask start: after a letter the wide margin stays', R.uncovered({ x0: 20 + 16 * 11 + 2, y0: 10, x1: 20 + 16 * 21 - 2, y1: 10 + H }, dr) === 0, true);   // from the left edge of the "O"
+
+    // The OCR also reads junk on blank space, here "us:" in a box 820 px wide. Glued to the line above it, it ended that line with a
+    // colon, and the next line (taken for a password on its own line) was masked with its label (api_key=").
+    const g = (text, x0, y0, x1, y1, conf) => ({ text, bbox: { x0, x1, y0, y1 }, conf });
+    const junk = [
+      [wordAt('password="DemoOnly!River729"', 30, 772, mono)],
+      [g('a', 601, 786, 644, 805, 14), g('us:', 716, 765, 1536, 805, 40)],
+      [wordAt('api_key="sk_test_51DemoOnly4Zx8Q2m7Lp9"', 30, 804, mono)]
+    ];
+    const jr = ctx.regionsFromOcr(junk, { sensitive: true }).map((r) => ctx.pixelRect(r, 4000, 4000));
+    const label = { x0: 31, y0: 804, x1: 30 + 16 * 8, y1: 830 };                     // api_key=
+    const value = { x0: 30 + 16 * 9 + 3, y0: 804, x1: 30 + 16 * 38 - 3, y1: 830 };   // sk_test_51DemoOnly4Zx8Q2m7Lp9
+    eq('mask start: OCR junk beside a line does not make its label part of the value', [R.coveredShare(label, jr) === 0, R.uncovered(value, jr) === 0], [true, true]);
+  }
+
   // ---------- Leak corpora: every value masked, as text and as a synthetic screenshot ----------
   // tests/corpus/<lang>.js lists invented values in realistic phrasings, and look-alikes that must stay visible.
   // tests/corpus/<lang>.known.json lists the misses accepted for now, each with its reason; the list may only shrink.
