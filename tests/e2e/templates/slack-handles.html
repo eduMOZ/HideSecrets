@@ -16,6 +16,8 @@
   .ini { color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 15px; }
   .h b { font-weight: 700; } .t { color: var(--muted); font-size: .8em; margin-left: 6px; }
   .replies { display: flex; align-items: center; gap: 4px; margin-top: 6px; } .replies a { color: #1264a3; font-size: .85em; margin-left: 6px; }
+  .share { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-top: 8px; }
+  .share .h { display: flex; align-items: center; gap: 8px; } .share .t { margin-left: 0; }
   .compose { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--muted); margin-top: 6px; }
   code { font-family: var(--mono); background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
 </style></head><body>
@@ -40,6 +42,11 @@
   <div class="msg"><img class="av" data-face="lindgren" src="../../faces/avatars/lindgren.jpg" alt="">
     <div><div class="h"><b data-s="name">tnguyen</b><span class="t">1 hour ago</span></div>
     It works now, thanks both!</div></div>
+  <div class="msg"><img class="av" data-face="moghbeli" src="../../faces/avatars/moghbeli.jpg" alt="">
+    <div><div class="h"><b data-s="name">Florence</b><span class="t" data-k>Wednesday at 2:17 PM</span></div>
+    Sharing this from the other channel:
+    <div class="share"><div class="h"><img class="th" data-face="cristoforetti" src="../../faces/avatars/cristoforetti.jpg" alt=""><b data-s="name">lmorel</b><span class="t">Dec 2nd</span></div>
+      <div class="t">Thread in # general</div>Hello everyone, the new build is out.</div></div></div>
   <div class="compose">Message <span data-s="name">rbernard</span></div>
 </div>
 </body></html>

@@ -135,7 +135,15 @@ async function archiveTests() {
       ['deploy-bot 9:44 AM\nslackbot 10:01 AM\nstatus-bot 9:52 AM', 'deploy-bot 9:44 AM\nslackbot 10:01 AM\nstatus-bot 9:52 AM'],
       ['Today 10:30\nTuesday 10:30', 'Today 10:30\nTuesday 10:30'],
       ['pmartin 4:01 PM\nsee pmartin.example.com', '[PERSON_1] 4:01 PM\nsee pmartin.example.com'],
-      ['Elise 10:12 AM\nHello', '[PERSON_1] 10:12 AM\nHello']
+      ['Elise 10:12 AM\nHello', '[PERSON_1] 10:12 AM\nHello'],
+      ['hgarnier Dec 2nd\nThread in # general\nHello\nsee hgarnier in #general', '[PERSON_1] Dec 2nd\nThread in # general\nHello\nsee [PERSON_1] in #general'],
+      ['bveld Yesterday\nThread in # support', '[PERSON_1] Yesterday\nThread in # support'],
+      ['release Dec 2nd\nfreeze Yesterday\nWednesday, December 2nd', 'release Dec 2nd\nfreeze Yesterday\nWednesday, December 2nd'],
+      ['sfontaine @ @9:16 PM ¢ @ ¢ 8\nCross posting', '[PERSON_1] @ @9:16 PM ¢ @ ¢ 8\nCross posting'],
+      ['rlopez Yesterday at 6:10 PM\nHi', '[PERSON_1] Yesterday at 6:10 PM\nHi'],
+      ['Michael Wednesday at 2:17 PM\nsee you Wednesday', '[PERSON_1] Wednesday at 2:17 PM\nsee you Wednesday'],
+      ['Jane Doe Yesterday at 6:10 PM', '[PERSON_1] Yesterday at 6:10 PM'],
+      ['Sophie Holm Lundi', '[PERSON_1]']
     ];
     cases.forEach(([t, want]) => eq('chat handle: ' + t.split('\n')[0].slice(0, 24), ctx.sanitize(t, ctx.detect(t, 'x.txt', { sensitive: true })), want));
   }
