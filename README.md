@@ -60,7 +60,8 @@ The "a fake .log", "a fake .har" and "a fake screenshot" buttons let you try it 
 
 At the second level, a list lets you leave a whole category visible, for example the public IPs when you debug a proxy, or the domains for a certificate problem:
 
-- the categories are grouped (people, network and company, devices and money), every one is checked by default except the optional **Private IP addresses**, and **All** / **None** change them all at once (All includes the option);
+- the categories are in three groups (**People**, **Accounts and records**, **Network and devices**), every one is checked by default. The box in front of a group's name checks or unchecks the whole group, and shows a dash when only part of it is checked. **All** / **None** change every category at once;
+- **Private IP addresses** (10.x, 192.168.x…) stand apart: an option, off by default because they help a diagnosis. Neither All nor a group's box turns it on or off;
 - a change applies to every file of the batch, including those already reviewed, and replaces the boxes you clicked earlier for that category. A box you click afterwards stays as an exception;
 - while a category is unchecked, a red "Not masked: …" reminder stays on screen, and its values stay listed, unchecked, so you can still mask a single one. The optional box is the exception: while it is off, private addresses are neither detected nor listed, and there is no reminder.
 
@@ -72,7 +73,7 @@ Nothing in a log says that `Orion` is a customer or `project-aurora` a code name
 
 - One entry per line, or separated by commas or semicolons. Case does not matter, and an entry can be several words (`Beispielbetrieb Nord`).
 - An entry matches whole words only: `Orion` is masked in `Orion-staging-48213` and in `orion.log`, not inside `Orionis`. Entries shorter than two characters are ignored, and the first 200 are used.
-- The list applies at the level **Secrets and sensitive data** (see above), and it is not affected by the people categories; only unchecking **Customer domain and listed terms** (group Network and company) turns it off. It wins over a detection of the same length, so a listed name is not relabeled as something else.
+- The list applies at the level **Secrets and sensitive data** (see above), and it is not affected by the people categories; only unchecking **Customer domain and listed terms** (group Network and devices) turns it off. It wins over a detection of the same length, so a listed name is not relabeled as something else.
 - It is remembered in this browser only (local storage), never sent anywhere. To share a list with a team or a customer, put it in `terms` of [`config.local.js`](#product-settings-optional) instead.
 - It is the way to hide company and customer names in any language: they carry no label, so nothing else finds them.
 
