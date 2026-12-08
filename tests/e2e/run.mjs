@@ -298,79 +298,81 @@ async function checkFaceUi(browser, base) {
   return { problems, faces: expected };
 }
 
-// Once per browser, the categories of sensitive data: the box of a group turns all its categories on or off, the optional
-// private IPs included, and shows a dash when only part of the group is on (so Network and devices by default)
+// Once per browser, the categories of sensitive data, in the panel that Customize opens: the box of a group turns all its
+// categories on or off, the optional private IPs included, shows a dash when only part of the group is on (so Network and
+// devices by default), and the count beside it says how many are on; the boxes are kept from one level to the other and after
+// a reload
 async function checkCatsUi(browser, base) {
   const problems = [], bad = (id, what) => problems.push({ id, what });
   const tool = await openTool(browser, base), { page } = tool;
   try {
     const state = () => page.evaluate(() => ({
       groups: Object.fromEntries([...document.querySelectorAll('#cats input[data-group]')].map((g) => [g.dataset.group, g.indeterminate ? 'dash' : g.checked ? 'on' : 'off'])),
+      gcounts: Object.fromEntries([...document.querySelectorAll('#cats .gcount')].map((g) => [g.dataset.group, g.textContent])),
       cats: Object.fromEntries([...document.querySelectorAll('#cats input[data-type]')].map((c) => [c.dataset.type, c.checked])),
       inNetwork: !!document.querySelector('#cats input[data-type="Private IP"]').closest('.cgroup').querySelector('input[data-group="Network and devices"]'),
       count: document.getElementById('catcount').textContent,
       warn: document.getElementById('catwarn').textContent
     }));
-    const click = (sel) => page.evaluate((sel) => document.querySelector(sel).click(), sel);
     const NET = '#cats input[data-group="Network and devices"]';
+    await page.click('#custom');
     let st = await state();
     if (JSON.stringify(st.groups) !== JSON.stringify({ People: 'on', 'Accounts and records': 'on', 'Network and devices': 'dash' })) bad('cats-groups', 'at first: ' + JSON.stringify(st.groups) + ', expected People and Accounts checked, a dash on Network (private IPs off)');
     if (st.cats['Private IP'] !== false) bad('cats-option', 'private IPs are on by default');
     if (!st.inNetwork) bad('cats-option', 'private IPs are not in the group Network and devices');
     if (st.warn) bad('cats-option', 'a reminder at first, private IPs off are no oversight: ' + JSON.stringify(st.warn));
-    if (st.count !== '12 of 13 masked') bad('cats-option', 'the count at first: ' + JSON.stringify(st.count) + ', expected 12 of 13 (private IPs off)');
+    if (st.count !== '12 of 13 types masked') bad('cats-option', 'the count at first: ' + JSON.stringify(st.count) + ', expected 12 of 13 (private IPs off)');
+    if (st.gcounts['Network and devices'] !== '· 4 of 5') bad('cats-counts', 'the count of Network and devices at first: ' + JSON.stringify(st.gcounts));
     const order = await page.evaluate(() => [...document.querySelectorAll('#cats input[data-type]')].map((c) => c.dataset.type));
     if (order.indexOf('Private IP') + 1 !== order.indexOf('Public IP')) bad('cats-option', 'private IPs are not just before public IPs');
-    await click('#cats input[data-group="People"]');
+    await page.click('#cats input[data-group="People"]');
     st = await state();
     if (['Person name', 'Face photo', 'Email address', 'Phone number'].some((t) => st.cats[t])) bad('cats-group-off', 'the box of People left a category of the group on');
     if (!st.cats['User login'] || !st.cats['Public IP']) bad('cats-group-off', 'the box of People turned off a category of another group');
     if (!/Not masked: .*Person names/.test(st.warn)) bad('cats-group-off', 'no reminder of the categories left visible: ' + JSON.stringify(st.warn));
-    await click('#cats input[data-type="Face photo"]');
+    await page.click('#cats input[data-type="Face photo"]');
     st = await state();
     if (st.groups.People !== 'dash') bad('cats-dash', 'the box of a group partly on shows no dash');
-    await click(NET);   // a dash: the whole group, private IPs included
+    await page.click(NET);   // a dash: the whole group, private IPs included
     st = await state();
     if (st.groups['Network and devices'] !== 'on' || !st.cats['Private IP']) bad('cats-option', 'the box of Network and devices did not turn private IPs on: ' + JSON.stringify(st.groups));
-    if (st.count !== '10 of 13 masked') bad('cats-option', 'private IPs are not counted like the others (three People categories are off): ' + JSON.stringify(st.count));
-    await click(NET);
+    if (st.count !== '10 of 13 types masked') bad('cats-option', 'private IPs are not counted like the others (three People categories are off): ' + JSON.stringify(st.count));
+    await page.click(NET);
     st = await state();
     if (['Public IP', 'Customer domain', 'Other domain', 'Device or location', 'Private IP'].some((t) => st.cats[t])) bad('cats-group-off', 'the box of Network and devices left a category on');
-    await click('#catall');
+    const want = { People: '· 1 of 4', 'Accounts and records': '· 4 of 4', 'Network and devices': '· 0 of 5' };
+    if (JSON.stringify(st.gcounts) !== JSON.stringify(want)) bad('cats-counts', 'the counts beside the groups are ' + JSON.stringify(st.gcounts) + ', expected ' + JSON.stringify(want));
+    // the boxes are kept from one level to the other, and after a reload
+    await page.check('input[name=lv][value=secret]');
+    await page.check('input[name=lv][value=sensitive]');
     st = await state();
-    if (Object.values(st.cats).some((on) => !on)) bad('cats-all', 'All left a category off');
-    if (Object.values(st.groups).some((g) => g !== 'on')) bad('cats-all', 'a group box is not checked after All');
-    await click('#catnone');
-    st = await state();
-    if (Object.values(st.cats).some((on) => on)) bad('cats-none', 'None left a category on');
-    // the choice is kept: a new page shows the same boxes
-    await click('#catall');
-    await click('#cats input[data-group="Accounts and records"]');
+    if (st.count !== '5 of 13 types masked') bad('cats-kept', 'the boxes changed when going to Secrets only and back: ' + JSON.stringify(st.count));
+    await page.click(NET);
     await page.reload();
     st = await state();
-    if (st.groups['Accounts and records'] !== 'off' || st.groups['Network and devices'] !== 'on' || !st.cats['Private IP']) bad('cats-saved', 'the boxes are not remembered: ' + JSON.stringify(st.groups));
+    if (st.groups.People !== 'dash' || st.groups['Network and devices'] !== 'on' || !st.cats['Private IP']) bad('cats-saved', 'the boxes are not remembered: ' + JSON.stringify(st.groups));
   } catch (e) { bad('cats-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
   return { problems };
 }
 
-// Once per browser, the patterns to always mask: typed in their box, used at the level Secrets only, refused when too broad or
-// too slow, counted, joined by the one of the product settings (config.example.js: NIM-######), remembered after a reload (the
-// box closed again, its title giving the count)
+// Once per browser, the patterns to always mask: typed in their box (in the panel that Customize opens), used at the level with
+// sensitive data only, refused when too broad or too slow, counted, joined by the one of the product settings
+// (config.example.js: NIM-######), remembered after a reload (the panel closed again)
 async function checkPatternsUi(browser, base) {
   const problems = [], bad = (id, what) => problems.push({ id, what });
   const tool = await openTool(browser, base), { page } = tool;
   try {
     const state = () => page.evaluate(() => ({
-      open: document.getElementById('pats').open,
-      count: document.getElementById('patcount').textContent,
+      open: !document.getElementById('cats').hidden,
+      value: document.getElementById('patterns').value,
       lines: [...document.querySelectorAll('#patlist li')].map((l) => l.textContent),
       rows: [...document.querySelectorAll('#list .row')].map((r) => r.textContent.replace(/\s+/g, ' ').trim())
     }));
-    await page.check('input[name=lv][value=secret]');
+    const custom = (rows) => rows.filter((r) => /^Custom pattern/.test(r)).map((r) => r.replace(/^Custom pattern\s*/, '')).sort();
     let st = await state();
-    if (st.open) bad('patterns-box', 'the box is open with no pattern typed');
+    if (st.open) bad('patterns-box', 'the panel is open at first');
     if (!st.lines.some((l) => /^✓ NIM-######: ready \(product settings\)$/.test(l))) bad('patterns-settings', 'the pattern of the product settings is not listed: ' + JSON.stringify(st.lines));
-    await page.click('#pats summary');
+    await page.click('#custom');
     await page.fill('#patterns', 'CUST-######\nTCK-*\n#####\n/(a+)+$/');
     // five lines (the four typed and the one of the settings), none still being checked for speed
     await page.waitForFunction(() => { const l = document.getElementById('patlist'); return l.children.length === 5 && !/checking/.test(l.textContent); }, null, { timeout: 15000 }).catch(() => {});
@@ -379,60 +381,70 @@ async function checkPatternsUi(browser, base) {
     if (!st.lines.some((l) => /^✗ \/\(a\+\)\+\$\/: not used, too slow/.test(l))) bad('patterns-slow', 'a regular expression that can freeze the page is not refused: ' + JSON.stringify(st.lines));
     await page.fill('#paste', 'Ticket TCK-2041-A for CUST-482913 (pid 48213), machine NIM-004211, plate aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!');
     await page.click('#gopaste');
-    await page.waitForFunction(() => document.querySelectorAll('#list .row').length >= 3, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => [...document.querySelectorAll('#list .row')].filter((r) => /Custom pattern/.test(r.textContent)).length >= 3, null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(300);
     st = await state();
-    const found = st.rows.filter((r) => /^Custom pattern/.test(r)).map((r) => r.replace(/^Custom pattern\s*/, '')).sort();
-    if (JSON.stringify(found) !== JSON.stringify(['CUST-482913', 'NIM-004211', 'TCK-2041-A'])) bad('patterns-found', 'at the level Secrets only, found ' + JSON.stringify(found) + ' in place of CUST-482913, NIM-004211 and TCK-2041-A');
+    if (JSON.stringify(custom(st.rows)) !== JSON.stringify(['CUST-482913', 'NIM-004211', 'TCK-2041-A'])) bad('patterns-found', 'found ' + JSON.stringify(custom(st.rows)) + ' in place of CUST-482913, NIM-004211 and TCK-2041-A');
     for (const want of ['✓ CUST-######: 1 found', '✓ TCK-*: 1 found', '✓ NIM-######: 1 found (product settings)'])
       if (!st.lines.includes(want)) bad('patterns-count', 'no "' + want + '" in ' + JSON.stringify(st.lines));
-    await page.reload();
-    // the speed of the regular expression is checked again after a reload
-    await page.waitForFunction(() => /not used/.test(document.getElementById('patcount').textContent) && !/checking/.test(document.getElementById('patlist').textContent), null, { timeout: 15000 }).catch(() => {});
+    // at Secrets only the patterns are not used: they apply with the sensitive data
+    await page.check('input[name=lv][value=secret]');
+    await page.waitForTimeout(300);
     st = await state();
-    if (st.open) bad('patterns-closed', 'the box is open after a reload: it stays closed, its title gives the count');
-    if (st.count !== '· 3 in use, 2 not used' || !st.lines.some((l) => /^✓ CUST-######/.test(l))) bad('patterns-saved', 'the patterns are not remembered after a reload: ' + JSON.stringify(st));
+    if (custom(st.rows).length) bad('patterns-secret', 'at the level Secrets only, the patterns still mask ' + JSON.stringify(custom(st.rows)));
+    await page.check('input[name=lv][value=sensitive]');
+    await page.reload();
+    await page.waitForFunction(() => !/checking/.test(document.getElementById('patlist').textContent), null, { timeout: 15000 }).catch(() => {});
+    st = await state();
+    if (st.open) bad('patterns-closed', 'the panel is open after a reload');
+    if (!/CUST-######/.test(st.value) || !st.lines.some((l) => /^✓ CUST-######/.test(l))) bad('patterns-saved', 'the patterns are not remembered after a reload: ' + JSON.stringify(st));
   } catch (e) { bad('patterns-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
   return { problems };
 }
 
-// Once per browser, the user's own lists under the categories: side by side and closed at the level with sensitive data, the box
-// of patterns alone on the whole width at Secrets only (the words apply to sensitive data only), a count of words in each title,
-// still closed and counted after a reload
-async function checkListsUi(browser, base) {
+// Once per browser, the card "What gets masked": under the drop zone (the action comes before the settings); at Secrets only no
+// Customize and no panel, the summary saying "Secrets only"; at the level with sensitive data Customize opens and closes its
+// panel (aria-expanded), whose three rule boxes sit side by side; the words typed are kept after a reload, the panel closed again
+async function checkOptionsUi(browser, base) {
   const problems = [], bad = (id, what) => problems.push({ id, what });
   const tool = await openTool(browser, base), { page } = tool;
   try {
     const state = () => page.evaluate(() => {
-      const row = document.getElementById('lists').getBoundingClientRect();
-      return { row: Math.round(row.width), boxes: Object.fromEntries([...document.querySelectorAll('#lists > details')].map((d) => {
-        const r = d.getBoundingClientRect();
-        return [d.id, { shown: r.height > 0, open: d.open, top: Math.round(r.top), width: Math.round(r.width), title: d.querySelector('summary').textContent.replace(/\s+/g, ' ').trim() }];
-      })) };
+      const r = (id) => document.getElementById(id).getBoundingClientRect(), c = document.getElementById('custom');
+      return {
+        dropFirst: r('drop').bottom <= r('opts').top,
+        custom: !c.hidden && r('custom').height > 0, expanded: c.getAttribute('aria-expanded'),
+        panel: !document.getElementById('cats').hidden && r('cats').height > 0,
+        count: document.getElementById('catcount').textContent,
+        rules: ['termsbox', 'keepbox', 'pats'].map((id) => ({ top: Math.round(r(id).top), width: Math.round(r(id).width) })),
+        row: Math.round(r('lists').width),
+        terms: document.getElementById('terms').value, keep: document.getElementById('keep').value
+      };
     });
     await page.check('input[name=lv][value=secret]');
     let st = await state();
-    if (st.boxes.termsbox.shown || st.boxes.keepbox.shown) bad('lists-secret', 'a list of words shows at the level Secrets only, where it does not apply');
-    if (!st.boxes.pats.shown || st.boxes.pats.width < st.row - 2) bad('lists-secret', 'the box of patterns does not take the whole width when alone: ' + JSON.stringify(st));
+    if (!st.dropFirst) bad('options-order', 'the card of options is not under the drop zone');
+    if (st.custom || st.panel) bad('options-secret', 'Customize or its panel shows at the level Secrets only, where there is nothing to set');
+    if (st.count !== 'Secrets only') bad('options-secret', 'the summary says ' + JSON.stringify(st.count) + ' at the level Secrets only');
     await page.check('input[name=lv][value=sensitive]');
     st = await state();
-    const all = Object.values(st.boxes);
-    if (all.length !== 3 || all.some((x) => !x.shown || x.open)) bad('lists-closed', 'the three boxes are not all shown and closed at first: ' + JSON.stringify(st.boxes));
-    if (new Set(all.map((x) => x.top)).size !== 1 || all.some((x) => x.width > st.row / 2)) bad('lists-row', 'the three boxes are not side by side: ' + JSON.stringify(st));
-    await page.click('#termsbox summary');
+    if (!st.custom || st.expanded !== 'false' || st.panel) bad('options-closed', 'at the level with sensitive data, Customize is not shown with its panel closed: ' + JSON.stringify(st));
+    await page.click('#custom');
+    st = await state();
+    if (st.expanded !== 'true' || !st.panel) bad('options-open', 'Customize did not open its panel: ' + JSON.stringify(st));
+    if (new Set(st.rules.map((x) => x.top)).size !== 1 || st.rules.some((x) => x.width > st.row / 2)) bad('options-rules', 'the three rule boxes are not side by side: ' + JSON.stringify(st));
     await page.fill('#terms', 'Orion, project-aurora');
-    await page.click('#keepbox summary');
     await page.fill('#keep', 'docs.example.org');
     await page.waitForTimeout(600);
-    const want = { termsbox: 'Words to always mask · 2 words', keepbox: 'Words to never mask · 1 word' };
+    await page.click('#custom');
     st = await state();
-    for (const id in want) if (st.boxes[id].title !== want[id]) bad('lists-count', 'the title of ' + id + ' is ' + JSON.stringify(st.boxes[id].title) + ', expected ' + JSON.stringify(want[id]));
+    if (st.expanded !== 'false' || st.panel) bad('options-close', 'Customize did not close its panel');
     await page.reload();
     await page.waitForTimeout(500);
     st = await state();
-    if (Object.values(st.boxes).some((x) => x.open)) bad('lists-closed', 'a box is open after a reload: ' + JSON.stringify(st.boxes));
-    for (const id in want) if (st.boxes[id].title !== want[id]) bad('lists-saved', 'after a reload the title of ' + id + ' is ' + JSON.stringify(st.boxes[id].title));
-  } catch (e) { bad('lists-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
+    if (st.panel || st.expanded !== 'false') bad('options-saved', 'the panel is open after a reload');
+    if (st.terms !== 'Orion, project-aurora' || st.keep !== 'docs.example.org') bad('options-saved', 'the rules are not remembered: ' + JSON.stringify([st.terms, st.keep]));
+  } catch (e) { bad('options-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
   return { problems };
 }
 
@@ -492,11 +504,11 @@ try {
       console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' patterns-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
       r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
     }
-    if (!ONLY || ONLY === 'lists-ui') {
-      const t0 = Date.now(), r = await checkListsUi(browser, base);
+    if (!ONLY || ONLY === 'options-ui') {
+      const t0 = Date.now(), r = await checkOptionsUi(browser, base);
       failed += r.problems.length;
-      results.push({ browser: bname, id: 'lists-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
-      console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' lists-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+      results.push({ browser: bname, id: 'options-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
+      console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' options-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
       r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
     }
     if (!ONLY || ONLY === 'cats-ui') {

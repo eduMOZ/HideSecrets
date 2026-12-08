@@ -17,64 +17,77 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
-  /* Palette: cream page, white cards, violet for actions and selection, a dark purple gradient for the header,
-     and a violet-to-coral line under it */
-  :root { --bg:#fcf5f0; --card:#fff; --ink:#15141a; --muted:#625c6e; --line:#e8dfe3; --accent:#6d3be0; --on-accent:#fff; --hit:#ffd9d6; --hit-line:#d9433b; --off:#f1e7f8; --hero-bg:linear-gradient(120deg,#ece4fb 0%,#f7e8f3 55%,#fde4d8 100%); --hero-line:#e0d4f3; --hero-title:#3b1a78; --hero-ink:#1d1830; --hero-muted:#4a4560; --hero-muted2:#5b5670; --glass:rgb(255 255 255 / .78); --panel:linear-gradient(165deg,#4d1580 0%,#2e0f55 100%); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#15141a; --card:#201e29; --ink:#f4eef6; --muted:#a8a1b4; --line:#38354a; --accent:#a98bff; --on-accent:#210340; --hit:#5a2420; --hit-line:#ff7b72; --off:#2b2838; --hero-bg:linear-gradient(120deg,#231c38 0%,#2a2040 55%,#33203a 100%); --hero-line:#3a3352; --hero-title:#f0e6ff; --hero-ink:#f1ecf8; --hero-muted:#cfc8e0; --hero-muted2:#b9b1cc; --glass:rgb(255 255 255 / .06); --panel:linear-gradient(165deg,#3a1166 0%,#220a42 100%); } }
+  /* Palette: a lavender-to-peach page, white cards, deep violet for actions and selection only; titles and text in dark ink */
+  :root { --page:linear-gradient(180deg,#f1e9fd 0,#fbf6f9 380px,#fff7f2 100%); --bg:#fbf6f9; --card:#fff; --ink:#24123f; --muted:#5b4c75; --muted2:#4b3b69; --soft-ink:#3b2a5c;
+    --line:#ddd3f0; --line2:#e7def7; --line3:#bba7ee; --field-line:#cfc2ec; --drop-line:#8e6be8; --field:#faf7ff; --tint:#f7f3fe; --seg:#f1eafd;
+    --accent:#5e2cd1; --accent-hover:#4a1fb0; --accent-ink:#3f1a94; --on-accent:#fff; --hit:#ffd9d6; --hit-line:#d9433b; --off:#f1e7f8; --shadow:0 8px 32px rgb(94 44 209 / .08); }
+  @media (prefers-color-scheme: dark) { :root { --page:linear-gradient(180deg,#221a36 0,#18151f 380px,#15141a 100%); --bg:#15141a; --card:#201e29; --ink:#f4eef6; --muted:#b4abc6; --muted2:#cbc2da; --soft-ink:#ddd4ea;
+    --line:#38354a; --line2:#2f2c3e; --line3:#5b4e88; --field-line:#4a4266; --drop-line:#8a6fe0; --field:#1b1924; --tint:#252136; --seg:#2c2742;
+    --accent:#a98bff; --accent-hover:#bea6ff; --accent-ink:#cdbbff; --on-accent:#210340; --hit:#5a2420; --hit-line:#ff7b72; --off:#2b2838; --shadow:none; } }
   * { box-sizing:border-box; }
   html { scrollbar-gutter:stable; }   /* the page does not shift when the scrollbar appears */
-  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
-  /* Header: a light gradient with the title and the steps; the privacy promise in a dark card on the right. The header uses the
-     same column as <main> (1440 px, 16 px sides, in % so the scrollbar is not counted): the title lines up with the left edge of
-     the cards below, and the dark card with their right edge, at every window width */
-  header { display:grid; grid-template-columns:minmax(0,1fr) auto; padding:0 max(16px, calc((100% - 1440px) / 2 + 16px)); background:var(--hero-bg); color:var(--hero-ink); border-bottom:1px solid var(--hero-line); }
-  .hmain { min-width:0; padding:28px 40px 28px 0; display:flex; flex-direction:column; justify-content:space-between; gap:20px; }
-  h1 { margin:0; font-size:38px; line-height:1.1; font-weight:800; letter-spacing:-.5px; color:var(--hero-title); }
-  header p { margin:0; color:var(--hero-muted); }
-  /* The motto, then what the tool does, lighter */
-  .tag { margin-top:6px !important; font-size:19px; font-weight:600; line-height:1.4; text-wrap:balance; }
-  header .tagsub { margin-top:2px; font-size:14.5px; line-height:1.45; color:var(--hero-muted2); text-wrap:balance; }
-  .steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; counter-reset:step; }
-  .steps li { counter-increment:step; display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:14px; background:var(--glass); border:1px solid var(--hero-line); }
-  .steps li::before { content:counter(step); flex:none; width:30px; height:30px; border-radius:50%; background:var(--accent); color:var(--on-accent); font-weight:800; font-size:14px; display:grid; place-items:center; }
-  .steps b { display:block; font-size:15px; font-weight:700; line-height:1.25; }
-  .sdesc { display:block; font-size:13px; line-height:1.35; color:var(--hero-muted2); }
-  .trust { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:14px; max-width:270px; margin:16px 0; padding:24px 28px; border-radius:18px; background:var(--panel); color:#fff; }
-  .tbadge { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#f0589a,#8a3ee0); display:grid; place-items:center; flex:none; }
-  .tbadge svg { width:28px; height:28px; }
-  .trust b { display:block; font-size:24px; font-weight:800; line-height:1.2; text-wrap:balance; }
-  @media (max-width: 1100px) { .steps { grid-template-columns:1fr; } }
-  @media (max-width: 900px) {
-    header { grid-template-columns:1fr; }
-    .hmain { padding:22px 0 16px; }
-    .trust { flex-direction:row; align-items:center; max-width:none; margin:0 0 16px; padding:16px; border-radius:14px; }
-    .trust b { font-size:17px; }
-  }
+  body { margin:0; min-height:100vh; background:var(--page) var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  /* One column of 1040 px for the home page; the work area, once files are open, takes up to 1440 px */
+  .wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
+  .wrap.wide { max-width:1440px; padding:0 16px; }
+  /* Header: the name, and the promise in a small pill that does not compete with the drop zone */
+  header { padding-top:24px; }
+  .hbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { font-size:24px; font-weight:800; letter-spacing:-.02em; }
+  .pill { display:flex; align-items:center; gap:8px; margin:0; padding:8px 16px; border-radius:24px; background:var(--card); border:1px solid var(--line); font-size:14px; color:var(--soft-ink); }
+  .pill svg { width:16px; height:16px; flex:none; }
+  /* What the tool does, the three steps, the drop zone (the main action), then the settings, folded */
+  .home { display:flex; flex-direction:column; gap:32px; padding-top:32px; }
+  .intro { display:flex; flex-direction:column; gap:12px; max-width:720px; }
+  h1 { margin:0; font-size:44px; line-height:1.1; letter-spacing:-.025em; font-weight:800; text-wrap:balance; }
+  .lede { margin:0; font-size:18px; line-height:1.5; color:var(--muted2); text-wrap:pretty; }
+  .steps { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap:16px 32px; font-size:15px; line-height:1.4; color:var(--soft-ink); }
+  .steps li { display:flex; flex-direction:column; gap:2px; }
+  .steps b { color:var(--ink); }
   @media (max-width: 600px) {
-    h1 { font-size:28px; }
-    .tag { font-size:16px; }
-    header .tagsub { font-size:13px; }
+    .wrap { padding:0 16px; }
+    header { padding-top:16px; }
+    .brand { font-size:20px; }
+    .pill { padding:6px 12px; font-size:13px; }
+    .home { gap:24px; padding-top:24px; }
+    h1 { font-size:32px; }
+    .lede { font-size:16px; }
   }
-  /* Once files are loaded: a compact bar that stays on screen */
-  body.working header { position:sticky; top:0; z-index:20; grid-template-columns:minmax(0,1fr) auto; height:56px; box-shadow:0 1px 6px rgb(0 0 0 / .12); }
-  body.working .hmain { padding-top:0; padding-bottom:0; flex-direction:row; align-items:center; }
-  body.working h1 { font-size:20px; }
-  body.working .tag, body.working .tagsub, body.working .steps { display:none; }
-  body.working .trust { flex-direction:row; align-items:center; max-width:none; gap:10px; margin:8px 0; padding:0 18px; border-radius:12px; }
-  body.working .tbadge { width:28px; height:28px; }
-  body.working .tbadge svg { width:15px; height:15px; }
-  body.working .trust b { font-size:14px; white-space:nowrap; }
-  @media (max-width: 600px) { body.working .trust b { display:none; } body.working .trust { padding:0 14px; } }
+  /* Once files are loaded: a compact bar that stays on screen, as wide as the work area */
+  body.working header { position:sticky; top:0; z-index:20; display:flex; align-items:center; height:56px; padding:0; background:var(--bg); border-bottom:1px solid var(--line); box-shadow:0 1px 6px rgb(0 0 0 / .08); }
+  body.working header .wrap { flex:1; max-width:1440px; padding:0 16px; }
+  body.working .brand { font-size:20px; }
+  body.working .intro, body.working .steps { display:none; }
+  @media (max-width: 600px) { body.working .pill { display:none; } }
   body.working #work { height:calc(100vh - 88px); scroll-margin-top:60px; }
   @media (max-width:800px) { body.working #work { height:auto; } }
-  main { max-width:1440px; margin:0 auto; padding:12px 16px 40px; }
+  main { padding-bottom:32px; }
   body.working main { padding-bottom:16px; }
-  #drop { border:2px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius:14px; padding:22px; text-align:center; background:color-mix(in srgb, var(--accent) 4%, var(--card)); }
-  .dropico { width:38px; height:38px; color:var(--accent); margin-bottom:4px; }
-  #drop.over { border-color:var(--accent); }
+  #drop { display:flex; flex-direction:column; align-items:center; gap:20px; padding:40px 32px 32px; border:2px dashed var(--drop-line); border-radius:24px; background:var(--card); box-shadow:var(--shadow); text-align:center; }
+  #drop.over { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 6%, var(--card)); }
+  .dropico { width:40px; height:40px; color:var(--accent); }
+  .dropmsg { margin:0; max-width:640px; font-size:18px; line-height:1.5; text-wrap:balance; }
+  .dbtns, .tries { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; }
+  .dbtns { gap:12px; }
+  .tries { gap:8px; font-size:15px; color:var(--muted2); }
+  .orpaste { width:100%; display:flex; align-items:center; gap:16px; font-size:14px; color:var(--muted2); }
+  .orpaste::before, .orpaste::after { content:''; flex:1; height:1px; background:var(--line); }
+  .pastebox { width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; }
+  #paste { display:block; width:100%; height:72px; margin:0; padding:12px 16px; border:1px solid var(--field-line); border-radius:12px; background:var(--field); color:var(--ink); font:14px/1.5 ui-monospace, Menlo, Consolas, monospace; resize:vertical; }
+  #msg { margin:0; }
+  #msg:empty { display:none; }
+  @media (max-width: 600px) { #drop { gap:16px; padding:28px 16px 20px; } .dropmsg { font-size:16px; } }
+  /* Buttons: small and square in the work area; round and large (44 to 48 px) on the home page */
   button { font:inherit; padding:7px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
   button.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; }
+  button.primary:hover:not(:disabled) { background:var(--accent-hover); border-color:var(--accent-hover); }
   button:disabled { opacity:.4; cursor:default; }
+  .home button.primary { min-height:48px; padding:0 24px; border-radius:24px; font-size:16px; }
+  .chip, .ghost { min-height:44px; padding:0 16px; border:1px solid var(--line3); border-radius:24px; background:var(--card); color:var(--accent-ink); font-size:15px; font-weight:600; }
+  .ghost { min-height:48px; padding:0 20px; }
+  .pastebox .ghost { border-color:var(--accent); }
+  .chip:hover, .ghost:hover { background:var(--seg); }
   /* Work area: fits the screen; the file list, the content and the detections each scroll on their own */
   #work { display:none; margin-top:16px; grid-template-columns:minmax(0,1fr) minmax(260px,320px); gap:16px; height:calc(100vh - 32px); }
   #work.many { grid-template-columns:minmax(200px,260px) minmax(0,1fr) minmax(240px,300px); }
@@ -137,49 +150,68 @@
   .val { font:12px ui-monospace, Menlo, monospace; color:var(--muted); word-break:break-all; }
   .small { font-size:12px; color:var(--muted); }
   .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  #level { margin:0 0 14px; }
-  .lv { display:flex; gap:8px; align-items:flex-start; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); cursor:pointer; flex:1; min-width:240px; }
-  .lv:has(input:checked) { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); background:color-mix(in srgb, var(--accent) 7%, var(--card)); }
   input[type=checkbox], input[type=radio] { accent-color:var(--accent); }
-  .lv input { margin-top:3px; }
-  #paste { width:100%; margin-top:12px; padding:8px; font:12.5px ui-monospace, Menlo, monospace; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); resize:vertical; }
   .row.prio { background:color-mix(in srgb, var(--accent) 12%, transparent); }
   .row.hl { background:color-mix(in srgb, var(--accent) 18%, transparent); box-shadow:inset 3px 0 0 var(--accent); }
-  #level { align-items:stretch; }
-  #cats { margin:-4px 0 14px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
-  #cats .chead { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-  #cats .chead b { font-size:13.5px; }
-  #cats .cbtns { margin-left:auto; display:flex; gap:6px; }
-  #cats .cgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px 24px; }
-  /* A group's name, darker and bolder; its categories below it, set in under it, on a line that starts at the group's box,
-     their boxes in line with the group's name */
-  #cats .cgroup .ghead { margin:0; font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--ink); }
-  #cats .citems { margin:2px 0 0 9px; padding-left:13px; border-left:2px solid var(--line); }
-  #cats .cdetail { color:var(--muted); font-size:12.5px; }
-  #cats label { display:flex; gap:8px; align-items:center; cursor:pointer; font-size:13.5px; padding:3px 0; }
-  #cats .catwarn { margin-top:10px; }
-  .foot { max-width:1440px; margin:0 auto; padding:0 16px 32px; color:var(--muted); font-size:13px; }
-  .foot > a { display:inline-flex; align-items:center; gap:8px; margin-top:18px; padding-top:18px; color:var(--accent); font-weight:700; font-size:14.5px; text-decoration:none; }
-  .foot > a:hover { text-decoration:underline; }
-  .foot > a svg { width:18px; height:18px; }
-  .foot p { margin:6px 0 0; }
-  .foot p a { color:inherit; }
-  .foot::before { content:''; display:block; border-top:1px solid var(--line); }
-  /* The user's own lists: side by side, closed (a title and a count), each opening on a short help line and its box;
-     alone, the box of patterns takes the whole width. One line of status per pattern. */
-  #lists { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px 12px; align-items:start; margin:-4px 0 14px; }
-  #lists > details { min-width:0; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
-  #lists summary { display:flex; align-items:baseline; gap:6px; cursor:pointer; font-size:13.5px; list-style:none; }
-  #lists summary::-webkit-details-marker { display:none; }
-  #lists summary::before { content:''; flex:none; align-self:center; width:6px; height:6px; margin:0 4px 0 1px; border:solid var(--muted); border-width:0 2px 2px 0; transform:rotate(-45deg); transition:transform .15s; }
-  #lists details[open] > summary::before { transform:rotate(45deg); }
-  #lists p { margin:8px 0 6px; line-height:1.45; }
-  #lists code { font:12.5px ui-monospace, Menlo, monospace; }
-  #lists textarea { display:block; width:100%; font:13px/1.45 ui-monospace, Menlo, monospace; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical; }
-  #lists textarea::placeholder { color:var(--muted); opacity:.6; }
-  #lists .plist { list-style:none; margin:6px 0 0; padding:0; font-size:12.5px; }
-  #lists .plist li { padding:2px 0; color:var(--muted); overflow-wrap:anywhere; }
-  #lists .plist li.bad { color:var(--hit-line); }
+  /* What gets masked: a summary, the level as a segmented control, and Customize, which opens the categories and the user's own
+     rules. Customize shows at the level with sensitive data only: there is nothing to set at Secrets only */
+  #opts { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .ohead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding:16px 20px; }
+  .osum { flex:1 1 320px; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .otitle { font-size:16px; font-weight:700; }
+  .oline { font-size:14px; color:var(--muted2); }
+  .oline b { font-weight:600; color:var(--ink); }
+  .octl { flex:0 0 auto; max-width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:12px; }
+  .seg { display:flex; gap:4px; padding:4px; border-radius:24px; background:var(--seg); }
+  .seg label { position:relative; display:flex; align-items:center; min-height:40px; padding:0 16px; border-radius:20px; font-size:15px; font-weight:600; color:var(--accent-ink); cursor:pointer; }
+  /* The radio button covers its label, invisible: the whole segment is clickable, and the keyboard works as for any radio group */
+  .seg input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+  .seg label:has(input:checked) { background:var(--accent); color:var(--on-accent); }
+  .seg label:has(input:focus-visible) { outline:3px solid var(--accent); outline-offset:2px; }
+  #custom { display:inline-flex; align-items:center; gap:8px; }
+  #custom svg { width:16px; height:16px; transition:transform .15s; }
+  #custom[aria-expanded=true] svg { transform:rotate(180deg); }
+  #custom[hidden], #cats[hidden] { display:none; }
+  #cats { display:flex; flex-direction:column; gap:20px; padding:20px; border-top:1px solid var(--line2); }
+  /* On a phone: the level in two equal halves, Customize under it, both on the whole width */
+  @media (max-width: 600px) {
+    .ohead, #cats { padding:16px; }
+    .octl, .seg, #custom { flex:1 1 100%; }
+    .seg label { flex:1; justify-content:center; padding:4px 10px; line-height:1.25; text-align:center; }
+    #custom { justify-content:center; }
+    #lists { padding:16px; }
+  }
+  .cgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:24px; }
+  /* A group: its box and name, how many of its types are masked, then its types set in under it, on a thin line */
+  .cgroup { min-width:0; margin:0; padding:0; border:0; }
+  .cgroup legend { display:flex; align-items:center; gap:6px; padding:0; margin-bottom:4px; font-size:14px; font-weight:700; }
+  .ghead { display:inline-flex; align-items:center; gap:12px; min-height:36px; cursor:pointer; }
+  .gcount { font-weight:400; color:var(--muted2); }
+  .citems { margin-left:9px; padding-left:21px; border-left:2px solid var(--line2); }
+  .citem { display:flex; align-items:flex-start; gap:12px; min-height:36px; padding:4px 0; line-height:1.3; cursor:pointer; }
+  .ghead input, .citem input { flex:none; width:20px; height:20px; margin:0; }
+  .clabel { display:flex; flex-direction:column; gap:2px; font-size:15px; }
+  .cdetail { font-size:13px; line-height:1.4; color:var(--muted); }
+  /* The user's own rules: set apart from the groups by a tint and a title of their own. One line of status per pattern */
+  #lists { display:flex; flex-direction:column; gap:16px; padding:16px 20px; border:1px solid var(--line2); border-radius:16px; background:var(--tint); }
+  .rtitle { font-size:16px; font-weight:700; }
+  .rsub { font-size:14px; line-height:1.4; color:var(--muted2); }
+  .rgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:16px 24px; }
+  .rule { display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .rule label { font-size:14px; font-weight:700; }
+  .rhelp { font-size:13px; line-height:1.4; color:var(--muted); }
+  .rhelp code, .plist code { font:12.5px ui-monospace, Menlo, Consolas, monospace; }
+  .rule textarea { display:block; width:100%; height:72px; margin-top:2px; padding:10px 12px; border:1px solid var(--field-line); border-radius:12px; background:var(--card); color:var(--ink); font:14px/1.5 ui-monospace, Menlo, Consolas, monospace; resize:vertical; }
+  .rule textarea::placeholder, #paste::placeholder { color:var(--muted); opacity:.7; }
+  .plist { list-style:none; margin:4px 0 0; padding:0; font-size:12.5px; }
+  .plist:empty { display:none; }
+  .plist li { padding:2px 0; color:var(--muted); overflow-wrap:anywhere; }
+  .plist li.bad { color:var(--hit-line); }
+  /* Footer: where the code comes from and under which licenses */
+  .fin { display:flex; flex-direction:column; gap:8px; padding:16px 0 48px; border-top:1px solid var(--line); font-size:14px; line-height:1.5; color:var(--muted2); }
+  .fin p { margin:0; text-wrap:pretty; }
+  .fin a { color:inherit; }
+  .fin a.src { width:fit-content; color:var(--accent); font-weight:600; }
   /* Shown when the row is pointed at or has the focus; opacity, not visibility, so that the keyboard can still reach it */
   .row .keepbtn { align-self:center; white-space:nowrap; font-size:12px; opacity:0; transition:opacity .12s; }
   .row:hover .keepbtn, .row:focus-within .keepbtn, .row.hl .keepbtn { opacity:1; }
@@ -191,72 +223,83 @@
 </head>
 <body>
 <header>
-  <div class="hmain">
-    <div>
-      <h1>HideSecrets</h1>
-      <p class="tag">Keep private what should be private</p>
-      <p class="tagsub">Sanitize logs, network captures, screenshots and support bundles: mask secrets and personal data before you share them.</p>
-    </div>
-    <ol class="steps">
-      <li><div><b>Drop or paste</b><span class="sdesc">logs, configuration, archives, screenshots</span></div></li>
-      <li><div><b>Review what was found</b><span class="sdesc">uncheck whatever can stay readable</span></div></li>
-      <li><div><b>Download the clean copy</b><span class="sdesc">the original is never changed</span></div></li>
-    </ol>
+  <div class="wrap hbar">
+    <div class="brand">HideSecrets</div>
+    <p class="pill" role="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span>Your data never leaves your browser</span></p>
   </div>
-  <aside class="trust" role="note">
-    <span class="tbadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
-    <div><b>Your data never leaves your browser</b></div>
-  </aside>
 </header>
 <main>
-  <div id="level" class="bar" role="radiogroup" aria-label="Masking level">
-    <label class="lv"><input type="radio" name="lv" value="secret" checked>
-      <span><b>Secrets only</b><br><span class="small">passwords, tokens, keys, session cookies…</span></span></label>
-    <label class="lv"><input type="radio" name="lv" value="sensitive">
-      <span><b>Secrets and sensitive data</b><br><span class="small">also personal data: e-mails, names, logins, IPs, phone numbers, bank cards, devices, domains</span></span></label>
-  </div>
-  <div id="cats" style="display:none" aria-label="Sensitive data to mask">
-    <div class="chead"><b>Sensitive data to mask</b><span class="small" id="catcount"></span>
-      <span class="cbtns"><button id="catall" class="del">All</button><button id="catnone" class="del">None</button></span></div>
-    <div class="cgrid" id="cgrid"></div>
-    <div class="catwarn" id="catwarn"></div>
-  </div>
-  <!-- The user's own lists: closed, side by side; the words only at the level with sensitive data, the patterns at both -->
-  <div id="lists">
-    <details id="termsbox">
-      <summary><b>Words to always mask</b> <span class="small" id="termscount"></span></summary>
-      <p class="small" id="termshelp">Names nothing else can guess: a project, customer or site. One per line or separated by commas.</p>
-      <textarea id="terms" rows="3" placeholder="Orion&#10;project-aurora" spellcheck="false" autocomplete="off" aria-label="Words to always mask" aria-describedby="termshelp"></textarea>
-    </details>
-    <details id="keepbox">
-      <summary><b>Words to never mask</b> <span class="small" id="keepcount"></span></summary>
-      <p class="small" id="keephelp">Kept readable in every file: a public domain (and its subdomains) or a name that identifies nobody. Secrets stay masked.</p>
-      <textarea id="keep" rows="3" placeholder="docs.example.org&#10;Max Mustermann" spellcheck="false" autocomplete="off" aria-label="Words to never mask" aria-describedby="keephelp"></textarea>
-    </details>
-    <details id="pats">
-      <summary><b>Patterns to always mask</b> <span class="small" id="patcount"></span></summary>
-      <p class="small" id="pathelp">Your own identifiers, masked at both levels. <code>#</code> is a digit, <code>*</code> any characters up to a space, or write a <code>/regular expression/</code>.</p>
-      <textarea id="patterns" rows="3" placeholder="CUST-######&#10;TCK-*" spellcheck="false" autocomplete="off" aria-label="Patterns to always mask" aria-describedby="pathelp"></textarea>
-      <ul class="plist" id="patlist"></ul>
-    </details>
-  </div>
-  <div id="drop">
-    <svg class="dropico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-    <p style="margin:0 0 10px">Drop logs, <b>.har</b>, configuration and other text files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots, or a folder, here</p>
-    <div class="bar" style="justify-content:center">
-      <button class="primary" id="pick">Choose files…</button>
-      <button class="primary" id="pickdir">Choose a folder…</button>
-    </div>
-    <div class="bar small" style="justify-content:center;margin-top:10px">Try with:
-      <button id="s-log">a fake .log</button><button id="s-har">a fake .har</button><button id="s-img">a fake screenshot</button>
-    </div>
-    <textarea id="paste" rows="3" placeholder="…or paste text here (log, console output, email), or paste a screenshot (⌘V / Ctrl+V): it is analyzed right away" aria-label="Paste text"></textarea>
-    <div class="bar" style="justify-content:flex-end;margin-top:6px"><button id="gopaste">Analyze typed text</button></div>
-    <p class="small" id="msg" style="margin:8px 0 0"></p>
-    <input type="file" id="file" multiple hidden>
-    <input type="file" id="dir" webkitdirectory multiple hidden>
+  <div class="wrap home">
+    <section class="intro">
+      <h1>Keep private what should be private</h1>
+      <p class="lede">Sanitize logs, network captures, screenshots and support bundles: mask secrets and personal data before you share them.</p>
+    </section>
+    <ol class="steps">
+      <li><b>1. Drop or paste</b><span>logs, configs, archives, screenshots</span></li>
+      <li><b>2. Review what was found</b><span>uncheck what can stay readable</span></li>
+      <li><b>3. Download the clean copy</b><span>the original is never changed</span></li>
+    </ol>
+    <section id="drop" aria-label="Add files">
+      <svg class="dropico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+      <p class="dropmsg">Drop logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots or a folder here</p>
+      <div class="dbtns">
+        <button type="button" class="primary" id="pick">Choose files…</button>
+        <button type="button" class="primary" id="pickdir">Choose a folder…</button>
+      </div>
+      <div class="tries"><span>Not sure yet? Try with</span>
+        <button type="button" class="chip" id="s-log">a fake .log</button><button type="button" class="chip" id="s-har">a fake .har</button><button type="button" class="chip" id="s-img">a fake screenshot</button></div>
+      <div class="orpaste" aria-hidden="true">or paste</div>
+      <div class="pastebox">
+        <textarea id="paste" rows="3" placeholder="Paste text (log, console output, email) or a screenshot (⌘V / Ctrl+V). It is analyzed right away." aria-label="Paste text or a screenshot"></textarea>
+        <button type="button" class="ghost" id="gopaste">Analyze typed text</button>
+      </div>
+      <p class="small" id="msg"></p>
+      <input type="file" id="file" multiple hidden>
+      <input type="file" id="dir" webkitdirectory multiple hidden>
+    </section>
+    <section id="opts" aria-label="Masking options">
+      <div class="ohead">
+        <div class="osum">
+          <div class="otitle">What gets masked</div>
+          <div class="oline"><b id="catcount"></b> · passwords, tokens, keys and session cookies are always masked</div>
+          <div class="catwarn" id="catwarn"></div>
+        </div>
+        <div class="octl">
+          <div id="level" class="seg" role="radiogroup" aria-label="Masking level">
+            <label><input type="radio" name="lv" value="secret" checked>Secrets only</label>
+            <label><input type="radio" name="lv" value="sensitive">Secrets and sensitive data</label>
+          </div>
+          <button type="button" class="ghost" id="custom" aria-expanded="false" aria-controls="cats">Customize<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+        </div>
+      </div>
+      <div id="cats" hidden aria-label="Sensitive data to mask">
+        <div class="cgrid" id="cgrid"></div>
+        <div id="lists">
+          <div><div class="rtitle">Your own rules</div><div class="rsub">On top of the types above, remembered in this browser. One entry per line.</div></div>
+          <div class="rgrid">
+            <div class="rule" id="termsbox">
+              <label for="terms">Words to always mask</label>
+              <span class="rhelp" id="termshelp">Names nothing else can guess: a project, customer or site</span>
+              <textarea id="terms" rows="3" placeholder="Orion&#10;project-aurora" spellcheck="false" autocomplete="off" aria-describedby="termshelp"></textarea>
+            </div>
+            <div class="rule" id="keepbox">
+              <label for="keep">Words to never mask</label>
+              <span class="rhelp" id="keephelp">A public domain or a name that identifies nobody; secrets stay masked</span>
+              <textarea id="keep" rows="3" placeholder="docs.example.org&#10;Max Mustermann" spellcheck="false" autocomplete="off" aria-describedby="keephelp"></textarea>
+            </div>
+            <div class="rule" id="pats">
+              <label for="patterns">Patterns to always mask</label>
+              <span class="rhelp" id="pathelp">Your own IDs: <code>#</code> is a digit, <code>*</code> any text up to a space, or a <code>/regular expression/</code></span>
+              <textarea id="patterns" rows="3" placeholder="CUST-######&#10;TCK-*" spellcheck="false" autocomplete="off" aria-describedby="pathelp"></textarea>
+              <ul class="plist" id="patlist"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
+  <div class="wrap wide">
   <div id="work">
     <div class="card" id="side">
       <h2><span id="fcount"></span><button id="clear" class="del">Clear all</button></h2>
@@ -300,11 +343,14 @@
       </div>
     </div>
   </div>
+  </div>
 </main>
 <!-- Where the code comes from and under which licenses; the links open in a new tab, so the files open here are kept -->
 <footer class="foot">
-  <a href="https://github.com/eduMOZ/HideSecrets" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a>
-  <p>Mozilla Public License 2.0. Includes <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">Tesseract.js</a> (Apache-2.0) to read screenshots, and <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">YuNet and ONNX Runtime Web</a> (MIT) to find faces.</p>
+  <div class="wrap"><div class="fin">
+    <a class="src" href="https://github.com/eduMOZ/HideSecrets" target="_blank" rel="noopener noreferrer">Source code on GitHub</a>
+    <p>Mozilla Public License 2.0. Includes <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">Tesseract.js</a> (Apache-2.0) to read screenshots, and <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">YuNet and ONNX Runtime Web</a> (MIT) to find faces.</p>
+  </div></div>
 </footer>
 
 <!-- Optional product settings, kept out of the repository (see config.example.js) -->
@@ -1674,7 +1720,7 @@ function repeatPass(text, res) {
 // Written simply: "#" is one digit, "*" one or more characters up to a space, a quote, a comma, a semicolon or a bracket (64 at
 // most, so that a long blob costs little), spaces any spaces, the rest as written, in any case, never cut out of a longer word or
 // number. Or as a regular expression between slashes, /CUST-\d{6}/ (the flag i is allowed); one written for a whole value,
-// /^…$/, is looked for inside the text. Every value found is masked as [CUSTOM_n], at both levels, like a secret.
+// /^…$/, is looked for inside the text. Every value found is masked as [CUSTOM_n], with the sensitive data, ranked like a secret.
 // A pattern that can match nothing at all, or that also matches an ordinary log, is refused: it would hide what helps a diagnosis.
 var PATTERN_MAX = 50, PATTERN_HITS_MAX = 5000, PATTERN_STAR = '[^\\s"\'`,;()<>\\[\\]{}]{1,64}';
 var ORDINARY_LOG = [
@@ -1748,7 +1794,9 @@ function detectCore(text, filename, opts) {
   rawKeyFilePass(text, filename, raw);
   if (/\.(csv|tsv)$/i.test(filename)) csvPass(text, raw);
   if (/\.har$/i.test(filename) || /^\s*\{/.test(text)) harPass(text, raw);
-  patternPass(text, raw, patternsOf(opts));   // at both levels, like a secret
+  // The user's own patterns: at the level with sensitive data only, but ranked like a secret (a sensitive value overlapping
+  // one gives way to it, and the words to never mask do not apply to it)
+  if (opts && opts.sensitive) patternPass(text, raw, patternsOf(opts));
   raw = raw.reduce(function (acc, d) { return acc.concat(expandJsonCookie(text, d)); }, []);
   var res = keepLongest(raw);
   if (opts && opts.sensitive) {   // a secret always wins over sensitive data that overlaps it
@@ -2508,7 +2556,7 @@ function makeSampleHar() {
     { type: 'Personal detail', label: 'Labeled details', detail: 'birth date, address, ID, account, booking', group: 'Accounts and records' },
     { type: 'Bank or card number', label: 'IBAN and card numbers', group: 'Accounts and records' },
     // An option: off by default (private addresses help diagnosis); when off they are not detected, listed or reminded
-    { type: 'Private IP', label: 'Private IP addresses', detail: '10.x, 192.168.x…, off by default', group: 'Network and devices', optIn: true },
+    { type: 'Private IP', label: 'Private IP addresses', detail: '10.x, 192.168.x… · off by default', group: 'Network and devices', optIn: true },
     { type: 'Public IP', label: 'Public IP addresses', detail: 'IPv4, IPv6', group: 'Network and devices' },
     { type: 'Customer domain', label: 'Customer domain and listed terms', group: 'Network and devices' },
     { type: 'Other domain', label: 'Other domains', group: 'Network and devices' },
@@ -2562,21 +2610,20 @@ function makeSampleHar() {
     list.forEach(function (c) { if (c.optIn && catOff.has(c.type) === on) redetect = true; setCat(c.type, on); });
     catsChanged(redetect);
   }
-  $('catall').onclick = function () { setCats(CATS, true); };
-  $('catnone').onclick = function () { setCats(CATS, false); };
+  // Customize opens the categories and the user's own rules; closed again at each visit
+  $('custom').onclick = function () {
+    $('custom').setAttribute('aria-expanded', String($('custom').getAttribute('aria-expanded') !== 'true'));
+    renderCats();
+  };
   // Words to always mask: typed here, remembered in this browser, added to the "terms" of the product settings
   var TERMS_KEY = 'hidesecrets.terms', termsTimer = null;
   function parseTerms(t) { return String(t || '').split(/[\n,;]+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length >= 2; }).slice(0, 200); }
-  // The boxes stay closed: their title shows how many words they hold
-  function wordCount(n) { return n ? '· ' + n + (n > 1 ? ' words' : ' word') : ''; }
   try { $('terms').value = localStorage.getItem(TERMS_KEY) || ''; } catch (e) { /* storage unavailable */ }
   userTerms = parseTerms($('terms').value);
-  $('termscount').textContent = wordCount(userTerms.length);
   $('terms').oninput = function () {
     clearTimeout(termsTimer);
     termsTimer = setTimeout(function () {
       userTerms = parseTerms($('terms').value);
-      $('termscount').textContent = wordCount(userTerms.length);
       refreshKeep();   // a word listed to always mask wins over the same word listed to never mask
       try { localStorage.setItem(TERMS_KEY, $('terms').value); } catch (e) { /* storage unavailable */ }
       applyLevel();
@@ -2628,9 +2675,6 @@ function makeSampleHar() {
       li.appendChild(document.createTextNode((bad ? ': not used, ' : ': ') + what + (p.cfg ? ' (product settings)' : '')));
       ul.appendChild(li);
     });
-    // The box is closed most of the time: its title also says when a pattern is not used
-    var notUsed = patList.filter(function (p) { return p.error || patSpeed[p.source] === 'slow'; }).length;
-    $('patcount').textContent = userPatterns.length || notUsed ? '· ' + userPatterns.length + ' in use' + (notUsed ? ', ' + notUsed + ' not used' : '') : '';
   }
   function schedulePatterns() { if (!patRaf) patRaf = requestAnimationFrame(function () { patRaf = 0; renderPatterns(); }); }
   function patternsChanged() {
@@ -2651,11 +2695,7 @@ function makeSampleHar() {
   };
   // Words to never mask: typed here or added from a row of the list, remembered in this browser (the rule is keepMatch, in the engine)
   var KEEP_KEY = 'hidesecrets.keep', keepTimer = null, keepState = { entries: [], always: [] };
-  function refreshKeep() {
-    var typed = parseTerms($('keep').value);
-    keepState = { entries: keepEntries(typed), always: keepEntries(cfgList('terms').concat(userTerms)) };
-    $('keepcount').textContent = wordCount(typed.length);
-  }
+  function refreshKeep() { keepState = { entries: keepEntries(parseTerms($('keep').value)), always: keepEntries(cfgList('terms').concat(userTerms)) }; }
   function keptBy(d) { return keepMatch(d, keepState.entries, keepState.always); }
   try { $('keep').value = localStorage.getItem(KEEP_KEY) || ''; } catch (e) { /* storage unavailable */ }
   refreshKeep();
@@ -2689,28 +2729,32 @@ function makeSampleHar() {
     keepChanged();
   }
   function renderCats() {
-    var bar = $('cats'), grid = $('cgrid');
-    bar.style.display = LEVEL === 'sensitive' ? '' : 'none';
-    $('termsbox').hidden = $('keepbox').hidden = LEVEL !== 'sensitive';   // the words apply to sensitive data only
+    var bar = $('cats'), grid = $('cgrid'), sens = LEVEL === 'sensitive';
+    // Nothing to set at Secrets only: no Customize, no panel (the categories and the user's rules apply to sensitive data only)
+    $('custom').hidden = !sens;
+    bar.hidden = !sens || $('custom').getAttribute('aria-expanded') !== 'true';
     if (!bar.dataset.built) {
       bar.dataset.built = '1';
       var groups = {}, items = {};
       CATS.forEach(function (c) {
-        var lab = document.createElement('label'), cb = document.createElement('input'), t = document.createElement('span');
+        var lab = document.createElement('label'), cb = document.createElement('input'), t = document.createElement('span'), n = document.createElement('span');
+        lab.className = 'citem';
         cb.type = 'checkbox'; cb.dataset.type = c.type;
         cb.onchange = function () { setCat(c.type, cb.checked); catsChanged(c.optIn); };
-        t.textContent = c.label;
-        if (c.detail) { var d = document.createElement('span'); d.className = 'cdetail'; d.textContent = ' ' + c.detail; t.appendChild(d); }
+        t.className = 'clabel'; n.textContent = c.label; t.appendChild(n);
+        if (c.detail) { var d = document.createElement('span'); d.className = 'cdetail'; d.textContent = c.detail; t.appendChild(d); }
         lab.appendChild(cb); lab.appendChild(t);
         var g = groups[c.group];
         if (!g) {
-          // The group's name is a box too: checked when all of the group is masked, a dash when part of it is
-          g = groups[c.group] = document.createElement('div'); g.className = 'cgroup';
-          var h = document.createElement('label'), gcb = document.createElement('input');
+          // The group's name is a box too: checked when all of the group is masked, a dash when part of it is; then how many are
+          g = groups[c.group] = document.createElement('fieldset'); g.className = 'cgroup';
+          var lg = document.createElement('legend'), h = document.createElement('label'), gcb = document.createElement('input'), gc = document.createElement('span');
           h.className = 'ghead'; h.title = 'Mask or leave visible the whole group';
           gcb.type = 'checkbox'; gcb.dataset.group = c.group;
           gcb.onchange = function () { setCats(CATS.filter(function (x) { return x.group === c.group; }), gcb.checked); };
-          h.appendChild(gcb); h.appendChild(document.createTextNode(c.group)); g.appendChild(h);
+          h.appendChild(gcb); h.appendChild(document.createTextNode(c.group));
+          gc.className = 'gcount'; gc.dataset.group = c.group;
+          lg.appendChild(h); lg.appendChild(gc); g.appendChild(lg);
           items[c.group] = g.appendChild(document.createElement('div')); items[c.group].className = 'citems';
           grid.appendChild(g);
         }
@@ -2721,8 +2765,9 @@ function makeSampleHar() {
     bar.querySelectorAll('input[data-group]').forEach(function (gcb) {
       var its = CATS.filter(function (c) { return c.group === gcb.dataset.group; }), on = its.filter(function (c) { return !catOff.has(c.type); }).length;
       gcb.checked = on === its.length; gcb.indeterminate = on > 0 && on < its.length;
+      bar.querySelector('.gcount[data-group="' + gcb.dataset.group + '"]').textContent = '· ' + on + ' of ' + its.length;
     });
-    $('catcount').textContent = CATS.filter(function (c) { return !catOff.has(c.type); }).length + ' of ' + CATS.length + ' masked';
+    $('catcount').textContent = sens ? CATS.filter(function (c) { return !catOff.has(c.type); }).length + ' of ' + CATS.length + ' types masked' : 'Secrets only';
     $('catwarn').textContent = $('catwarn2').textContent = catWarning();
   }
   function refresh(f) { if (f === F) render(); else renderFiles(); }

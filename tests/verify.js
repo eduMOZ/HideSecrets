@@ -113,14 +113,15 @@ async function archiveTests() {
   }
   {   // Patterns to always mask: the simple form, a regular expression, and the patterns that are refused
     const pats = (list) => list.map(ctx.compilePattern);
-    const run = (t, list, o) => ctx.sanitize(t, ctx.detect(t, 'x.txt', Object.assign({ patterns: pats(list) }, o || {})));
+    const run = (t, list, o) => ctx.sanitize(t, ctx.detect(t, 'x.txt', Object.assign({ sensitive: true, patterns: pats(list) }, o || {})));
     eq('patterns: # is a digit, whole value only, any case',
       run('CUST-482913, cust-123456, XCUST-482913, CUST-4829131, CUST-48291', ['CUST-######']),
       '[CUSTOM_1], [CUSTOM_2], XCUST-482913, CUST-4829131, CUST-48291');
     eq('patterns: * stops at a space, a quote or a comma',
       run('{"ticket":"TCK-2041-A","next":TCK-77, (TCK-9) TCK-', ['TCK-*']),
       '{"ticket":"[CUSTOM_1]","next":[CUSTOM_2], ([CUSTOM_3]) TCK-');
-    eq('patterns: masked at the level Secrets only too', run('see REQ-104233 now', ['/REQ-\\d{6}/']), 'see [CUSTOM_1] now');
+    eq('patterns: masked with the sensitive data', run('see REQ-104233 now', ['/REQ-\\d{6}/']), 'see [CUSTOM_1] now');
+    eq('patterns: not used at the level Secrets only', run('see REQ-104233 now', ['/REQ-\\d{6}/'], { sensitive: false }), 'see REQ-104233 now');
     eq('patterns: /^…$/ is looked for inside the text', run('plate AB-123-CD, not XAB-123-CD', ['/^[A-Z]{2}-[0-9]{3}-[A-Z]{2}$/']), 'plate [CUSTOM_1], not XAB-123-CD');
     eq('patterns: the flag i', run('ref abc-12 and ABC-34', ['/abc-\\d\\d/i']), 'ref [CUSTOM_1] and [CUSTOM_2]');
     eq('patterns: a longer secret around it wins', run('password=CUST-482913.Zx9!q', ['CUST-######']), 'password=[SECRET_1]');
@@ -136,7 +137,7 @@ async function archiveTests() {
     run(blob, ['TCK-*', 'CUST-######']);
     eq('patterns: a long blob stays fast', Date.now() - t0 < 2000, true);
     // the product settings give the patterns when the page gives none (config.example.js: NIM-######)
-    eq('patterns: from the product settings', ctx.sanitize('id NIM-004211', ctx.detect('id NIM-004211', 'x.txt', {})), 'id [CUSTOM_1]');
+    eq('patterns: from the product settings', ctx.sanitize('id NIM-004211', ctx.detect('id NIM-004211', 'x.txt', { sensitive: true })), 'id [CUSTOM_1]');
   }
   {   // titles, greetings and signatures, in the three languages; a team name signs no person
     const cases = [
