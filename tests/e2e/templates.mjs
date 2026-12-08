@@ -17,7 +17,8 @@ export const TEMPLATES = [
   { name: 'diagnose', theme: 'dark' },   // a support session in a terminal: German »…« quotes, JSON, an .ini file, a note with an address and a phone number
   { name: 'handover' },                  // a customer's mail with a spelled-out phone number and birth date, a password in two parts, a share link
   { name: 'slack-faces' },               // a team chat with a 36 px photo beside each message (and two initials avatars, which are no face)
-  { name: 'whatsapp-faces' }             // a phone chat with a round profile photo of 40 px at the top
+  { name: 'whatsapp-faces' },            // a phone chat with a round profile photo of 40 px at the top
+  { name: 'slack-handles' }              // senders as Slack handles (rbernard 10:14 AM, 1 hour ago), 36 and 28 px photos, a bot and look-alikes (standup 10:30)
 ];
 
 // Screenshots made by hand (examples/demo/screenshots): their truth is the text to find in what the OCR read

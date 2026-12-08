@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Team chat with handles and face photos</title>
+<link rel="stylesheet" href="base.css"><script src="template.js"></script>
+<style>
+  #shot { width: 760px; --bg: #ffffff; --fg: #1d1c1d; --muted: #616061; --line: #e0e0e0; }
+  [data-theme=dark] #shot { --bg: #1a1d21; --fg: #d1d2d3; --muted: #ababad; --line: #363a3f; }
+  #shot { background: var(--bg); color: var(--fg); padding: 10px 20px; border: 1px solid var(--line); }
+  .top { display: flex; align-items: center; gap: 12px; padding: 4px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 8px; font-weight: 700; font-size: 1.15em; }
+  .day { text-align: center; color: var(--muted); font-size: .85em; border-bottom: 1px solid var(--line); line-height: 0; margin: 14px 0 20px; }
+  .day span { background: var(--bg); padding: 0 12px; }
+  .sys { text-align: center; color: var(--muted); font-size: .85em; margin: 0 0 16px; }
+  .msg { display: flex; gap: 10px; margin: 0 0 16px; }
+  /* The avatar: 36 px, as in Slack; a photo, or two initials on a colour */
+  .av { flex: none; width: 36px; height: 36px; border-radius: 5px; object-fit: cover; display: block; }
+  .th { flex: none; width: 28px; height: 28px; border-radius: 4px; object-fit: cover; display: block; }
+  .ini { color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+  .h b { font-weight: 700; } .t { color: var(--muted); font-size: .8em; margin-left: 6px; }
+  .replies { display: flex; align-items: center; gap: 4px; margin-top: 6px; } .replies a { color: #1264a3; font-size: .85em; margin-left: 6px; }
+  .compose { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--muted); margin-top: 6px; }
+  code { font-family: var(--mono); background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+</style></head><body>
+<div id="shot">
+  <div class="top"><img class="th" data-face="dominick" src="../../faces/avatars/dominick.jpg" alt=""><b data-s="name">rbernard</b></div>
+  <div class="day"><span>Yesterday</span></div>
+  <div class="msg"><img class="av" data-face="kim" src="../../faces/avatars/kim.jpg" alt="">
+    <div><div class="h"><b data-s="name">tnguyen</b><span class="t">10:12 AM</span></div>
+    Could you send me the address of the test server? Mine is <span data-s="email">t.nguyen@example.org</span></div></div>
+  <div class="msg"><img class="av" data-face="dominick" src="../../faces/avatars/dominick.jpg" alt="">
+    <div><div class="h"><b data-s="name">rbernard</b><span class="t">10:14 AM</span></div>
+    Sure, it is <span data-s="ip">203.0.113.25</span> on the usual port.
+    <div class="replies"><img class="th" data-face="hines" src="../../faces/avatars/hines.jpg" alt=""><img class="th" data-face="kim" src="../../faces/avatars/kim.jpg" alt=""><a>3 replies</a></div></div></div>
+  <div class="sys"><span data-k>standup 10:30</span></div>
+  <div class="msg"><img class="av" data-face="watkins" src="../../faces/avatars/watkins.jpg" alt="">
+    <div><div class="h"><b data-s="name">kbrandt</b><span class="t">10:21 AM</span></div>
+    Thanks. <span data-k>The page is ready for review.</span> Call me on <span data-s="phone">+1 202 555 0178</span> if the login fails.</div></div>
+  <div class="msg"><div class="av ini" style="background:#2eb67d">DB</div>
+    <div><div class="h"><b>deploy-bot</b><span class="t">10:22 AM</span></div>
+    <span data-k>Deploy finished without errors.</span></div></div>
+  <div class="sys"><span data-k>created 5 minutes ago</span></div>
+  <div class="msg"><img class="av" data-face="lindgren" src="../../faces/avatars/lindgren.jpg" alt="">
+    <div><div class="h"><b data-s="name">tnguyen</b><span class="t">1 hour ago</span></div>
+    It works now, thanks both!</div></div>
+  <div class="compose">Message <span data-s="name">rbernard</span></div>
+</div>
+</body></html>
