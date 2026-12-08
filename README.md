@@ -65,6 +65,15 @@ The tool helps you review; it does not guarantee that nothing is left. **Always 
 
 All of them: [Known limitations](docs/limitations.md).
 
+## Not in version 1.0
+
+These will come in a later version:
+
+- PDF files
+- Better usability
+- A design made for phones and tablets
+- A REST API
+
 ## Documentation
 
 | Page | What it covers |
