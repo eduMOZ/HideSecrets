@@ -18,11 +18,13 @@ const STRIDES = [8, 16, 32];
 
 // How much to enlarge the image before looking for faces. YuNet finds faces from about 10 px, but an avatar of 36 px in a
 // screenshot holds a face of 18 px, so a small image is enlarged (measured: 28 px avatars 6 to 11 out of 11 found at x1,
-// 20 px avatars 10 out of 11 at x2, 16 px avatars 10 out of 11 at x3). A large image (a retina capture) already shows
-// its faces big enough, and enlarging it would only cost time and memory.
+// 20 px avatars 10 out of 11 at x2, 16 px avatars 10 out of 11 at x3). A retina capture (up to about 6 MP) is enlarged
+// twice too: its avatars are big, but the photos of a thread's repliers are 40 px, with a face of 10 px, and a dark one is
+// only found at x2 (measured on seven Slack captures of 4.3 to 5.1 MP: 7 more faces, no false alarm, 1.3 s more per image).
+// A larger image (a 5K screen) is searched as it is: enlarging it would cost too much time.
 export function workingScale(w, h) {
   const px = w * h;
-  return px <= 0.9e6 ? 3 : px <= 2.5e6 ? 2 : 1;
+  return px <= 0.9e6 ? 3 : px <= 6.5e6 ? 2 : 1;
 }
 
 // The scales the image is searched at: the enlargement first (small faces), then x1, then halves until the whole image

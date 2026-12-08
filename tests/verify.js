@@ -409,8 +409,8 @@ async function archiveTests() {
     }
 
     // The detector's own code (faces/detect.mjs), without the model
-    eq('faces: enlargement by image size', [F.workingScale(500, 800), F.workingScale(1200, 800), F.workingScale(2880, 1800)], [3, 2, 1]);
-    eq('faces: scales searched', [F.scalesFor(500, 800), F.scalesFor(1200, 800), F.scalesFor(4000, 3000)], [[3, 1], [2, 1, 0.5], [1, 0.5, 0.25]]);
+    eq('faces: enlargement by image size', [F.workingScale(500, 800), F.workingScale(1200, 800), F.workingScale(2880, 1800), F.workingScale(5120, 2880)], [3, 2, 2, 1]);
+    eq('faces: scales searched', [F.scalesFor(500, 800), F.scalesFor(1200, 800), F.scalesFor(2880, 1800), F.scalesFor(4000, 3000)], [[3, 1], [2, 1, 0.5], [2, 1, 0.5, 0.25], [1, 0.5, 0.25]]);
     eq('faces: tiles overlap and end on the edge', F.tilesOf(2000, 1000, 1024, 128), [[0, 0, 1024, 1000], [896, 0, 1024, 1000], [976, 0, 1024, 1000]]);
     // The model's output, by hand: one cell of the stride-8 grid and two of the stride-16 grid of a 64 x 64 input
     const outputs = (cells) => {
