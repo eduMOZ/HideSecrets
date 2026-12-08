@@ -25,6 +25,8 @@ Once per browser too, the patterns to always mask (`patterns-ui`): the panel is 
 
 Once per browser too, the bar under the review (`download-ui`): three text files dropped at once give "3 of 3 files selected", "Download all (ZIP, 3 files)", a ZIP, and "2 files not reviewed yet"; with the two files not shown unchecked, they read **Excluded**, nothing is left to review, and the button says "Download clean copy" and gives the checked file alone, even while another file is open in the middle; the download icon of a row gives that file alone and leaves the boxes as they were; with no box checked the button is off ("Select at least one file").
 
+Once per browser too, pasting (`paste-ui`): the key caps show the shortcut of the browser's system only (⌘ V on macOS, Ctrl V elsewhere), on the first screen, in the text box's placeholder and in the bar "Add more files"; **How to copy a screenshot** shows that system first and closes with Escape, the focus back on its link; a first paste of text says `Added "Pasted text 1".` with the tip beside the title, a pasted screenshot becomes "Pasted image 1" with a thumbnail and a highlighted row (no longer after 2.6 s), with the tip under the list; the third paste has no tip and its message is gone after 4.4 s; only the number of pastes is stored.
+
 Once per browser too, the card **What gets masked** (`options-ui`): it comes after the drop zone; at **Secrets only** there is no **Customize** and no panel, and the card says "Secrets only"; at the level with sensitive data **Customize** is shown with its panel closed, opens it (`aria-expanded`) on the three rule boxes side by side, and closes it; the words typed are kept after a reload, the panel closed again.
 
 ## Running them

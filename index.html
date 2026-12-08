@@ -73,9 +73,39 @@
   .dbtns, .tries { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; }
   .dbtns { gap:12px; }
   .tries { gap:8px; font-size:15px; color:var(--muted2); }
-  .orpaste { width:100%; display:flex; align-items:center; gap:16px; font-size:14px; color:var(--muted2); }
-  .orpaste::before, .orpaste::after { content:''; flex:1; height:1px; background:var(--line); }
+  /* Pasting is the fastest way in: the shortcut of the visitor's system (⌘ V on a Mac, Ctrl V elsewhere) as a key cap, with
+     the same words on the first screen, in the bar "Add more files" and in the tip after a paste */
+  kbd.key { display:inline-block; padding:0 7px; border:1px solid var(--line3); border-bottom-width:2px; border-radius:6px; background:var(--seg); color:var(--accent-ink); font:700 13px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; white-space:nowrap; }
+  kbd.key-lg { padding:1px 12px; font-size:16px; }
+  .sr { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  .orkey { margin:0; font-size:17px; color:var(--soft-ink); }
   .pastebox { width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; }
+  .textlink { min-height:0; padding:4px 2px; border:0; border-radius:4px; background:none; color:var(--accent-ink); font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  .textlink:hover { background:none; color:var(--accent); }
+  /* How to copy a screenshot: a small popover under its link, a dialog on a small screen */
+  .shotwrap { position:relative; }
+  #shothelp { width:min(380px, calc(100vw - 32px)); margin:0; padding:20px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); box-shadow:0 12px 40px rgb(36 18 63 / .18); text-align:left; font-size:14px; line-height:1.6; }
+  #shothelp:not(:modal) { position:absolute; z-index:30; inset:auto; top:calc(100% + 8px); left:50%; transform:translateX(-50%); }
+  #shothelp.up:not(:modal) { top:auto; bottom:calc(100% + 8px); }
+  #shothelp:modal { margin:auto; }
+  #shothelp::backdrop { background:rgb(20 12 36 / .45); }
+  #shothelp:focus { outline:none; }
+  #shothelp h3 { margin:0 0 4px; font-size:17px; font-weight:800; }
+  #shothelp .shotos b { display:block; margin-top:12px; font-size:14px; }
+  #shothelp .shotos p, #shothelp .shotnote { margin:4px 0 0; }
+  #shothelp .shotnote { margin-top:12px; font-size:13px; color:var(--muted); }
+  #shothelp .shotbtns { display:flex; justify-content:flex-end; margin-top:16px; }
+  #shothelp .shotbtns button { min-height:40px; padding:0 18px; border:1px solid var(--line3); border-radius:20px; color:var(--accent-ink); font-weight:600; }
+  /* After a paste: what was added, in dark ink where the eye already is (under the file list, or beside the title when there is
+     no list: one file); the tip about the shortcut for the first two pastes only */
+  .pmsg:not(.on) { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }   /* kept on the page, empty: its status is then announced */
+  .pmsg.on { display:flex; align-items:flex-start; gap:12px; margin:0 8px 8px; padding:12px 14px; border-radius:12px; background:var(--ink); color:var(--card); font-size:14px; line-height:1.5; }
+  .rhead .pmsg.on { align-self:center; align-items:center; margin:0 0 0 auto; padding:6px 6px 6px 14px; }
+  .rhead .pmsg .ptip { display:inline; margin:0 0 0 6px; }
+  .pmsg .pmt { flex:1; min-width:0; }
+  .pmsg .ptip { display:block; margin-top:4px; }
+  .pmsg .pmx { flex:none; width:28px; height:28px; padding:0; border:0; border-radius:14px; background:transparent; color:inherit; font-size:18px; line-height:28px; }
+  .pmsg .pmx:hover { background:color-mix(in srgb, currentColor 18%, transparent); }
   #paste { display:block; width:100%; height:72px; margin:0; padding:12px 16px; border:1px solid var(--field-line); border-radius:12px; background:var(--field); color:var(--ink); font:14px/1.5 ui-monospace, Menlo, Consolas, monospace; resize:vertical; }
   #msg { margin:0; }
   #msg:empty { display:none; }
@@ -83,7 +113,7 @@
   /* Once files are open, the drop zone shrinks to one line ("Add more files"); files dragged anywhere over the page fill it */
   .dropmini, .dropover { display:none; }
   body.working #drop { flex-direction:row; flex-wrap:wrap; justify-content:space-between; gap:12px 16px; padding:12px 20px; border-radius:16px; box-shadow:none; text-align:left; }
-  body.working #drop > :is(.dropico, .dropmsg, .tries, .orpaste, .pastebox) { display:none; }
+  body.working #drop > :is(.dropico, .dropmsg, .tries, .orkey, .pastebox) { display:none; }
   body.working .dropmini { display:flex; align-items:center; gap:12px; font-size:15px; color:var(--soft-ink); }
   body.working .dropmini b { color:var(--ink); }
   .dropmini svg, .dropover svg { flex:none; width:24px; height:24px; color:var(--accent); }
@@ -152,6 +182,11 @@
   .frow:hover { background:var(--field); }
   .frow.cur { background:var(--seg); border-color:var(--line3); }
   .frow .fx { flex:none; width:20px; height:20px; margin:0; cursor:pointer; }
+  .frow .fthumb { flex:none; width:36px; height:36px; object-fit:cover; border:1px solid var(--line); border-radius:6px; background:var(--field); }
+  /* A file just pasted: highlighted for two seconds, then back to normal (a fade, or at once with reduced motion) */
+  .frow.fresh, .frow.fresh.cur { background:var(--mask-bg); border-color:var(--mask-line); }
+  .frow.fade { transition:background-color .6s, border-color .6s; }
+  @media (prefers-reduced-motion: reduce) { .frow.fade { transition:none; } }
   .frow .fsel { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; padding:0; border:0; border-radius:0; background:transparent; color:inherit; font:inherit; text-align:left; }
   /* Long names are cut at the start: the end (date, number) is what tells files apart */
   .frow .fn { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:rtl; text-align:left; font-size:15px; font-weight:600; }
@@ -401,18 +436,28 @@
       <svg class="dropico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
       <p class="dropmsg">Drop logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots or a folder here</p>
       <div class="dropmini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
-        <span><b>Add more files:</b> drop them here, or paste text or a screenshot (⌘V / Ctrl+V)</span></div>
+        <span><b>Add more files.</b> Drop them here, or press <kbd class="key pk">Ctrl V</kbd> anywhere on this page to paste text or a screenshot.</span></div>
       <div class="dropover" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="dropn"></span></div>
       <div class="dbtns">
         <button type="button" class="primary" id="pick">Choose files…</button>
         <button type="button" class="primary" id="pickdir">Choose a folder…</button>
       </div>
+      <p class="orkey">Or just press <kbd class="key key-lg pk">Ctrl V</kbd> anywhere to paste text or a screenshot</p>
       <div class="tries"><span>Not sure yet? Try with</span>
         <button type="button" class="chip" id="s-log">a fake .log</button><button type="button" class="chip" id="s-har">a fake .har</button><button type="button" class="chip" id="s-img">a fake screenshot</button></div>
-      <div class="orpaste" aria-hidden="true">or paste</div>
       <div class="pastebox">
-        <textarea id="paste" rows="3" placeholder="Paste text (log, console output, email) or a screenshot (⌘V / Ctrl+V). It is analyzed right away." aria-label="Paste text or a screenshot"></textarea>
-        <button type="button" class="ghost" id="gopaste">Analyze typed text</button>
+        <textarea id="paste" rows="3" placeholder="Click here or press Ctrl V anywhere. Text and screenshots are analyzed right away." aria-label="Paste text or a screenshot"></textarea>
+        <button type="button" class="ghost" id="gopaste" hidden>Analyze typed text</button>
+        <div class="shotwrap">
+          <button type="button" class="textlink" id="shotbtn" aria-haspopup="dialog" aria-controls="shothelp" aria-expanded="false">How to copy a screenshot</button>
+          <dialog id="shothelp" aria-labelledby="shott" tabindex="-1">
+            <h3 id="shott">Copy a screenshot without saving it</h3>
+            <div class="shotos" data-os="mac"><b>macOS</b><p><kbd class="key"><span aria-hidden="true">⌃</span><span class="sr">Control</span></kbd> <kbd class="key"><span aria-hidden="true">⌘</span><span class="sr">Command</span></kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Shift</span></kbd> <kbd class="key">4</kbd> and select an area, then press <kbd class="key"><span aria-hidden="true">⌘ V</span><span class="sr">Command V</span></kbd> on this page.</p></div>
+            <div class="shotos" data-os="win"><b>Windows</b><p><kbd class="key">Win</kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Shift</span></kbd> <kbd class="key">S</kbd> and select an area, then press <kbd class="key">Ctrl V</kbd> on this page.</p></div>
+            <p class="shotnote">On a Mac, the screenshot goes to your clipboard only: nothing is saved on your disk. On Windows 11, the Snipping Tool may also save a copy in Pictures › Screenshots, unless that is turned off in its settings.</p>
+            <div class="shotbtns"><button type="button" id="shotclose">Close</button></div>
+          </dialog>
+        </div>
       </div>
       <p class="small" id="msg"></p>
       <input type="file" id="file" multiple hidden>
@@ -462,7 +507,8 @@
 
   <div class="wrap wide">
   <section id="review" aria-labelledby="rtitle">
-    <div class="rhead"><h2 id="rtitle">Review what was found</h2><span id="rsub">Uncheck what can stay readable.</span></div>
+    <div class="rhead"><h2 id="rtitle">Review what was found</h2><span id="rsub">Uncheck what can stay readable.</span>
+      <div class="pmsg" id="pmsg1"><span class="pmt" role="status"></span><button type="button" class="pmx" aria-label="Close" title="Close" hidden>×</button></div></div>
     <div id="work">
       <section class="panel" id="side" aria-label="Files">
         <div class="phead">
@@ -475,6 +521,7 @@
             <span class="small" id="fqn"></span></div>
         </div>
         <div id="flist"></div>
+        <div class="pmsg" id="pmsg"><span class="pmt" role="status"></span><button type="button" class="pmx" aria-label="Close" title="Close" hidden>×</button></div>
         <div class="pfoot" id="sidefoot">
           <div id="ocrbar" hidden>
             <label for="speed">Reading speed</label>
@@ -3027,7 +3074,8 @@ function makeSampleHar() {
   // list: File objects, or { file, path } pairs from a dropped folder.
   // A folder is read like several dropped files: images, text files and archives; whatever else it holds is listed and left out.
   // An archive (.zip, .tar.gz, .gz) is opened: its text files and images are added, the rest is reported.
-  function readFiles(list, fromFolder) {
+  // labels: the names to show for pasted screenshots (File -> "Pasted image 1")
+  function readFiles(list, fromFolder, labels) {
     var all = Array.prototype.slice.call(list).map(function (x) {
       return x.file ? x : { file: x, path: x.webkitRelativePath || x.name };
     });
@@ -3055,6 +3103,7 @@ function makeSampleHar() {
       if (IMG_RE.test(x.file.name)) f = addImage(x.file, x.file.name, x.path);
       else if (ARCH_RE.test(x.file.name)) { arcs.push(x); return; }
       else f = addTextFile(x.file, x.path);
+      if (labels && labels.has(x.file)) { f.label = labels.get(x.file); f.pastedImg = true; }
       // From a folder: the same layout and names come back in "<folder>-clean/", and the path tells apart the many "config.yaml"
       if (x.path.indexOf('/') > 0) { f.fromFolder = true; f.label = x.path.slice(x.path.indexOf('/') + 1); }
     });
@@ -3464,6 +3513,7 @@ function makeSampleHar() {
     files = []; cur = -1; F = null; queue.length = 0; faceQueue.length = 0; customers = {}; ocrStat = ''; ocrT0 = null; paused = false;
     $('flist').textContent = ''; $('fq').value = ''; query = ''; $('fqn').textContent = ''; $('fqw').classList.remove('has');
     $('msg').textContent = '';
+    hidePasteMsg();
     document.body.classList.remove('working');
     schedulePatterns();
   }
@@ -3563,8 +3613,11 @@ function makeSampleHar() {
       if (!f.row) {
         f.row = document.createElement('div');
         f.row.className = 'frow'; f.row.title = f.path;
-        f.row.innerHTML = '<input type="checkbox" class="fx"><button type="button" class="fsel"><span class="fn"></span><span class="st"></span><span class="meter"><span></span></span></button><span class="fcnt"></span><button type="button" class="fdl"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg></button>';
-        f.cb = f.row.children[0]; f.sel = f.row.children[1]; f.cnt = f.row.children[2]; f.dlb = f.row.children[3];
+        // an image shows a small thumbnail, so that it is told apart from the other files at a glance
+        f.row.innerHTML = '<input type="checkbox" class="fx">' + (f.kind === 'image' ? '<img class="fthumb" alt="">' : '') + '<button type="button" class="fsel"><span class="fn"></span><span class="st"></span><span class="meter"><span></span></span></button><span class="fcnt"></span><button type="button" class="fdl"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg></button>';
+        f.cb = f.row.querySelector('.fx'); f.sel = f.row.querySelector('.fsel'); f.cnt = f.row.querySelector('.fcnt'); f.dlb = f.row.querySelector('.fdl');
+        var th = f.row.querySelector('.fthumb');
+        if (th) { th.onerror = function () { th.remove(); }; th.src = f.url; }
         f.st = f.sel.children[1]; f.bar = f.sel.children[2];
         f.sel.firstChild.textContent = f.label || f.name;   // with its extension; the full path in the tooltip
         f.cb.title = 'Download this file';
@@ -3583,7 +3636,7 @@ function makeSampleHar() {
       f.cb.checked = !f.excluded && !bad; f.cb.disabled = bad;
       f.dlb.disabled = busy;
       var hit = query && f.path.toLowerCase().indexOf(query) >= 0;
-      f.row.className = 'frow' + (i === cur ? ' cur' : '') + (f.excluded && !bad ? ' off' : '') + (bad ? ' bad' : '') + (query ? (hit ? ' match' : ' nomatch') : '');
+      f.row.className = 'frow' + (i === cur ? ' cur' : '') + (f.excluded && !bad ? ' off' : '') + (bad ? ' bad' : '') + (query ? (hit ? ' match' : ' nomatch') : '') + (f.flash ? ' ' + f.flash : '');
       f.row.dataset.state = busy ? 'busy' : bad ? 'bad' : 'done';
       f.sel.setAttribute('aria-current', i === cur ? 'true' : 'false');
       f.st.textContent = st.t; f.st.className = 'st' + (st.c ? ' ' + st.c : '');
@@ -3635,7 +3688,7 @@ function makeSampleHar() {
     var isImg = F.kind === 'image', busy = isReading(F), bad = F.status === 'unreadable', show = !busy && !bad;
     if (show) F.seen = true;
     $('fname').textContent = F.label || F.name; $('fname').title = F.path;
-    $('kind').textContent = F.pasted ? 'Pasted text' : isImg ? 'Image' : F.archive ? 'Archive' : 'Text file';
+    $('kind').textContent = F.pasted ? 'Pasted text' : F.pastedImg ? 'Pasted image' : isImg ? 'Image' : F.archive ? 'Archive' : 'Text file';
     // Still being analyzed: a spinner, and nothing to decide yet; could not be read: why, and a way out
     $('busy').hidden = !busy; $('failed').hidden = !bad;
     if (busy) {
@@ -4264,39 +4317,133 @@ function makeSampleHar() {
     var c = document.createElement('canvas'); drawSampleCapture(c);
     c.toBlob(function (b) { addImage(b, 'fake-screenshot.png'); select(files.length - 1); }, 'image/png');
   };
-  // ---------- Pasted text ----------
+  // ---------- Pasting ----------
+  // The paste shortcut of the visitor's system only: ⌘ V on a Mac, Ctrl V elsewhere (a key cap, read "Command V")
+  var IS_MAC = /mac|iphone|ipad|ipod/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent);
+  var PASTE_KEY = IS_MAC ? '⌘ V' : 'Ctrl V';
+  function pasteKey(k) {
+    if (IS_MAC) k.innerHTML = '<span aria-hidden="true">⌘ V</span><span class="sr">Command V</span>'; else k.textContent = 'Ctrl V';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('kbd.pk'), pasteKey);
+  $('paste').placeholder = 'Click here or press ' + PASTE_KEY + ' anywhere. Text and screenshots are analyzed right away.';
   function addPasted(t) {
-    if (!t || !t.trim()) return;
+    if (!t || !t.trim()) return null;
     var f = addText(t, 'Pasted text ' + (++pastedSeq)); f.pasted = true;
     f.file = 'pasted-text-' + pastedSeq + '-clean.txt';   // its clean copy, alone or in the ZIP
     select(files.length - 1);
+    return f;
   }
   $('paste').addEventListener('paste', function (e) {
     var t = e.clipboardData && e.clipboardData.getData('text');
-    if (t) { e.preventDefault(); addPasted(t); }
+    if (t) { e.preventDefault(); var f = addPasted(t); if (f) pasted([f], true); }
   });
-  $('gopaste').onclick = function () { addPasted($('paste').value); $('paste').value = ''; };
+  // Text typed in the box (not pasted): its button shows once there is something to analyze
+  $('paste').addEventListener('input', function () { $('gopaste').hidden = !$('paste').value.trim(); });
+  $('gopaste').onclick = function () { var f = addPasted($('paste').value); $('paste').value = ''; $('gopaste').hidden = true; if (f) pasted([f], false); };
   // A screenshot pasted anywhere on the page (⌘V / Ctrl+V), or files copied in the file manager; text too, outside the fields
   // (once files are open, the text box is folded into the bar "Add more files"). When the text box already took the paste,
-  // the image is left alone.
+  // the image is left alone. A screenshot becomes "Pasted image 1" (several at once: one file each, numbered in order); files
+  // copied in the file manager keep their names, as when dropped.
   var pastedImgSeq = 0;
   document.addEventListener('paste', function (e) {
     var cd = e.clipboardData, fl = cd && cd.files, a = e.target;
     if (e.defaultPrevented || !cd) return;
     if (fl && fl.length) {
       e.preventDefault();
+      var names = new Map(), first = files.length;
       readFiles(Array.prototype.slice.call(fl).map(function (f) {
         if (!/^image\.\w+$/i.test(f.name)) return f;   // the browser names a pasted screenshot "image.png"
-        var ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
-        return new File([f], 'pasted-screenshot-' + (++pastedImgSeq) + '.' + ext, { type: f.type });
-      }));
+        var ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg'), n = ++pastedImgSeq;
+        var g = new File([f], 'pasted-image-' + n + '.' + ext, { type: f.type });
+        names.set(g, 'Pasted image ' + n);
+        return g;
+      }), false, names);
+      if (files.length > first) pasted(files.slice(first), true);
       return;
     }
     var t = cd.getData('text');
     if (!t || !t.trim() || (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) || $('dlg').open) return;
     e.preventDefault();
-    addPasted(t);
+    var f = addPasted(t);
+    if (f) pasted([f], true);
   });
+
+  // After a paste: the new rows are highlighted for two seconds, and a short message says what was added, where the eye already
+  // is: under the file list, or under the bar "Add more files" while there is no list (one file). For the first two pastes in
+  // this browser it adds the tip about the shortcut, and stays until closed; afterwards it goes away after four seconds. Only
+  // the number of pastes is kept in this browser, nothing of what was pasted.
+  var PASTES_KEY = 'hidesecrets.pastes', pasteCount = 0, pmsgTimer = 0;
+  try { pasteCount = parseInt(localStorage.getItem(PASTES_KEY), 10) || 0; } catch (e) { /* no storage: the tip shows every time */ }
+  function flash(f) {
+    f.flash = 'fresh';
+    if (f.row) f.row.classList.add('fresh');
+    setTimeout(function () {
+      f.flash = 'fade';
+      if (f.row) { f.row.classList.remove('fresh'); f.row.classList.add('fade'); }
+      setTimeout(function () { if (f.flash === 'fade') f.flash = ''; if (f.row) f.row.classList.remove('fade'); }, 700);
+    }, 2000);
+  }
+  function pasted(list, counted) {
+    closeShot(false);
+    list.forEach(flash);
+    var tip = false;
+    if (counted) {
+      tip = pasteCount < 2;
+      pasteCount++;
+      try { localStorage.setItem(PASTES_KEY, String(pasteCount)); } catch (e) { /* none */ }
+    }
+    var names = list.map(function (f) { return '"' + (f.label || f.name) + '"'; });
+    showPasteMsg('Added ' + (names.length === 1 ? names[0] : names.length === 2 ? names[0] + ' and ' + names[1] : names.length + ' files') + '.', tip);
+  }
+  function hidePasteMsg() {
+    clearTimeout(pmsgTimer);
+    ['pmsg', 'pmsg1'].forEach(function (id) { var b = $(id); b.classList.remove('on'); b.querySelector('.pmt').textContent = ''; b.querySelector('.pmx').hidden = true; });
+  }
+  function showPasteMsg(text, tip) {
+    hidePasteMsg();
+    var box = $(files.length > 1 ? 'pmsg' : 'pmsg1'), t = box.querySelector('.pmt');
+    t.textContent = text;
+    if (tip) {
+      var s = document.createElement('span'); s.className = 'ptip';
+      s.innerHTML = 'Tip: <kbd class="key pk"></kbd> works anywhere on this page.';
+      pasteKey(s.querySelector('kbd'));
+      t.appendChild(document.createTextNode(' '));
+      t.appendChild(s);
+    }
+    box.querySelector('.pmx').hidden = !tip;
+    box.classList.add('on');
+    if (!tip) pmsgTimer = setTimeout(hidePasteMsg, 4000);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.pmx'), function (b) { b.onclick = hidePasteMsg; });
+
+  // How to copy a screenshot: the visitor's system first; a popover under its link, a dialog on a small screen. It closes with
+  // Escape, its Close button, a click elsewhere, or a paste.
+  var shot = $('shothelp');
+  if (!IS_MAC) shot.querySelector('[data-os=mac]').before(shot.querySelector('[data-os=win]'));
+  function closeShot(refocus) {
+    if (!shot.open) return;
+    shot.close();
+    $('shotbtn').setAttribute('aria-expanded', 'false');
+    if (refocus) $('shotbtn').focus();
+  }
+  shot.addEventListener('cancel', function (e) { e.preventDefault(); closeShot(true); });   // Escape in the dialog
+  $('shotbtn').onclick = function () {
+    if (shot.open) { closeShot(true); return; }
+    shot.classList.remove('up');
+    if (window.matchMedia && matchMedia('(max-width: 600px)').matches) shot.showModal();
+    else {
+      shot.show();
+      // under its link, or above it when the window has more room there
+      var b = $('shotbtn').getBoundingClientRect(), h = shot.offsetHeight;
+      if (innerHeight - b.bottom < h + 16 && b.top > innerHeight - b.bottom) shot.classList.add('up');
+    }
+    $('shotbtn').setAttribute('aria-expanded', 'true');
+    shot.focus({ preventScroll: true });
+    if (!shot.matches(':modal')) shot.scrollIntoView({ block: 'nearest' });
+  };
+  $('shotclose').onclick = function () { closeShot(true); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && shot.open) { e.preventDefault(); closeShot(true); } });
+  document.addEventListener('pointerdown', function (e) { if (shot.open && !shot.matches(':modal') && !shot.contains(e.target) && e.target !== $('shotbtn')) closeShot(false); });
 
   // ---------- Masking level: recompute detections, keeping the user's decisions ----------
   function applyLevel() {

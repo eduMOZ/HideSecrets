@@ -457,6 +457,69 @@ async function checkDownloadUi(browser, base) {
   return { problems };
 }
 
+// Once per browser, pasting: the shortcut of the visitor's system only, as a key cap (first screen, placeholder, bar); the help
+// on copying a screenshot puts that system first and closes with Escape; a paste is confirmed beside the title (one file) then
+// under the list, with the tip for the first two pastes only, and only their number is kept; the new rows are highlighted for
+// about two seconds; a screenshot becomes "Pasted image 1" with a thumbnail; without the tip, the message goes after 4 seconds
+async function checkPasteUi(browser, base) {
+  const problems = [], bad = (id, what) => problems.push({ id, what });
+  const tool = await openTool(browser, base), { page } = tool;
+  try {
+    const paste = (what) => page.evaluate(async (what) => {
+      const dt = new DataTransfer();
+      if (what === 'image') {
+        const c = document.createElement('canvas'); c.width = 400; c.height = 80;
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 400, 80); x.fillStyle = '#000'; x.font = '20px sans-serif'; x.fillText('password=Tr0ub4dor&3', 10, 45);
+        dt.items.add(new File([await new Promise((r) => c.toBlob(r, 'image/png'))], 'image.png', { type: 'image/png' }));
+      } else dt.setData('text/plain', what);
+      const ev = new Event('paste', { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'clipboardData', { value: dt });
+      document.body.dispatchEvent(ev);
+    }, what);
+    const st = () => page.evaluate(() => ({
+      msg: ['pmsg1', 'pmsg'].map((id) => { const b = document.getElementById(id); if (!b.classList.contains('on')) return ''; const t = b.querySelector('.pmt').cloneNode(true); t.querySelectorAll('.sr').forEach((x) => x.remove()); return id + ': ' + t.textContent.replace(/\s+/g, ' ') + (b.querySelector('.pmx').hidden ? '' : ' [x]'); }).filter(Boolean).join(' | '),
+      rows: [...document.querySelectorAll('.frow')].map((r) => r.querySelector('.fn').textContent + (r.querySelector('.fthumb') ? ' [thumb]' : '') + (r.classList.contains('fresh') ? ' [fresh]' : '')),
+      count: localStorage.getItem('hidesecrets.pastes')
+    }));
+    const home = await page.evaluate(() => ({
+      mac: /mac|iphone|ipad|ipod/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent),
+      keys: [...document.querySelectorAll('kbd.pk')].map((k) => k.textContent), ph: document.getElementById('paste').placeholder
+    }));
+    const key = home.mac ? '⌘ V' : 'Ctrl V';
+    if (home.keys.length !== 2 || home.keys.some((k) => k.indexOf(key) !== 0) || home.keys.join().indexOf(home.mac ? 'Ctrl' : '⌘') >= 0) bad('paste-key', 'key caps ' + JSON.stringify(home.keys) + ', expected ' + key + ' only');
+    if (home.ph.indexOf('press ' + key + ' anywhere') < 0) bad('paste-key', 'placeholder: ' + home.ph);
+    // the help on copying a screenshot: this system first; Escape closes it and gives the focus back to its link
+    await page.click('#shotbtn');
+    let h = await page.evaluate(() => ({ open: document.getElementById('shothelp').open, exp: document.getElementById('shotbtn').getAttribute('aria-expanded'), first: document.querySelector('.shotos b').textContent }));
+    if (!h.open || h.exp !== 'true' || h.first !== (home.mac ? 'macOS' : 'Windows')) bad('paste-help', 'opened: ' + JSON.stringify(h));
+    await page.keyboard.press('Escape');
+    h = await page.evaluate(() => ({ open: document.getElementById('shothelp').open, exp: document.getElementById('shotbtn').getAttribute('aria-expanded'), focus: document.activeElement.id }));
+    if (h.open || h.exp !== 'false' || h.focus !== 'shotbtn') bad('paste-help', 'after Escape: ' + JSON.stringify(h));
+    // first paste: one file, the message beside the title with the tip
+    await paste('User jane.doe@example.com password=Tr0ub4dor&3');
+    let s = await st();
+    if (s.msg !== 'pmsg1: Added "Pasted text 1". Tip: ' + key + ' works anywhere on this page. [x]' || s.count !== '1') bad('paste-first', JSON.stringify(s));
+    if ((await page.evaluate(() => document.querySelector('.dropmini kbd.pk').textContent)).indexOf(key) !== 0) bad('paste-key', 'the bar "Add more files" does not show ' + key);
+    // second paste, a screenshot: under the list, with the tip again; the new row highlighted, with a thumbnail
+    await paste('image');
+    await page.waitForFunction(() => document.querySelectorAll('.frow').length === 2);
+    s = await st();
+    if (s.msg !== 'pmsg: Added "Pasted image 1". Tip: ' + key + ' works anywhere on this page. [x]' || s.count !== '2') bad('paste-second', JSON.stringify(s));
+    if (s.rows[1] !== 'Pasted image 1 [thumb] [fresh]' || s.rows[0].indexOf('[thumb]') >= 0) bad('paste-row', 'rows ' + JSON.stringify(s.rows));
+    await page.waitForTimeout(2600);
+    if ((await st()).rows.some((r) => r.indexOf('[fresh]') >= 0)) bad('paste-row', 'still highlighted after 2.6 s');
+    // third paste: no tip, no close button, gone after 4 seconds; only the number of pastes is kept
+    await paste('token=ghp_abcdefghijklmnopqrstuvwxyz0123456789');
+    s = await st();
+    if (s.msg !== 'pmsg: Added "Pasted text 2".' || s.count !== '3') bad('paste-third', JSON.stringify(s));
+    await page.waitForTimeout(4400);
+    s = await st();
+    if (s.msg) bad('paste-third', 'still shown after 4.4 s: ' + s.msg);
+    await page.waitForFunction(() => !document.querySelector('.frow[data-state=busy]'), null, { timeout: 60000 });
+  } catch (e) { bad('paste-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
+  return { problems };
+}
+
 // Once per browser, the card "What gets masked": under the drop zone (the action comes before the settings); at Secrets only no
 // Customize and no panel, the summary saying "Secrets only"; at the level with sensitive data Customize opens and closes its
 // panel (aria-expanded), whose three rule boxes sit side by side; the words typed are kept after a reload, the panel closed again
@@ -578,6 +641,13 @@ try {
       failed += r.problems.length;
       results.push({ browser: bname, id: 'download-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
       console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' download-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+      r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
+    }
+    if (!ONLY || ONLY === 'paste-ui') {
+      const t0 = Date.now(), r = await checkPasteUi(browser, base);
+      failed += r.problems.length;
+      results.push({ browser: bname, id: 'paste-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
+      console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' paste-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
       r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
     }
     if (!ONLY || ONLY === 'faces-ui') {
