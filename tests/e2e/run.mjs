@@ -318,6 +318,9 @@ async function checkCatsUi(browser, base) {
     if (st.cats['Private IP'] !== false) bad('cats-option', 'private IPs are on by default');
     if (!st.inNetwork) bad('cats-option', 'private IPs are not in the group Network and devices');
     if (st.warn) bad('cats-option', 'a reminder at first, private IPs off are no oversight: ' + JSON.stringify(st.warn));
+    if (st.count !== '12 of 13 masked') bad('cats-option', 'the count at first: ' + JSON.stringify(st.count) + ', expected 12 of 13 (private IPs off)');
+    const order = await page.evaluate(() => [...document.querySelectorAll('#cats input[data-type]')].map((c) => c.dataset.type));
+    if (order.indexOf('Private IP') + 1 !== order.indexOf('Public IP')) bad('cats-option', 'private IPs are not just before public IPs');
     await click('#cats input[data-group="People"]');
     st = await state();
     if (['Person name', 'Face photo', 'Email address', 'Phone number'].some((t) => st.cats[t])) bad('cats-group-off', 'the box of People left a category of the group on');
@@ -329,7 +332,7 @@ async function checkCatsUi(browser, base) {
     await click(NET);   // a dash: the whole group, private IPs included
     st = await state();
     if (st.groups['Network and devices'] !== 'on' || !st.cats['Private IP']) bad('cats-option', 'the box of Network and devices did not turn private IPs on: ' + JSON.stringify(st.groups));
-    if (!/\+ private IPs/.test(st.count)) bad('cats-option', 'the count does not say private IPs are masked: ' + JSON.stringify(st.count));
+    if (st.count !== '10 of 13 masked') bad('cats-option', 'private IPs are not counted like the others (three People categories are off): ' + JSON.stringify(st.count));
     await click(NET);
     st = await state();
     if (['Public IP', 'Customer domain', 'Other domain', 'Device or location', 'Private IP'].some((t) => st.cats[t])) bad('cats-group-off', 'the box of Network and devices left a category on');

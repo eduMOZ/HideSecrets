@@ -2402,12 +2402,12 @@ function makeSampleHar() {
     { type: 'Username in a path', label: 'User names in paths', group: 'Accounts and records' },
     { type: 'Personal detail', label: 'Labeled details', detail: 'birth date, address, ID, account, booking', group: 'Accounts and records' },
     { type: 'Bank or card number', label: 'IBAN and card numbers', group: 'Accounts and records' },
+    // An option: off by default (private addresses help diagnosis); when off they are not detected, listed or reminded
+    { type: 'Private IP', label: 'Private IP addresses', detail: '10.x, 192.168.x…, off by default', group: 'Network and devices', optIn: true },
     { type: 'Public IP', label: 'Public IP addresses', detail: 'IPv4, IPv6', group: 'Network and devices' },
     { type: 'Customer domain', label: 'Customer domain and listed terms', group: 'Network and devices' },
     { type: 'Other domain', label: 'Other domains', group: 'Network and devices' },
-    { type: 'Device or location', label: 'Devices and locations', detail: 'MAC, serial, GPS', group: 'Network and devices' },
-    // An option: off by default (private addresses help diagnosis); when off they are not detected, listed or reminded
-    { type: 'Private IP', label: 'Private IP addresses', detail: '10.x, 192.168.x…, off by default', group: 'Network and devices', optIn: true, short: 'private IPs' }
+    { type: 'Device or location', label: 'Devices and locations', detail: 'MAC, serial, GPS', group: 'Network and devices' }
   ];
   var CAT_KEY = 'hidesecrets.categoriesOff', OPT_KEY = 'hidesecrets.categoriesOn', catOff = new Set(), optOn = [];
   try {
@@ -2541,9 +2541,7 @@ function makeSampleHar() {
       var its = CATS.filter(function (c) { return c.group === gcb.dataset.group; }), on = its.filter(function (c) { return !catOff.has(c.type); }).length;
       gcb.checked = on === its.length; gcb.indeterminate = on > 0 && on < its.length;
     });
-    var base = CATS.filter(function (c) { return !c.optIn; }), extra = CATS.filter(function (c) { return c.optIn && !catOff.has(c.type); });
-    $('catcount').textContent = base.filter(function (c) { return !catOff.has(c.type); }).length + ' of ' + base.length + ' masked' +
-      (extra.length ? ' + ' + extra.map(function (c) { return c.short; }).join(', ') : '');
+    $('catcount').textContent = CATS.filter(function (c) { return !catOff.has(c.type); }).length + ' of ' + CATS.length + ' masked';
     $('catwarn').textContent = $('catwarn2').textContent = catWarning();
   }
   function refresh(f) { if (f === F) render(); else renderFiles(); }

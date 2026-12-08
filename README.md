@@ -60,7 +60,7 @@ The "a fake .log", "a fake .har" and "a fake screenshot" buttons let you try it 
 
 At the second level, a list lets you leave a whole category visible, for example the public IPs when you debug a proxy, or the domains for a certificate problem:
 
-- the categories are in three groups (**People**, **Accounts and records**, **Network and devices**), every one is checked by default except the optional **Private IP addresses** (10.x, 192.168.x…), in Network and devices, off because they help a diagnosis;
+- the categories are in three groups (**People**, **Accounts and records**, **Network and devices**), every one is checked by default except the optional **Private IP addresses** (10.x, 192.168.x…), just before the public ones, off because they help a diagnosis (so the count reads "12 of 13 masked" at first);
 - the box in front of a group's name checks or unchecks the whole group, and shows a dash when only part of it is checked (Network and devices, by default). **All** / **None** change every category at once, private IPs included;
 - a change applies to every file of the batch, including those already reviewed, and replaces the boxes you clicked earlier for that category. A box you click afterwards stays as an exception;
 - while a category is unchecked, a red "Not masked: …" reminder stays on screen, and its values stay listed, unchecked, so you can still mask a single one. The optional box is the exception: while it is off, private addresses are neither detected nor listed, and there is no reminder.
