@@ -150,7 +150,6 @@
   #cats .cgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px 24px; }
   #cats .cgroup .ghead { margin:0 0 2px; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
   #cats .cdetail { color:var(--muted); font-size:12.5px; }
-  #cats .copt { margin-top:10px; padding-top:6px; border-top:1px solid var(--line); }
   #cats label { display:flex; gap:8px; align-items:center; cursor:pointer; font-size:13.5px; padding:3px 0; }
   #cats .catwarn { margin-top:10px; }
   #cats .cterms { margin-top:14px; }
@@ -194,7 +193,6 @@
     <div class="chead"><b>Sensitive data to mask</b><span class="small" id="catcount"></span>
       <span class="cbtns"><button id="catall" class="del">All</button><button id="catnone" class="del">None</button></span></div>
     <div class="cgrid" id="cgrid"></div>
-    <div class="copt" id="copt"></div>
     <div class="cterms">
       <label for="terms"><b>Words to always mask</b> <span class="small">a project, customer or site name that shows in comments and free text; one per line or separated by commas, any case</span></label>
       <textarea id="terms" rows="2" placeholder="Orion, project-aurora" spellcheck="false" autocomplete="off"></textarea>
@@ -2390,8 +2388,8 @@ function makeSampleHar() {
   // ---------- Categories of sensitive data ----------
   // All checked by default; an unchecked category is not masked in any file of the batch.
   // Its values stay listed, unchecked, so a single one can still be masked.
-  // Three groups of about the same size, each with a box that turns the whole group on or off. The optional category stands apart:
-  // a group box or All must not turn on what is off by default on purpose.
+  // Three groups of about the same size, each with a box that turns the whole group on or off. The optional category is in its
+  // group like the others: while it is off, the group's box shows a dash.
   var CATS = [
     { type: 'Person name', label: 'Person names', group: 'People' },
     { type: 'Face photo', label: 'Face photos', detail: 'avatars, profile pictures', group: 'People' },
@@ -2406,7 +2404,7 @@ function makeSampleHar() {
     { type: 'Other domain', label: 'Other domains', group: 'Network and devices' },
     { type: 'Device or location', label: 'Devices and locations', detail: 'MAC, serial, GPS', group: 'Network and devices' },
     // An option: off by default (private addresses help diagnosis); when off they are not detected, listed or reminded
-    { type: 'Private IP', label: 'Private IP addresses', detail: '10.x, 192.168.x…: optional, off by default, as they help a diagnosis', optIn: true, short: 'private IPs' }
+    { type: 'Private IP', label: 'Private IP addresses', detail: '10.x, 192.168.x…, off by default', group: 'Network and devices', optIn: true, short: 'private IPs' }
   ];
   var CAT_KEY = 'hidesecrets.categoriesOff', OPT_KEY = 'hidesecrets.categoriesOn', catOff = new Set(), optOn = [];
   try {
@@ -2450,9 +2448,14 @@ function makeSampleHar() {
     renderCats();
     if (F) render();
   }
-  // All and None, like the box of a group, leave the optional category as it is
-  $('catall').onclick = function () { CATS.forEach(function (c) { if (!c.optIn) setCat(c.type, true); }); catsChanged(false); };
-  $('catnone').onclick = function () { CATS.forEach(function (c) { if (!c.optIn) setCat(c.type, false); }); catsChanged(false); };
+  // Several categories at once (All, None, the box of a group); the files are analyzed again only if the option changes
+  function setCats(list, on) {
+    var redetect = false;
+    list.forEach(function (c) { if (c.optIn && catOff.has(c.type) === on) redetect = true; setCat(c.type, on); });
+    catsChanged(redetect);
+  }
+  $('catall').onclick = function () { setCats(CATS, true); };
+  $('catnone').onclick = function () { setCats(CATS, false); };
   // Words to always mask: typed here, remembered in this browser, added to the "terms" of the product settings
   var TERMS_KEY = 'hidesecrets.terms', termsTimer = null;
   function parseTerms(t) { return String(t || '').split(/[\n,;]+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length >= 2; }).slice(0, 200); }
@@ -2515,7 +2518,6 @@ function makeSampleHar() {
         t.textContent = c.label;
         if (c.detail) { var d = document.createElement('span'); d.className = 'cdetail'; d.textContent = ' ' + c.detail; t.appendChild(d); }
         lab.appendChild(cb); lab.appendChild(t);
-        if (c.optIn) { $('copt').appendChild(lab); return; }
         var g = groups[c.group];
         if (!g) {
           // The group's name is a box too: checked when all of the group is masked, a dash when part of it is
@@ -2523,7 +2525,7 @@ function makeSampleHar() {
           var h = document.createElement('label'), gcb = document.createElement('input');
           h.className = 'ghead'; h.title = 'Mask or leave visible the whole group';
           gcb.type = 'checkbox'; gcb.dataset.group = c.group;
-          gcb.onchange = function () { CATS.forEach(function (x) { if (x.group === c.group && !x.optIn) setCat(x.type, gcb.checked); }); catsChanged(false); };
+          gcb.onchange = function () { setCats(CATS.filter(function (x) { return x.group === c.group; }), gcb.checked); };
           h.appendChild(gcb); h.appendChild(document.createTextNode(c.group)); g.appendChild(h);
           grid.appendChild(g);
         }
@@ -2532,7 +2534,7 @@ function makeSampleHar() {
     }
     bar.querySelectorAll('input[data-type]').forEach(function (cb) { cb.checked = !catOff.has(cb.dataset.type); });
     bar.querySelectorAll('input[data-group]').forEach(function (gcb) {
-      var its = CATS.filter(function (c) { return c.group === gcb.dataset.group && !c.optIn; }), on = its.filter(function (c) { return !catOff.has(c.type); }).length;
+      var its = CATS.filter(function (c) { return c.group === gcb.dataset.group; }), on = its.filter(function (c) { return !catOff.has(c.type); }).length;
       gcb.checked = on === its.length; gcb.indeterminate = on > 0 && on < its.length;
     });
     var base = CATS.filter(function (c) { return !c.optIn; }), extra = CATS.filter(function (c) { return c.optIn && !catOff.has(c.type); });
