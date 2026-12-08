@@ -352,13 +352,105 @@ async function archiveTests() {
       const { problems } = R.judge(ctx, rec);
       const fresh = problems.filter((p) => !known[rec.name + '|' + p.id]);
       const fixed = Object.keys(known).filter((k) => k.startsWith(rec.name + '|') && !problems.some((p) => rec.name + '|' + p.id === k));
-      const stale = rec.ocr !== hash ? '  (recorded with another OCR build: run npm run record in tests/e2e)' : '';
+      const stale = rec.ocr !== hash ? '  (recorded with another OCR build: run npm run record in tests/e2e)'
+        : rec.faces && rec.faceModel !== R.facesHash(root) ? '  (recorded with another face detector: run npm run record in tests/e2e)' : '';
       if (!fresh.length && !fixed.length) { console.log('ok        ' + label + ' ' + (problems.length ? problems.length + ' known miss(es)' : '') + stale); continue; }
       mismatches += fresh.length + fixed.length;
       console.log('MISMATCH  ' + label + stale);
       fresh.forEach((p) => console.log('   ' + p.id + ': ' + p.what + (p.px ? ' (' + p.px + ' px)' : '') + (p.share ? ' (' + p.share + '%)' : '')));
       fixed.forEach((k) => console.log('   known miss no longer happens, remove it from tests/e2e/known-misses.json: ' + k));
     }
+  }
+
+  // ---------- Face photos: the masks, the OCR junk inside an avatar, the detector's own code, and the real model on two screenshots ----------
+  {
+    const R = require('./lib/replay');
+    const { decodePng } = require('./lib/png');
+    const { pathToFileURL } = require('url');
+    const faceDir = path.join(root, 'faces');
+    const F = await import(pathToFileURL(path.join(faceDir, 'detect.mjs')).href);
+    const box = (x, y, w, h) => ({ x, y, w, h, score: 0.9 });
+
+    // The mask grows by the hair and forehead above, the ears beside and the chin below, stays inside the image, and skips a speck
+    eq('faces: mask around a face', ctx.regionsFromFaces([box(100, 100, 40, 50), box(0, 0, 20, 20), box(300, 10, 5, 5)], 320, 200)
+      .map((r) => [r.type, r.key, r.x, r.y, r.w, r.h, r.checked, r.face]),
+      [['Face photo', 'face-1', 88, 85, 64, 72.5, true, true], ['Face photo', 'face-2', 0, 0, 26, 23, true, true]]);
+
+    // The OCR reads junk in an avatar ("@", "Ms"): short or doubtful words on a face go, real words and anything elsewhere stay
+    const word = (text, x, y, w, conf) => ({ text, bbox: { x0: x, y0: y, x1: x + w, y1: y + 20 }, conf });
+    const faces = ctx.regionsFromFaces([box(20, 40, 30, 40)], 800, 600);
+    const kept = ctx.dropWordsInFaces([
+      [word('@', 30, 50, 10, 70), word('Dana', 70, 50, 40, 96)],
+      [word('Ms', 30, 80, 14, 0)],
+      [word('Secret99', 25, 60, 40, 96), word('x', 400, 60, 8, 70)]
+    ], faces).map((l) => l.map((w) => w.text));
+    eq('faces: junk read in an avatar is dropped', kept, [['Dana'], ['Secret99', 'x']]);
+    eq('faces: nothing dropped without a face', ctx.dropWordsInFaces([[word('@', 30, 50, 10, 70)]], []).length, 1);
+    {   // a chat row: the junk before the name hides the name from the detector; with the face known, the name is masked
+      const rows = (faceList) => ctx.regionsFromOcr(ctx.dropWordsInFaces([
+        [word('@', 30, 50, 10, 70), word('Priya', 70, 50, 45, 96), word('Nandakumar', 120, 50, 100, 96), word('9:48', 225, 50, 36, 96), word('am', 265, 50, 24, 96)],
+        [word('Please', 70, 80, 54, 96), word('send', 130, 80, 40, 96), word('the', 176, 80, 28, 96), word('invoice', 210, 80, 60, 96)]
+      ], faceList), { sensitive: true }).map((r) => ctx.pixelRect(r, 800, 600));
+      eq('faces: the name next to an avatar is masked', R.coveredShare({ x0: 72, y0: 52, x1: 218, y1: 68 }, rows(faces)) > 0.95, true);
+    }
+
+    // The detector's own code (faces/detect.mjs), without the model
+    eq('faces: enlargement by image size', [F.workingScale(500, 800), F.workingScale(1200, 800), F.workingScale(2880, 1800)], [3, 2, 1]);
+    eq('faces: scales searched', [F.scalesFor(500, 800), F.scalesFor(1200, 800), F.scalesFor(4000, 3000)], [[3, 1], [2, 1, 0.5], [1, 0.5, 0.25]]);
+    eq('faces: tiles overlap and end on the edge', F.tilesOf(2000, 1000, 1024, 128), [[0, 0, 1024, 1000], [896, 0, 1024, 1000], [976, 0, 1024, 1000]]);
+    // The model's output, by hand: one cell of the stride-8 grid and two of the stride-16 grid of a 64 x 64 input
+    const outputs = (cells) => {
+      const o = {}, n = { 8: 64, 16: 16, 32: 4 };
+      for (const s of [8, 16, 32]) { o['cls_' + s] = new Float32Array(n[s]); o['obj_' + s] = new Float32Array(n[s]); o['bbox_' + s] = new Float32Array(n[s] * 4); }
+      cells.forEach(([s, i, score, cx, cy, w, h]) => { o['cls_' + s][i] = score; o['obj_' + s][i] = score; o['bbox_' + s].set([cx, cy, Math.log(w / s), Math.log(h / s)], i * 4); });
+      return o;
+    };
+    eq('faces: decoding the model output', F.yunetBoxes(outputs([[8, 3 * 8 + 2, 0.9, 0.5, 0.5, 32, 40]]), 64, 64, 0.5).map((b) => [b.x, b.y, b.w, b.h, b.score].map((v) => +v.toFixed(2))), [[4, 8, 32, 40, 0.9]]);
+    eq('faces: a big box needs a better score', F.yunetBoxes(outputs([[16, 1 * 4 + 1, 0.6, 0.5, 0.5, 64, 64], [16, 2 * 4 + 2, 0.8, 0.5, 0.5, 64, 64], [8, 0, 0.6, 0.5, 0.5, 30, 30]]), 64, 64, 0.5).map((b) => [+b.w.toFixed(1), +b.score.toFixed(2)]), [[30, 0.6], [64, 0.8]]);
+    eq('faces: one box per face, no fragment of a face', F.mergeBoxes([
+      { x: 10, y: 10, w: 40, h: 50, score: 0.8 }, { x: 12, y: 11, w: 40, h: 50, score: 0.9 },   // the same face twice
+      { x: 20, y: 12, w: 12, h: 15, score: 0.7 },                                                // a piece of it, seen by a tile edge
+      { x: 100, y: 5, w: 30, h: 40, score: 0.6 }
+    ]).map((b) => [b.x, b.y, b.score]), [[100, 5, 0.6], [12, 11, 0.9]]);
+    {   // boxes go from the tile to the image: enlarged x2 (one tile), and cut in two tiles seeing the same face
+      const gray = new Uint8ClampedArray(100 * 60 * 4).fill(200);
+      const mock = (centres) => { let call = 0; return async (data, H, W) => {
+        const o = {}, c = centres[Math.min(call++, centres.length - 1)];
+        for (const s of [8, 16, 32]) { const n = (W / s) * (H / s); o['cls_' + s] = new Float32Array(n); o['obj_' + s] = new Float32Array(n); o['bbox_' + s] = new Float32Array(n * 4); }
+        const col = Math.floor(c[0] / 8), row = Math.floor(c[1] / 8), i = row * (W / 8) + col;
+        o.cls_8[i] = o.obj_8[i] = 0.9; o.bbox_8.set([c[0] / 8 - col, c[1] / 8 - row, Math.log(c[2] / 8), Math.log(c[2] / 8)], i * 4);
+        return o;
+      }; };
+      const grid = (found) => found.map((b) => [b.x, b.y, b.w, b.h]);
+      eq('faces: boxes enlarged x2 go back to the image', grid(await F.detectFaces(mock([[100, 60, 40]]), gray, 100, 60, { scales: [2] })), [[40, 20, 20, 20]]);
+      eq('faces: a face in two tiles is one box', grid(await F.detectFaces(mock([[50, 30, 40], [14, 30, 40]]), gray, 100, 60, { scales: [1], tile: 64, overlap: 16 })), [[30, 10, 40, 40]]);
+    }
+
+    // The real model, on two screenshots with face photos of 18 px (a 36 px avatar at 1x): the same boxes as in the browser, and
+    // every face under a mask (the screenshots and their truth: tests/faces and tests/replay, recorded by tests/e2e)
+    const ort = await import(pathToFileURL(path.join(faceDir, 'ort.wasm.min.mjs')).href);
+    ort.env.wasm.wasmPaths = faceDir + path.sep; ort.env.wasm.numThreads = 1;
+    const session = await ort.InferenceSession.create(fs.readFileSync(path.join(faceDir, 'yunet.onnx')), { executionProviders: ['wasm'], logSeverityLevel: 3 });
+    const infer = async (data, H, W) => {
+      const res = await session.run({ input: new ort.Tensor('float32', data, [1, 3, H, W]) }), o = {};
+      for (const k of Object.keys(res)) o[k] = res[k].data;
+      return o;
+    };
+    for (const name of ['slack-faces', 'whatsapp-faces']) {
+      const rec = JSON.parse(fs.readFileSync(path.join(__dirname, 'replay', name + '__x1-light-15px-png.json'), 'utf8'));
+      const png = decodePng(fs.readFileSync(path.join(__dirname, 'faces', name + '-1x.png')));
+      const t0 = Date.now(), found = await F.detectFaces(infer, png.rgba, png.width, png.height);
+      const label = 'model on ' + name + ' (' + (Date.now() - t0) + ' ms)';
+      const drift = Math.max(0, ...found.map((b, i) => rec.faces[i] ? Math.max(Math.abs(b.x - rec.faces[i].x), Math.abs(b.y - rec.faces[i].y), Math.abs(b.w - rec.faces[i].w), Math.abs(b.h - rec.faces[i].h)) : 99));
+      eq('faces: ' + label + ': as many faces as recorded', found.length, rec.faces.length);
+      eq('faces: ' + name + ': same boxes as recorded (within 2 px)', drift <= 2, true);
+      eq('faces: ' + name + ': every face under a mask', R.judge(ctx, { ...rec, faces: found }).problems.filter((p) => /^face:/.test(p.id)).map((p) => p.id), []);
+      // ...and nothing else is masked as a face: each mask holds the centre of one face of the truth
+      const truthFaces = rec.truth.secrets.filter((x) => x.kind === 'face'), masks = ctx.regionsFromFaces(found, png.width, png.height);
+      eq('faces: ' + name + ': no mask over anything else', truthFaces.map((x) => masks.filter((r) => { const b = x.boxes[0], cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; return cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h; }).length).concat(masks.length),
+        truthFaces.map(() => 1).concat(truthFaces.length));
+    }
+    session.release();
   }
 }
 
