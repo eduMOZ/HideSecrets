@@ -63,6 +63,8 @@ Both are in the card **What gets masked**, under the drop zone. At the second le
 
 The level and the categories are remembered in your browser, and going to **Secrets only** and back keeps the categories as you left them. The panel opened by **Customize** is closed again at each visit.
 
+![The card What gets masked with Customize open: the categories in three groups, then your own rules](screenshot-customize.webp)
+
 **Customize** also holds your own rules: [Words to always mask](custom-rules.md#words-to-always-mask), [Patterns to always mask](custom-rules.md#patterns-to-always-mask) and [Words to never mask](custom-rules.md#words-to-never-mask). Every kind of value, with its placeholder, is in [What gets masked](what-gets-masked.md).
 
 ## Reviewing many files

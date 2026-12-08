@@ -8,6 +8,14 @@
 
 ## What it looks like
 
+The home page: drop files, an archive or a folder, or paste text or a screenshot. Under the drop zone, the card **What gets masked** chooses the level.
+
+![The home page: the drop zone, then the card What gets masked](docs/screenshot-home.webp)
+
+At the level with sensitive data, **Customize** opens the categories, in three groups that can each be turned off, and your own rules: words to always mask, words to never mask, patterns to always mask.
+
+![The card What gets masked with Customize open: the categories in three groups, then your own rules](docs/screenshot-customize.webp)
+
 Before and after, on the same invented screenshot: the original on the left, the version to share on the right.
 
 ![The same invented screenshot before and after masking](docs/screenshot-before-after.webp)
