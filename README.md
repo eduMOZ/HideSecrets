@@ -12,9 +12,9 @@ HideSecrets finds these values, replaces them with readable placeholders (`[SECR
 
 ## What it looks like
 
-The home page: choose what to mask and which categories of sensitive data, then drop files or an archive, paste text, or paste a screenshot. The box **Words to always mask** takes a project, customer or site name that nothing else can guess.
+The home page: choose what to mask and which categories of sensitive data, then drop files or an archive, paste text, or paste a screenshot. Under the categories, three closed boxes side by side hold your own lists: **Words to always mask** (a project, customer or site name that nothing else can guess), **Words to never mask** and **Patterns to always mask**. Click a title to open its box; closed, the title shows how many entries the box holds.
 
-![The home page: masking level, categories of sensitive data and the drop zone](docs/screenshot-home.webp)
+![The home page: masking level, categories of sensitive data, your own lists and the drop zone](docs/screenshot-home.webp)
 
 A log file: each detected value is highlighted in the text and listed on the right, where you can uncheck it.
 
@@ -69,11 +69,11 @@ The level and the categories are remembered in your browser.
 
 ### Words to always mask
 
-Nothing in a log says that `Orion` is a customer or `project-aurora` a code name, so the tool cannot guess them. List them in the box **Words to always mask** on the home page and every occurrence is masked as `[CUSTOMER_n]`.
+Nothing in a log says that `Orion` is a customer or `project-aurora` a code name, so the tool cannot guess them. List them in the box **Words to always mask** on the home page (open it with its title) and every occurrence is masked as `[CUSTOMER_n]`.
 
 - One entry per line, or separated by commas or semicolons. Case does not matter, and an entry can be several words (`Beispielbetrieb Nord`).
 - An entry matches whole words only: `Orion` is masked in `Orion-staging-48213` and in `orion.log`, not inside `Orionis`. Entries shorter than two characters are ignored, and the first 200 are used.
-- The list applies at the level **Secrets and sensitive data** (see above), and it is not affected by the people categories; only unchecking **Customer domain and listed terms** (group Network and devices) turns it off. It wins over a detection of the same length, so a listed name is not relabeled as something else.
+- The list applies at the level **Secrets and sensitive data** (see above), where its box shows, and it is not affected by the people categories; only unchecking **Customer domain and listed terms** (group Network and devices) turns it off. It wins over a detection of the same length, so a listed name is not relabeled as something else.
 - It is remembered in this browser only (local storage), never sent anywhere. To share a list with a team or a customer, put it in `terms` of [`config.local.js`](#product-settings-optional) instead.
 - It is the way to hide company and customer names in any language: they carry no label, so nothing else finds them.
 
@@ -84,13 +84,13 @@ A ticket, contract or account number of your own (`CUST-482913`, `TCK-2041-A`) c
 - **One pattern per line, in a simple form:** `#` is one digit and `*` one or more characters up to a space, a quote, a comma, a semicolon or a bracket; everything else is matched as written, in any case. `CUST-######` finds `CUST-482913` and `cust-123456`, not `CUST-4829131` nor `XCUST-482913`: a pattern never matches a piece of a longer word or number.
 - **Or a regular expression between slashes**, for those who know them: `/REQ-\d{6}/`, `/ref-[a-f0-9]{8}/i` (`i` is the only flag allowed). One written for a whole value, `/^…$/`, is looked for inside the text.
 - **At both levels**, like a secret: you asked for it by name, so it is masked at **Secrets only** too, and **Words to never mask** does not apply to it. A longer secret around it wins (`password=CUST-482913.Zx9!q` is one secret).
-- **Refused, with the reason under the box:** a pattern that can match an empty text, that is not valid, or that also matches an ordinary log (dates, times, ports, process numbers, sizes, versions, plain words): `#####` would mask every port and process number, `########` every date written `20261208`. Add the text around the number (`CUST-######`). A regular expression is also tried first in a worker on long runs of letters, digits and signs: one that takes too long there (such as `/(a+)+$/`) could freeze the page on a large log, so it is not used.
-- Under the box, each pattern shows whether it is used and, once files are open, how many values it found. The first 50 patterns are used.
-- It is remembered in this browser only (local storage). To share patterns with a team, put them in `patterns` of the [product settings](#product-settings-optional): they are listed under the box too, marked "(product settings)".
+- **Refused, with the reason in the box:** a pattern that can match an empty text, that is not valid, or that also matches an ordinary log (dates, times, ports, process numbers, sizes, versions, plain words): `#####` would mask every port and process number, `########` every date written `20261208`. Add the text around the number (`CUST-######`). A regular expression is also tried first in a worker on long runs of letters, digits and signs: one that takes too long there (such as `/(a+)+$/`) could freeze the page on a large log, so it is not used.
+- In the box, under the text, each pattern shows whether it is used and, once files are open, how many values it found; closed, the title of the box says how many patterns are in use, and how many are not. The first 50 patterns are used.
+- It is remembered in this browser only (local storage). To share patterns with a team, put them in `patterns` of the [product settings](#product-settings-optional): they are listed in the box too, marked "(product settings)".
 
 ### Words to never mask
 
-The mirror of the box above: a public domain or a name that identifies nobody, which you want to keep readable in every file without unchecking it each time. Type it in the box **Words to never mask** (same format as the other box), or click **Never mask** on a row of the list (the button shows when you point at the row).
+The mirror of **Words to always mask**: a public domain or a name that identifies nobody, which you want to keep readable in every file without unchecking it each time. Type it in the box **Words to never mask** (open it with its title; same format as the other list), or click **Never mask** on a row of the list (the button shows when you point at the row).
 
 - **The whole value must match**, in any case: `docs.example.org` keeps `docs.example.org` readable, not `jane@docs.example.org` and not `example.org`. A domain also covers its subdomains: `example.org` keeps `docs.example.org` and `files.example.org` readable. `*.example.org` and `.example.org` mean `example.org`.
 - **It never applies to secrets.** A password, a token or a key stays masked even if you list it. It only applies to sensitive data (names, e-mail addresses, logins, IPs, domains, devices…), so it needs the level **Secrets and sensitive data**.

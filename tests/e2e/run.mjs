@@ -354,13 +354,15 @@ async function checkCatsUi(browser, base) {
 }
 
 // Once per browser, the patterns to always mask: typed in their box, used at the level Secrets only, refused when too broad or
-// too slow, counted, joined by the one of the product settings (config.example.js: NIM-######), remembered after a reload
+// too slow, counted, joined by the one of the product settings (config.example.js: NIM-######), remembered after a reload (the
+// box closed again, its title giving the count)
 async function checkPatternsUi(browser, base) {
   const problems = [], bad = (id, what) => problems.push({ id, what });
   const tool = await openTool(browser, base), { page } = tool;
   try {
     const state = () => page.evaluate(() => ({
       open: document.getElementById('pats').open,
+      count: document.getElementById('patcount').textContent,
       lines: [...document.querySelectorAll('#patlist li')].map((l) => l.textContent),
       rows: [...document.querySelectorAll('#list .row')].map((r) => r.textContent.replace(/\s+/g, ' ').trim())
     }));
@@ -385,10 +387,52 @@ async function checkPatternsUi(browser, base) {
     for (const want of ['✓ CUST-######: 1 found', '✓ TCK-*: 1 found', '✓ NIM-######: 1 found (product settings)'])
       if (!st.lines.includes(want)) bad('patterns-count', 'no "' + want + '" in ' + JSON.stringify(st.lines));
     await page.reload();
+    // the speed of the regular expression is checked again after a reload
+    await page.waitForFunction(() => /not used/.test(document.getElementById('patcount').textContent) && !/checking/.test(document.getElementById('patlist').textContent), null, { timeout: 15000 }).catch(() => {});
+    st = await state();
+    if (st.open) bad('patterns-closed', 'the box is open after a reload: it stays closed, its title gives the count');
+    if (st.count !== '· 3 in use, 2 not used' || !st.lines.some((l) => /^✓ CUST-######/.test(l))) bad('patterns-saved', 'the patterns are not remembered after a reload: ' + JSON.stringify(st));
+  } catch (e) { bad('patterns-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
+  return { problems };
+}
+
+// Once per browser, the user's own lists under the categories: side by side and closed at the level with sensitive data, the box
+// of patterns alone on the whole width at Secrets only (the words apply to sensitive data only), a count of words in each title,
+// still closed and counted after a reload
+async function checkListsUi(browser, base) {
+  const problems = [], bad = (id, what) => problems.push({ id, what });
+  const tool = await openTool(browser, base), { page } = tool;
+  try {
+    const state = () => page.evaluate(() => {
+      const row = document.getElementById('lists').getBoundingClientRect();
+      return { row: Math.round(row.width), boxes: Object.fromEntries([...document.querySelectorAll('#lists > details')].map((d) => {
+        const r = d.getBoundingClientRect();
+        return [d.id, { shown: r.height > 0, open: d.open, top: Math.round(r.top), width: Math.round(r.width), title: d.querySelector('summary').textContent.replace(/\s+/g, ' ').trim() }];
+      })) };
+    });
+    await page.check('input[name=lv][value=secret]');
+    let st = await state();
+    if (st.boxes.termsbox.shown || st.boxes.keepbox.shown) bad('lists-secret', 'a list of words shows at the level Secrets only, where it does not apply');
+    if (!st.boxes.pats.shown || st.boxes.pats.width < st.row - 2) bad('lists-secret', 'the box of patterns does not take the whole width when alone: ' + JSON.stringify(st));
+    await page.check('input[name=lv][value=sensitive]');
+    st = await state();
+    const all = Object.values(st.boxes);
+    if (all.length !== 3 || all.some((x) => !x.shown || x.open)) bad('lists-closed', 'the three boxes are not all shown and closed at first: ' + JSON.stringify(st.boxes));
+    if (new Set(all.map((x) => x.top)).size !== 1 || all.some((x) => x.width > st.row / 2)) bad('lists-row', 'the three boxes are not side by side: ' + JSON.stringify(st));
+    await page.click('#termsbox summary');
+    await page.fill('#terms', 'Orion, project-aurora');
+    await page.click('#keepbox summary');
+    await page.fill('#keep', 'docs.example.org');
+    await page.waitForTimeout(600);
+    const want = { termsbox: 'Words to always mask · 2 words', keepbox: 'Words to never mask · 1 word' };
+    st = await state();
+    for (const id in want) if (st.boxes[id].title !== want[id]) bad('lists-count', 'the title of ' + id + ' is ' + JSON.stringify(st.boxes[id].title) + ', expected ' + JSON.stringify(want[id]));
+    await page.reload();
     await page.waitForTimeout(500);
     st = await state();
-    if (!st.open || !st.lines.some((l) => /^✓ CUST-######/.test(l))) bad('patterns-saved', 'the patterns are not remembered after a reload: ' + JSON.stringify(st));
-  } catch (e) { bad('patterns-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
+    if (Object.values(st.boxes).some((x) => x.open)) bad('lists-closed', 'a box is open after a reload: ' + JSON.stringify(st.boxes));
+    for (const id in want) if (st.boxes[id].title !== want[id]) bad('lists-saved', 'after a reload the title of ' + id + ' is ' + JSON.stringify(st.boxes[id].title));
+  } catch (e) { bad('lists-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
   return { problems };
 }
 
@@ -446,6 +490,13 @@ try {
       failed += r.problems.length;
       results.push({ browser: bname, id: 'patterns-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
       console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' patterns-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+      r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
+    }
+    if (!ONLY || ONLY === 'lists-ui') {
+      const t0 = Date.now(), r = await checkListsUi(browser, base);
+      failed += r.problems.length;
+      results.push({ browser: bname, id: 'lists-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
+      console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' lists-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
       r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
     }
     if (!ONLY || ONLY === 'cats-ui') {

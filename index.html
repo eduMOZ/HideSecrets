@@ -165,22 +165,25 @@
   .foot p { margin:6px 0 0; }
   .foot p a { color:inherit; }
   .foot::before { content:''; display:block; border-top:1px solid var(--line); }
-  /* Patterns to always mask: closed until the user has some; one line of status per pattern */
-  #pats { margin:-4px 0 14px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
-  #pats summary { cursor:pointer; font-size:13.5px; }
-  #pats p { margin:8px 0 6px; }
-  #pats code, #pats .plist code { font:12.5px ui-monospace, Menlo, monospace; }
-  #pats textarea { display:block; width:100%; font:13px/1.45 ui-monospace, Menlo, monospace; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical; }
-  #pats .plist { list-style:none; margin:6px 0 0; padding:0; font-size:12.5px; }
-  #pats .plist li { padding:2px 0; color:var(--muted); }
-  #pats .plist li.bad { color:var(--hit-line); }
-  #cats .cterms { margin-top:14px; }
-  #cats .cterms label { display:block; padding:0; cursor:default; font-size:13px; }
+  /* The user's own lists: side by side, closed (a title and a count), each opening on a short help line and its box;
+     alone, the box of patterns takes the whole width. One line of status per pattern. */
+  #lists { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px 12px; align-items:start; margin:-4px 0 14px; }
+  #lists > details { min-width:0; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  #lists summary { display:flex; align-items:baseline; gap:6px; cursor:pointer; font-size:13.5px; list-style:none; }
+  #lists summary::-webkit-details-marker { display:none; }
+  #lists summary::before { content:''; flex:none; align-self:center; width:6px; height:6px; margin:0 4px 0 1px; border:solid var(--muted); border-width:0 2px 2px 0; transform:rotate(-45deg); transition:transform .15s; }
+  #lists details[open] > summary::before { transform:rotate(45deg); }
+  #lists p { margin:8px 0 6px; line-height:1.45; }
+  #lists code { font:12.5px ui-monospace, Menlo, monospace; }
+  #lists textarea { display:block; width:100%; font:13px/1.45 ui-monospace, Menlo, monospace; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical; }
+  #lists textarea::placeholder { color:var(--muted); opacity:.6; }
+  #lists .plist { list-style:none; margin:6px 0 0; padding:0; font-size:12.5px; }
+  #lists .plist li { padding:2px 0; color:var(--muted); overflow-wrap:anywhere; }
+  #lists .plist li.bad { color:var(--hit-line); }
   /* Shown when the row is pointed at or has the focus; opacity, not visibility, so that the keyboard can still reach it */
   .row .keepbtn { align-self:center; white-space:nowrap; font-size:12px; opacity:0; transition:opacity .12s; }
   .row:hover .keepbtn, .row:focus-within .keepbtn, .row.hl .keepbtn { opacity:1; }
   @media (hover: none) { .row .keepbtn { opacity:1; } }
-  #cats .cterms textarea { display:block; width:100%; margin-top:6px; font:13px/1.45 ui-monospace, Menlo, monospace; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical; }
   .catwarn { color:var(--hit-line); font-size:13px; font-weight:600; }
   .catwarn:empty { display:none; }
   #catwarn2 { padding:8px 14px; border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--hit) 45%, transparent); }
@@ -216,22 +219,27 @@
     <div class="chead"><b>Sensitive data to mask</b><span class="small" id="catcount"></span>
       <span class="cbtns"><button id="catall" class="del">All</button><button id="catnone" class="del">None</button></span></div>
     <div class="cgrid" id="cgrid"></div>
-    <div class="cterms">
-      <label for="terms"><b>Words to always mask</b> <span class="small">a project, customer or site name that shows in comments and free text; one per line or separated by commas, any case</span></label>
-      <textarea id="terms" rows="2" placeholder="Orion, project-aurora" spellcheck="false" autocomplete="off"></textarea>
-    </div>
-    <div class="cterms">
-      <label for="keep"><b>Words to never mask</b> <span class="small">a public domain or a name that identifies nobody; one per line or separated by commas, any case. The whole value only (a domain also covers its subdomains). Never applies to secrets, and a word also listed above stays masked</span></label>
-      <textarea id="keep" rows="2" placeholder="docs.example.org, Max Mustermann" spellcheck="false" autocomplete="off"></textarea>
-    </div>
     <div class="catwarn" id="catwarn"></div>
   </div>
-  <details id="pats">
-    <summary><b>Patterns to always mask</b> <span class="small">your own identifiers (ticket, contract or account numbers), at both levels</span> <span class="small" id="patcount"></span></summary>
-    <p class="small" id="pathelp">One per line. <code>#</code> is a digit and <code>*</code> any characters up to a space; the rest is matched as written, in any case: <code>CUST-######</code>, <code>TCK-*</code>. Or a regular expression between slashes: <code>/REQ-\d{6}/</code>. Every value found is masked as [CUSTOM_n]. A pattern that would also mask an ordinary log (dates, numbers, words) is refused.</p>
-    <textarea id="patterns" rows="3" placeholder="CUST-######&#10;TCK-*" spellcheck="false" autocomplete="off" aria-label="Patterns to always mask" aria-describedby="pathelp"></textarea>
-    <ul class="plist" id="patlist"></ul>
-  </details>
+  <!-- The user's own lists: closed, side by side; the words only at the level with sensitive data, the patterns at both -->
+  <div id="lists">
+    <details id="termsbox">
+      <summary><b>Words to always mask</b> <span class="small" id="termscount"></span></summary>
+      <p class="small" id="termshelp">Names nothing else can guess: a project, customer or site. One per line or separated by commas.</p>
+      <textarea id="terms" rows="3" placeholder="Orion&#10;project-aurora" spellcheck="false" autocomplete="off" aria-label="Words to always mask" aria-describedby="termshelp"></textarea>
+    </details>
+    <details id="keepbox">
+      <summary><b>Words to never mask</b> <span class="small" id="keepcount"></span></summary>
+      <p class="small" id="keephelp">Kept readable in every file: a public domain (and its subdomains) or a name that identifies nobody. Secrets stay masked.</p>
+      <textarea id="keep" rows="3" placeholder="docs.example.org&#10;Max Mustermann" spellcheck="false" autocomplete="off" aria-label="Words to never mask" aria-describedby="keephelp"></textarea>
+    </details>
+    <details id="pats">
+      <summary><b>Patterns to always mask</b> <span class="small" id="patcount"></span></summary>
+      <p class="small" id="pathelp">Your own identifiers, masked at both levels. <code>#</code> is a digit, <code>*</code> any characters up to a space, or write a <code>/regular expression/</code>.</p>
+      <textarea id="patterns" rows="3" placeholder="CUST-######&#10;TCK-*" spellcheck="false" autocomplete="off" aria-label="Patterns to always mask" aria-describedby="pathelp"></textarea>
+      <ul class="plist" id="patlist"></ul>
+    </details>
+  </div>
   <div id="drop">
     <svg class="dropico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
     <p style="margin:0 0 10px">Drop logs, <b>.har</b>, configuration and other text files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots, or a folder, here</p>
@@ -2559,12 +2567,16 @@ function makeSampleHar() {
   // Words to always mask: typed here, remembered in this browser, added to the "terms" of the product settings
   var TERMS_KEY = 'hidesecrets.terms', termsTimer = null;
   function parseTerms(t) { return String(t || '').split(/[\n,;]+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length >= 2; }).slice(0, 200); }
+  // The boxes stay closed: their title shows how many words they hold
+  function wordCount(n) { return n ? '· ' + n + (n > 1 ? ' words' : ' word') : ''; }
   try { $('terms').value = localStorage.getItem(TERMS_KEY) || ''; } catch (e) { /* storage unavailable */ }
   userTerms = parseTerms($('terms').value);
+  $('termscount').textContent = wordCount(userTerms.length);
   $('terms').oninput = function () {
     clearTimeout(termsTimer);
     termsTimer = setTimeout(function () {
       userTerms = parseTerms($('terms').value);
+      $('termscount').textContent = wordCount(userTerms.length);
       refreshKeep();   // a word listed to always mask wins over the same word listed to never mask
       try { localStorage.setItem(TERMS_KEY, $('terms').value); } catch (e) { /* storage unavailable */ }
       applyLevel();
@@ -2616,7 +2628,9 @@ function makeSampleHar() {
       li.appendChild(document.createTextNode((bad ? ': not used, ' : ': ') + what + (p.cfg ? ' (product settings)' : '')));
       ul.appendChild(li);
     });
-    $('patcount').textContent = userPatterns.length ? '· ' + userPatterns.length + ' in use' : '';
+    // The box is closed most of the time: its title also says when a pattern is not used
+    var notUsed = patList.filter(function (p) { return p.error || patSpeed[p.source] === 'slow'; }).length;
+    $('patcount').textContent = userPatterns.length || notUsed ? '· ' + userPatterns.length + ' in use' + (notUsed ? ', ' + notUsed + ' not used' : '') : '';
   }
   function schedulePatterns() { if (!patRaf) patRaf = requestAnimationFrame(function () { patRaf = 0; renderPatterns(); }); }
   function patternsChanged() {
@@ -2626,7 +2640,6 @@ function makeSampleHar() {
     renderPatterns();
   }
   try { $('patterns').value = localStorage.getItem(PAT_KEY) || ''; } catch (e) { /* storage unavailable */ }
-  $('pats').open = !!$('patterns').value.trim();
   readPatterns();
   renderPatterns();
   $('patterns').oninput = function () {
@@ -2638,7 +2651,11 @@ function makeSampleHar() {
   };
   // Words to never mask: typed here or added from a row of the list, remembered in this browser (the rule is keepMatch, in the engine)
   var KEEP_KEY = 'hidesecrets.keep', keepTimer = null, keepState = { entries: [], always: [] };
-  function refreshKeep() { keepState = { entries: keepEntries(parseTerms($('keep').value)), always: keepEntries(cfgList('terms').concat(userTerms)) }; }
+  function refreshKeep() {
+    var typed = parseTerms($('keep').value);
+    keepState = { entries: keepEntries(typed), always: keepEntries(cfgList('terms').concat(userTerms)) };
+    $('keepcount').textContent = wordCount(typed.length);
+  }
   function keptBy(d) { return keepMatch(d, keepState.entries, keepState.always); }
   try { $('keep').value = localStorage.getItem(KEEP_KEY) || ''; } catch (e) { /* storage unavailable */ }
   refreshKeep();
@@ -2674,6 +2691,7 @@ function makeSampleHar() {
   function renderCats() {
     var bar = $('cats'), grid = $('cgrid');
     bar.style.display = LEVEL === 'sensitive' ? '' : 'none';
+    $('termsbox').hidden = $('keepbox').hidden = LEVEL !== 'sensitive';   // the words apply to sensitive data only
     if (!bar.dataset.built) {
       bar.dataset.built = '1';
       var groups = {}, items = {};
