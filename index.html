@@ -53,6 +53,9 @@
   .intro { display:flex; flex-direction:column; gap:12px; max-width:720px; }
   h1 { margin:0; font-size:44px; line-height:1.1; letter-spacing:-.025em; font-weight:800; text-wrap:balance; }
   .lede { margin:0; font-size:18px; line-height:1.5; color:var(--muted2); text-wrap:pretty; }
+  /* The sentence breaks at its colon, not in the middle of a half: each half is kept whole on its line (on a phone, a half
+     too long for the line wraps within itself, in lines of even length) */
+  .lede span { display:inline-block; text-wrap:balance; }
   .steps { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap:16px 32px; font-size:15px; line-height:1.4; color:var(--soft-ink); }
   .steps li { display:flex; flex-direction:column; gap:2px; }
   .steps b { color:var(--ink); }
@@ -448,7 +451,7 @@
   <div class="wrap home">
     <section class="intro">
       <h1>Keep private what should be private</h1>
-      <p class="lede">Sanitize logs, network captures, screenshots and support bundles: mask secrets and personal data before you share them.</p>
+      <p class="lede"><span>Sanitize logs, network captures, screenshots and support bundles:</span> <span>mask secrets and personal data before you share them.</span></p>
     </section>
     <ol class="steps">
       <li><b>1. Drop or paste</b><span>logs, configs, archives, screenshots</span></li>
