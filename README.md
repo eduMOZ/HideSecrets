@@ -1,6 +1,6 @@
 # HideSecrets
 
-**Keep private what should be private.** Sanitize logs: mask the secrets and sensitive data in a log, a HAR file, text copied from a console, or a batch of screenshots **before** you share them with colleagues or hand them to an AI assistant. Everything happens in your browser: nothing you drop or paste is sent anywhere.
+**Keep private what should be private.** Sanitize logs: mask the secrets and sensitive data in a log, a HAR file, text copied from a console, or a batch of screenshots **before** you share them with colleagues, a support team or a partner, or hand them to an AI assistant. Everything happens in your browser: nothing you drop or paste is sent anywhere.
 
 **Try it now, nothing to install: <https://edumoz.github.io/HideSecrets/>**
 
