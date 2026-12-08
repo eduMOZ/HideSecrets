@@ -161,9 +161,10 @@ async function openTool(browser, base) {
 const MIME = { png: 'image/png', jpeg: 'image/jpeg', jpg: 'image/jpeg', webp: 'image/webp' };
 async function maskImage(tool, name, buf) {
   const { page } = tool, ext = path.extname(name).slice(1).toLowerCase();
-  await page.evaluate(() => { window.__caps = []; window.__faceCaps = []; document.getElementById('clear').click(); });
+  // Remove all files asks first: confirm in the dialog
+  await page.evaluate(() => { window.__caps = []; window.__faceCaps = []; document.getElementById('clear').click(); if (document.getElementById('dlg').open) document.getElementById('dlgyes').click(); });
   await page.setInputFiles('#file', { name, mimeType: MIME[ext], buffer: buf });
-  await page.waitForFunction(() => window.__caps.length > 0 && ![...document.querySelectorAll('.frow .st')].some((e) => /reading/.test(e.textContent)), null, { timeout: 240000 });
+  await page.waitForFunction(() => window.__caps.length > 0 && !document.querySelector('.frow[data-state=busy]'), null, { timeout: 240000 });
   await page.waitForTimeout(400);   // a customer domain found late re-runs the masks once
   const cap = await page.evaluate(() => window.__caps[window.__caps.length - 1]);
   // The face areas of the page's last computation (none when no face was found, or when the search failed)
@@ -255,30 +256,34 @@ async function darkShares(page, exported, rects) {
     });
   }, { b64: exported.toString('base64'), rects });
 }
-// Once per browser, on the committed screenshot of the Slack template: each face is a row with its checkbox, an unchecked face
-// stays readable in the download, and the faces are masked at the sensitive level only (below it the page says so)
+// Once per browser, on the committed screenshot of the Slack template: each face is an area of the image that can be clicked,
+// one box in the list masks or unmasks them all (a dash when only some are masked), an unchecked face stays readable in the
+// download, and the faces are masked at the sensitive level only (below it the page says so)
 async function checkFaceUi(browser, base) {
   const problems = [], bad = (id, what) => problems.push({ id, what });
   const truth = JSON.parse(fs.readFileSync(path.join(root, 'tests', 'replay', 'slack-faces__x1-light-15px-png.json'), 'utf8'));
   const expected = truth.truth.secrets.filter((s) => s.kind === 'face').length;
   const tool = await openTool(browser, base), { page } = tool;
   try {
-    const rows = () => page.evaluate(() => [...document.querySelectorAll('#list .row[data-key^="face-"]')].map((r) => ({ key: r.dataset.key, checked: r.querySelector('input').checked, type: r.querySelector('.type').textContent })));
-    const settled = (n) => page.waitForFunction((n) => !/Reading|Looking/.test(document.getElementById('imgstatus').textContent) && document.querySelectorAll('#list .row[data-key^="face-"]').length === n, n, { timeout: 240000 });
+    const rows = () => page.evaluate(() => [...document.querySelectorAll('#cvbtns button[data-key^="face-"]')].map((b) => ({ key: b.dataset.key, checked: b.getAttribute('aria-pressed') === 'true', type: b.getAttribute('aria-label') })));
+    const group = () => page.evaluate(() => { const g = document.getElementById('g-faces'); return g ? (g.indeterminate ? 'dash' : g.checked ? 'on' : 'off') : 'none'; });
+    const settled = (n) => page.waitForFunction((n) => !document.querySelector('.frow[data-state=busy]') && document.querySelectorAll('#cvbtns button[data-key^="face-"]').length === n, n, { timeout: 240000 });
     const download = async () => { const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('#dl')]); return fs.readFileSync(await dl.path()); };
     const level = (v) => page.evaluate((v) => { const r = document.querySelector('input[name=lv][value=' + v + ']'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); r.click(); }, v);
     await page.setInputFiles('#file', { name: 'slack-faces.png', mimeType: 'image/png', buffer: fs.readFileSync(path.join(root, 'tests', 'faces', 'slack-faces-1x.png')) });
-    await settled(expected).catch(() => bad('face-rows', 'no row for each of the ' + expected + ' faces'));
+    await settled(expected).catch(() => bad('face-rows', 'no area for each of the ' + expected + ' faces'));
     const first = await rows();
-    if (first.length !== expected) bad('face-rows', first.length + ' face rows, ' + expected + ' faces');
-    if (first.some((r) => !r.checked)) bad('face-rows', 'a face row is not checked by default');
-    if (first.some((r) => !/^Face photo/.test(r.type))) bad('face-rows', 'a face row is not labelled “Face photo”');
+    if (first.length !== expected) bad('face-rows', first.length + ' face areas, ' + expected + ' faces');
+    if (first.some((r) => !r.checked)) bad('face-rows', 'a face is not masked by default');
+    if (first.some((r) => !/^Face photo/.test(r.type))) bad('face-rows', 'a face area is not labelled “Face photo”');
+    if (await group() !== 'on') bad('face-group', 'the box of the faces is not checked at first: ' + await group());
     const rects = await page.evaluate(() => window.__faceCaps[window.__faceCaps.length - 1].regions);
     // all faces masked in the download
     const all = await darkShares(page, await download(), rects);
     all.forEach((s, i) => { if (s < 0.97) bad('face-' + (i + 1), 'face not masked in the download (' + Math.round(s * 100) + '% dark)'); });
-    // the first face unchecked: readable, the others masked
-    await page.click('#list .row[data-key="face-1"] input');
+    // the first face clicked in the image: readable, the others masked, a dash in the box of the faces
+    await page.evaluate(() => document.querySelector('#cvbtns button[data-key="face-1"]').click());
+    if (await group() !== 'dash') bad('face-group', 'no dash in the box of the faces once one face is readable: ' + await group());
     const some = await darkShares(page, await download(), rects);
     if (some[0] >= 0.97) bad('face-1', 'an unchecked face is still masked in the download');
     some.slice(1).forEach((s, i) => { if (s < 0.97) bad('face-' + (i + 2), 'face not masked after another one was unchecked'); });
@@ -366,7 +371,8 @@ async function checkPatternsUi(browser, base) {
       open: !document.getElementById('cats').hidden,
       value: document.getElementById('patterns').value,
       lines: [...document.querySelectorAll('#patlist li')].map((l) => l.textContent),
-      rows: [...document.querySelectorAll('#list .row')].map((r) => r.textContent.replace(/\s+/g, ' ').trim())
+      // each item of the list: its name, then its value (shown in full when the row is pointed at)
+      rows: [...document.querySelectorAll('#list .it')].map((r) => r.querySelector('.itl').firstChild.textContent + ' ' + ((r.querySelector('.vr') || {}).textContent || ''))
     }));
     const custom = (rows) => rows.filter((r) => /^Custom pattern/.test(r)).map((r) => r.replace(/^Custom pattern\s*/, '')).sort();
     let st = await state();
@@ -381,7 +387,7 @@ async function checkPatternsUi(browser, base) {
     if (!st.lines.some((l) => /^✗ \/\(a\+\)\+\$\/: not used, too slow/.test(l))) bad('patterns-slow', 'a regular expression that can freeze the page is not refused: ' + JSON.stringify(st.lines));
     await page.fill('#paste', 'Ticket TCK-2041-A for CUST-482913 (pid 48213), machine NIM-004211, plate aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!');
     await page.click('#gopaste');
-    await page.waitForFunction(() => [...document.querySelectorAll('#list .row')].filter((r) => /Custom pattern/.test(r.textContent)).length >= 3, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => [...document.querySelectorAll('#list .it .itl')].filter((r) => /Custom pattern/.test(r.textContent)).length >= 3, null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(300);
     st = await state();
     if (JSON.stringify(custom(st.rows)) !== JSON.stringify(['CUST-482913', 'NIM-004211', 'TCK-2041-A'])) bad('patterns-found', 'found ' + JSON.stringify(custom(st.rows)) + ' in place of CUST-482913, NIM-004211 and TCK-2041-A');

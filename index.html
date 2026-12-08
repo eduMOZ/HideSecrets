@@ -20,10 +20,14 @@
   /* Palette: a lavender-to-peach page, white cards, deep violet for actions and selection only; titles and text in dark ink */
   :root { --page:linear-gradient(180deg,#f1e9fd 0,#fbf6f9 380px,#fff7f2 100%); --bg:#fbf6f9; --card:#fff; --ink:#24123f; --muted:#5b4c75; --muted2:#4b3b69; --soft-ink:#3b2a5c;
     --line:#ddd3f0; --line2:#e7def7; --line3:#bba7ee; --field-line:#cfc2ec; --drop-line:#8e6be8; --field:#faf7ff; --tint:#f7f3fe; --seg:#f1eafd;
-    --accent:#5e2cd1; --accent-hover:#4a1fb0; --accent-ink:#3f1a94; --on-accent:#fff; --hit:#ffd9d6; --hit-line:#d9433b; --off:#f1e7f8; --shadow:0 8px 32px rgb(94 44 209 / .08); }
+    --accent:#5e2cd1; --accent-hover:#4a1fb0; --accent-ink:#3f1a94; --on-accent:#fff; --hit:#ffd9d6; --hit-line:#d9433b; --off:#f1e7f8; --shadow:0 8px 32px rgb(94 44 209 / .08);
+    --mask-bg:#e3d7fb; --mask-line:#8e6be8; --open-line:#8a7ba8; --ok:#1e6b3a; --todo:#8a4b00; --bad:#9b1c31; --bad-bg:#fce8ec;
+    --warn-bg:#fff4e0; --warn-line:#f0d9a8; --warn-ink:#6b4300; --warn-btn:#b07a1a; --skel:#f6f2fa; --skel2:#efe9f6; --off-btn:#d9cfef; }
   @media (prefers-color-scheme: dark) { :root { --page:linear-gradient(180deg,#221a36 0,#18151f 380px,#15141a 100%); --bg:#15141a; --card:#201e29; --ink:#f4eef6; --muted:#b4abc6; --muted2:#cbc2da; --soft-ink:#ddd4ea;
     --line:#38354a; --line2:#2f2c3e; --line3:#5b4e88; --field-line:#4a4266; --drop-line:#8a6fe0; --field:#1b1924; --tint:#252136; --seg:#2c2742;
-    --accent:#a98bff; --accent-hover:#bea6ff; --accent-ink:#cdbbff; --on-accent:#210340; --hit:#5a2420; --hit-line:#ff7b72; --off:#2b2838; --shadow:none; } }
+    --accent:#a98bff; --accent-hover:#bea6ff; --accent-ink:#cdbbff; --on-accent:#210340; --hit:#5a2420; --hit-line:#ff7b72; --off:#2b2838; --shadow:none;
+    --mask-bg:#3a2d6b; --mask-line:#8a6fe0; --open-line:#9a8cb8; --ok:#7fd49b; --todo:#f0b45c; --bad:#ff8a9b; --bad-bg:#4a1f2a;
+    --warn-bg:#3a2d12; --warn-line:#6b5420; --warn-ink:#f5d08a; --warn-btn:#a07a30; --skel:#262233; --skel2:#2e2940; --off-btn:#34304a; } }
   * { box-sizing:border-box; }
   html { scrollbar-gutter:stable; }   /* the page does not shift when the scrollbar appears */
   body { margin:0; min-height:100vh; background:var(--page) var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -60,8 +64,6 @@
   body.working .brand { font-size:20px; }
   body.working .intro, body.working .steps { display:none; }
   @media (max-width: 600px) { body.working .pill { display:none; } }
-  body.working #work { height:calc(100vh - 88px); scroll-margin-top:60px; }
-  @media (max-width:800px) { body.working #work { height:auto; } }
   main { padding-bottom:32px; }
   body.working main { padding-bottom:16px; }
   #drop { display:flex; flex-direction:column; align-items:center; gap:20px; padding:40px 32px 32px; border:2px dashed var(--drop-line); border-radius:24px; background:var(--card); box-shadow:var(--shadow); text-align:center; }
@@ -78,6 +80,20 @@
   #msg { margin:0; }
   #msg:empty { display:none; }
   @media (max-width: 600px) { #drop { gap:16px; padding:28px 16px 20px; } .dropmsg { font-size:16px; } }
+  /* Once files are open, the drop zone shrinks to one line ("Add more files"); files dragged anywhere over the page fill it */
+  .dropmini, .dropover { display:none; }
+  body.working #drop { flex-direction:row; flex-wrap:wrap; justify-content:space-between; gap:12px 16px; padding:12px 20px; border-radius:16px; box-shadow:none; text-align:left; }
+  body.working #drop > :is(.dropico, .dropmsg, .tries, .orpaste, .pastebox) { display:none; }
+  body.working .dropmini { display:flex; align-items:center; gap:12px; font-size:15px; color:var(--soft-ink); }
+  body.working .dropmini b { color:var(--ink); }
+  .dropmini svg, .dropover svg { flex:none; width:24px; height:24px; color:var(--accent); }
+  body.working #drop .dbtns button { min-height:44px; padding:0 20px; border:1px solid var(--accent); border-radius:24px; background:var(--card); color:var(--accent-ink); font-size:15px; }
+  body.working #drop .dbtns button:hover { background:var(--seg); }
+  body.working #msg { flex-basis:100%; }
+  body.working #drop.over { min-height:96px; justify-content:center; border-style:solid; border-color:var(--accent); background:var(--seg); }
+  body.working #drop.over > * { display:none; }
+  body.working #drop.over > .dropover { display:flex; align-items:center; gap:12px; font-size:18px; font-weight:700; color:var(--accent-ink); }
+  .dropover svg { width:28px; height:28px; }
   /* Buttons: small and square in the work area; round and large (44 to 48 px) on the home page */
   button { font:inherit; padding:7px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
   button.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; }
@@ -88,71 +104,197 @@
   .ghost { min-height:48px; padding:0 20px; }
   .pastebox .ghost { border-color:var(--accent); }
   .chip:hover, .ghost:hover { background:var(--seg); }
-  /* Work area: fits the screen; the file list, the content and the detections each scroll on their own */
-  #work { display:none; margin-top:16px; grid-template-columns:minmax(0,1fr) minmax(260px,320px); gap:16px; height:calc(100vh - 32px); }
-  #work.many { grid-template-columns:minmax(200px,260px) minmax(0,1fr) minmax(240px,300px); }
-  #work > .card { display:flex; flex-direction:column; min-height:0; }
-  #work #text, #work #imgwrap, #work #list, #flist { flex:1; min-height:0; max-height:none; overflow:auto; }
-  #work:not(.many) > #side { display:none; }   /* one file: no file list */
-  @media (max-width:800px) { #work, #work.many { grid-template-columns:1fr; height:auto; } #work #text, #work #imgwrap, #work #list, #flist { max-height:60vh; } }
-  /* One row per file: a checkbox (in the ZIP or not) and a button that opens the file */
-  .frow { display:flex; gap:8px; align-items:center; width:100%; border-bottom:1px solid var(--line); padding:0 12px; font-size:12.5px; cursor:pointer; }
-  .frow .fx { flex:none; margin:0; cursor:pointer; }
-  .frow .fsel { flex:1; min-width:0; display:flex; gap:6px; align-items:center; text-align:left; border:0; border-radius:0; background:transparent; color:inherit; font-size:inherit; padding:6px 0; }
-  /* Long names are cut at the start: the end (date, number) is what tells files apart */
-  .frow .fn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:rtl; text-align:left; }
-  .frow .st { font-size:11.5px; color:var(--muted); white-space:nowrap; }
-  .frow .st.hit { color:var(--hit-line); font-weight:600; }
-  .frow .fsel::before { content:''; width:1em; flex:none; color:var(--muted); }
-  .frow.seen .fsel::before { content:'✓'; }
-  .frow.cur { background:var(--accent); color:var(--on-accent); }
-  .frow.cur .st { color:var(--on-accent); }
-  .frow.cur .fx { accent-color:var(--on-accent); }
-  /* A file left out of the ZIP */
-  .frow.off .fn { text-decoration:line-through; opacity:.6; }
-  #fzip { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; justify-content:space-between; padding:6px 12px; border-bottom:1px solid var(--line); }
-  #ocrbar { padding:10px 12px; border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--accent) 6%, var(--card)); }
-  #ocrbar .orow { display:flex; gap:8px; align-items:center; }
-  #ocrbar label { display:block; margin-bottom:5px; font-size:12.5px; font-weight:600; }
-  #ocrbar select { flex:1; min-width:0; font:inherit; font-size:13px; padding:5px 8px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
-  #ocrbar button { padding:5px 12px; font-size:13px; white-space:nowrap; }
-  #ocrbar .small { margin-top:6px; line-height:1.4; }
-  #fsearch { display:flex; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); }
-  #fq { flex:1; min-width:0; padding:5px 8px; font:inherit; font-size:13px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); }
-  #fqn { white-space:nowrap; }
+  [hidden] { display:none !important; }
+  .small { font-size:12px; color:var(--muted); }
+  input[type=checkbox], input[type=radio] { accent-color:var(--accent); }
+  /* Review: a title, then three cards of the same height that each scroll on their own: the files, the preview, the items found.
+     One file: no list of files. On a narrow screen the cards are stacked. */
+  #review { display:none; flex-direction:column; gap:16px; margin-top:24px; scroll-margin-top:72px; }
+  body.working #review { display:flex; }
+  .rhead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; }
+  .rhead h2 { margin:0; font-size:24px; font-weight:800; letter-spacing:-.015em; }
+  #rsub { font-size:15px; color:var(--muted2); }
+  #work { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,360px); gap:16px; height:calc(100vh - 148px); min-height:560px; }
+  #work.many { grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(300px,360px); }
+  #work:not(.many) > #side { display:none; }
+  .panel { display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  @media (max-width: 960px) {
+    #work, #work.many { grid-template-columns:minmax(0,1fr); height:auto; min-height:0; }
+    #flist { max-height:40vh; }
+    #text, #imgwrap { min-height:320px; max-height:70vh; }
+    #list { max-height:60vh; }
+  }
+  .phead { display:flex; flex-direction:column; gap:10px; padding:16px; border-bottom:1px solid var(--line2); }
+  .ptitle { font-size:16px; font-weight:700; }
+  .psub { font-size:13px; line-height:1.4; color:var(--muted); }
+  .link { min-height:36px; padding:0 12px; border:0; border-radius:18px; background:transparent; color:var(--accent-ink); font-size:14px; font-weight:600; }
+  .link:hover:not(:disabled) { background:var(--seg); }
+  .prog { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--soft-ink); }
+  .meter { display:block; height:6px; border-radius:3px; background:var(--line2); overflow:hidden; }
+  .meter > span { display:block; height:100%; width:0; border-radius:3px; background:var(--accent); }
+  #side .phead .link { align-self:flex-start; }
+  /* Files: the search, what goes in the ZIP, then one row per file: its box (in the ZIP or not), its name, where its review
+     stands, and how many items were found in it */
+  .pblock { display:flex; flex-direction:column; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line2); }
+  #fsearch { display:flex; gap:8px; align-items:center; }
   #fqw { position:relative; flex:1; min-width:0; display:flex; }
-  #fqw #fq { padding-right:26px; }
+  #fq { flex:1; min-width:0; min-height:40px; padding:0 34px 0 12px; border:1px solid var(--field-line); border-radius:12px; background:var(--field); color:var(--ink); font:14px system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #fq::placeholder { color:var(--muted); }
   #fq::-webkit-search-cancel-button { display:none; }
-  #fqx { position:absolute; right:3px; top:50%; transform:translateY(-50%); width:20px; height:20px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--muted, #888); font-size:15px; line-height:20px; cursor:pointer; display:none; }
+  #fqx { position:absolute; right:8px; top:50%; transform:translateY(-50%); width:22px; height:22px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--muted); font-size:16px; line-height:22px; display:none; }
   #fqx:hover { background:color-mix(in srgb, currentColor 15%, transparent); }
   #fqw.has #fqx { display:block; }
-  .frow.match { background:color-mix(in srgb, #f5c400 30%, transparent); }
-  .frow.match.cur { background:var(--accent); box-shadow:inset 4px 0 0 #f5c400; }
+  #fqn { white-space:nowrap; }
+  #fzip { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; font-size:14px; color:var(--soft-ink); }
+  #fzip strong { color:var(--ink); }
+  .zbtns { display:flex; gap:4px; }
+  .zbtns .link { padding:0 10px; }
+  #flist { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:4px; padding:8px; }
+  .frow { flex:none; display:flex; align-items:center; gap:12px; padding:10px 12px; border:1px solid transparent; border-radius:12px; cursor:pointer; }
+  .frow:hover { background:var(--field); }
+  .frow.cur { background:var(--seg); border-color:var(--line3); }
+  .frow .fx { flex:none; width:20px; height:20px; margin:0; cursor:pointer; }
+  .frow .fsel { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; padding:0; border:0; border-radius:0; background:transparent; color:inherit; font:inherit; text-align:left; }
+  /* Long names are cut at the start: the end (date, number) is what tells files apart */
+  .frow .fn { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:rtl; text-align:left; font-size:15px; font-weight:600; }
+  .frow .st { font-size:13px; line-height:1.3; color:var(--muted2); }
+  .st.ok { color:var(--ok); }
+  .st.todo { color:var(--todo); }
+  .st.bad { color:var(--bad); }
+  .frow .meter { margin-top:4px; }
+  .fcnt { flex:none; min-width:28px; padding:2px 8px; border-radius:12px; background:var(--seg); color:var(--accent-ink); font-size:13px; font-weight:700; text-align:center; }
+  .frow.cur .fcnt { background:var(--card); }
+  .frow.bad .fcnt { background:var(--bad-bg); color:var(--bad); }
+  .frow.off .fn { text-decoration:line-through; opacity:.6; }
+  .frow.match { box-shadow:inset 4px 0 0 #f5c400; }
   .frow.nomatch { opacity:.45; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-  .card h2 { margin:0; padding:10px 14px; font-size:14px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-  #imgwrap { padding:14px; max-height:70vh; overflow:auto; }
-  #cv { display:block; width:100%; height:auto; cursor:crosshair; touch-action:none; }
+  .pfoot { padding:12px 16px; border-top:1px solid var(--line2); font-size:12px; line-height:1.4; color:var(--muted); }
+  #sidefoot { margin-top:auto; display:flex; flex-direction:column; gap:8px; }
+  #ocrbar .orow { display:flex; gap:8px; align-items:center; }
+  #ocrbar label { display:block; margin-bottom:5px; font-size:13px; font-weight:600; color:var(--ink); }
+  #ocrbar select { flex:1; min-width:0; min-height:36px; padding:0 8px; border:1px solid var(--field-line); border-radius:12px; background:var(--field); color:var(--ink); font:inherit; font-size:13px; }
+  #ocrbar button { min-height:36px; padding:0 14px; border:1px solid var(--line3); border-radius:18px; color:var(--accent-ink); font-size:13px; font-weight:600; white-space:nowrap; }
+  #ocrbar .small { margin-top:6px; line-height:1.4; }
+  /* Preview: the file's name, the help line with the legend (filled: will be masked; dashed: left readable), then the file */
+  .chead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; min-height:69px; padding:14px 20px; border-bottom:1px solid var(--line2); }
+  .ftitle { display:flex; align-items:baseline; gap:10px; min-width:0; }
+  #fname { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:16px; font-weight:700; }
+  #kind { flex:none; font-size:13px; color:var(--muted2); }
+  #nav { display:flex; align-items:center; gap:8px; }
+  #pos { font-size:14px; font-weight:600; color:var(--soft-ink); }
+  .round { width:40px; height:40px; padding:0; border:1px solid var(--line3); border-radius:20px; background:var(--card); color:var(--accent-ink); font-size:16px; }
+  .round:hover:not(:disabled), .pillbtn:hover:not(:disabled), #zlabel:hover { background:var(--seg); }
+  .helpbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; padding:10px 20px; border-bottom:1px solid var(--line2); background:var(--field); }
+  #hint { font-size:14px; font-weight:600; }
+  .legend { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; font-size:13px; color:var(--soft-ink); }
+  .legend > span { display:flex; align-items:center; gap:6px; }
+  .legend i { width:16px; height:12px; border-radius:3px; }
+  .lg-on { background:var(--mask-bg); border:1px solid var(--mask-line); }
+  .helpbar.img .lg-on { background:#24123f; border-color:#24123f; }
+  .lg-off { border:1px dashed var(--open-line); }
+  #zoombar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:8px 20px; border-bottom:1px solid var(--line2); font-size:13px; color:var(--muted2); }
+  #zoombar .round { width:36px; height:36px; border-radius:18px; }
+  #zlabel { min-width:56px; min-height:36px; padding:0 6px; border:0; border-radius:18px; background:transparent; color:var(--ink); font-size:14px; font-weight:600; }
+  .pillbtn { min-height:36px; padding:0 14px; border:1px solid var(--line3); border-radius:18px; background:var(--card); color:var(--accent-ink); font-size:14px; font-weight:600; }
+  #imgstatus { padding:10px 20px; border-bottom:1px solid var(--line2); font-size:14px; line-height:1.45; color:var(--soft-ink); }
   #imgstatus:empty { display:none; }
-  #zoombar { position:sticky; top:-14px; left:-14px; z-index:1; margin:-14px -14px 10px; padding:8px 14px; background:var(--card); border-bottom:1px solid var(--line); }
-  #cv { max-width:none; margin:0 auto; }
-  #imgstatus { margin-bottom:10px; }
-  .del { padding:0 8px; line-height:1.4; }
-  #text { margin:0; padding:14px; white-space:pre-wrap; word-break:break-all; font:12.5px/1.6 ui-monospace, Menlo, monospace; max-height:70vh; overflow:auto; }
-  mark { cursor:pointer; border-radius:3px; padding:0 1px; background:var(--hit); outline:1px solid var(--hit-line); color:inherit; }
-  mark.off { background:var(--off); outline:1px dashed var(--muted); }
-  mark.flash { outline-width:3px; }
-  #list { max-height:70vh; overflow:auto; }
-  .row { display:flex; gap:10px; padding:9px 14px; border-bottom:1px solid var(--line); align-items:flex-start; }
-  .row:last-child { border-bottom:0; }
-  .row label { flex:1; min-width:0; cursor:pointer; }
-  .type { font-weight:600; font-size:13px; }
-  .val { font:12px ui-monospace, Menlo, monospace; color:var(--muted); word-break:break-all; }
-  .small { font-size:12px; color:var(--muted); }
-  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  input[type=checkbox], input[type=radio] { accent-color:var(--accent); }
-  .row.prio { background:color-mix(in srgb, var(--accent) 12%, transparent); }
-  .row.hl { background:color-mix(in srgb, var(--accent) 18%, transparent); box-shadow:inset 3px 0 0 var(--accent); }
+  .state { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:32px; text-align:center; }
+  .state b { font-size:18px; font-weight:700; overflow-wrap:anywhere; }
+  .state p { margin:0; max-width:440px; font-size:15px; line-height:1.5; color:var(--muted2); text-wrap:balance; }
+  .spin { width:40px; height:40px; border:4px solid var(--line2); border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation:none; } }
+  .bang { display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:50%; background:var(--bad-bg); color:var(--bad); font-size:24px; font-weight:800; }
+  .state .ghost { border-color:var(--accent); }
+  #text { flex:1; min-height:0; overflow:auto; margin:0; padding:20px; white-space:pre-wrap; word-break:break-word; color:var(--ink); font:13px/1.9 ui-monospace, Menlo, Consolas, monospace; }
+  /* An item of a text file is a toggle button: masked, it shows its placeholder in a violet pill; pointed at or focused, the value
+     it hides; unchecked, the value in a dashed frame */
+  .tm { padding:0 2px; border-radius:4px; word-break:break-all; cursor:pointer; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+  .tm[aria-pressed=true] { background:var(--mask-bg); border:1px solid var(--mask-line); color:var(--accent-ink); font-weight:600; }
+  .tm[aria-pressed=false] { background:transparent; border:1px dashed var(--open-line); }
+  .tm .orig, .tm[aria-pressed=false] .ph { display:none; }
+  .tm[aria-pressed=false] .orig { display:inline; }
+  .tm[aria-pressed=true]:is(:hover:not(.just), :focus-visible, .peek) { background:var(--card); border-color:var(--accent); color:var(--ink); font-weight:400; }
+  .tm[aria-pressed=true]:is(:hover:not(.just), :focus-visible, .peek) .ph { display:none; }
+  .tm[aria-pressed=true]:is(:hover:not(.just), :focus-visible, .peek) .orig { display:inline; }
+  .tm.peek { outline:2px solid var(--accent); outline-offset:1px; }
+  /* An image: the canvas, and over it one invisible button per area, for the keyboard (the mouse draws and clicks on the canvas) */
+  #imgwrap { flex:1; min-height:0; overflow:auto; padding:20px; }
+  #cvbox { position:relative; width:max-content; margin:0 auto; }
+  #cv { display:block; max-width:none; height:auto; cursor:crosshair; touch-action:none; }
+  #cvbtns { position:absolute; inset:0; pointer-events:none; }
+  #cvbtns button { position:absolute; margin:0; padding:0; border:0; border-radius:2px; background:transparent; pointer-events:none; }
+  /* Items found: in groups by type, each with how many are masked and a chevron that folds it; one row per value, whose box is its
+     only action ("Never mask" shows on pointing or focus). The value stays hidden until the row is pointed at or focused. */
+  #items .phead { gap:6px; }
+  #catwarn2 { margin:8px 8px 0; padding:8px 12px; border-radius:12px; background:color-mix(in srgb, var(--hit) 45%, transparent); }
+  #list { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:6px; padding:8px 8px 12px; }
+  .grp { flex:none; min-width:0; margin:0; padding:0; border:1px solid var(--line2); border-radius:12px; overflow:hidden; }
+  .grp > legend { float:left; display:flex; align-items:center; gap:10px; width:100%; padding:8px 8px 8px 12px; background:var(--field); }
+  .grp > legend + * { clear:both; }
+  .gflat { flex:1; min-width:0; display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .gtxt { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .gtitle { font-size:14px; font-weight:700; }
+  .gcnt { font-size:13px; color:var(--muted2); }
+  .gtog { display:flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; border:0; border-radius:18px; background:transparent; color:var(--accent-ink); }
+  .gtog:hover { background:var(--seg); }
+  .gtog svg { width:16px; height:16px; transition:transform .15s; }
+  .gtog[aria-expanded=true] svg { transform:rotate(180deg); }
+  .gnote { padding:8px 12px 12px 42px; font-size:13px; line-height:1.4; color:var(--muted2); }
+  .grp input[type=checkbox] { flex:none; width:20px; height:20px; margin:0; }
+  .it { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 8px 6px 12px; border-top:1px solid var(--seg); }
+  .it:focus { outline:none; }
+  .it:hover, .it.hl { background:var(--field); }
+  .itx { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .itl { font-size:14px; font-weight:600; }
+  .itl small { margin-left:6px; font-size:12px; font-weight:400; color:var(--muted2); }
+  .itv { display:flex; align-items:baseline; gap:8px; min-width:0; color:var(--muted2); font:12px ui-monospace, Menlo, Consolas, monospace; }
+  .vv { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .vr { display:none; }
+  .it:is(:hover, :focus-within, .hl) .vm { display:none; }
+  .it:is(:hover, :focus-within, .hl) .vr { display:inline; }
+  .vp { flex:none; }
+  .itn { font-size:12px; line-height:1.4; color:var(--muted); }
+  /* Shown when the row is pointed at or has the focus; opacity, not visibility, so that the keyboard can still reach it */
+  .keepbtn { flex:none; align-self:center; min-height:32px; padding:0 10px; border:0; border-radius:16px; background:transparent; color:var(--accent-ink); font-size:12px; font-weight:600; white-space:nowrap; opacity:0; transition:opacity .12s; }
+  .keepbtn:hover { background:var(--seg); }
+  .it:is(:hover, :focus-within, .hl) .keepbtn, .keepbtn.del { opacity:1; }
+  /* With a mouse, the hidden button sits at the end of the label line, so the placeholders stay lined up */
+  @media (hover: hover) {
+    .it { position:relative; }
+    .it:focus-within { background:var(--field); }
+    .keepbtn:not(.del) { position:absolute; right:8px; top:5px; min-height:24px; background:var(--field); }
+    .keepbtn:not(.del):hover { background:var(--seg); }
+  }
+  @media (hover: none) { .keepbtn { opacity:1; } }
+  .box { flex:none; display:flex; flex-direction:column; gap:6px; margin:8px; padding:16px; border:1px solid var(--line2); border-radius:12px; background:var(--tint); }
+  .box b { font-size:15px; }
+  .box p { margin:0; font-size:14px; line-height:1.5; color:var(--muted2); }
+  .box.warn { border-color:var(--warn-line); background:var(--warn-bg); }
+  .box.warn b, .box.warn p { color:var(--warn-ink); }
+  .skel { display:flex; flex-direction:column; gap:14px; padding:8px; }
+  .skel i { display:block; height:44px; border-radius:12px; background:var(--skel); }
+  .skel i.h { width:60%; height:18px; border-radius:9px; background:var(--skel2); }
+  .skel i.h ~ i.h { width:45%; margin-top:6px; }
+  /* What to do next: a reminder of the files not reviewed yet, then the downloads */
+  #dlbox { display:flex; flex-direction:column; gap:10px; padding:14px 16px; border-top:1px solid var(--line2); }
+  .unrev { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border:1px solid var(--warn-line); border-radius:12px; background:var(--warn-bg); color:var(--warn-ink); font-size:13px; line-height:1.4; }
+  .unrev button { flex:none; min-height:36px; padding:0 12px; border:1px solid var(--warn-btn); border-radius:18px; background:var(--card); color:var(--warn-ink); font-size:13px; font-weight:600; }
+  #curfile { font-size:13px; color:var(--soft-ink); overflow-wrap:anywhere; }
+  .big { min-height:48px; border-radius:24px; font-size:16px; font-weight:600; }
+  #dlzip { border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font-size:15px; }
+  #dlzip:hover:not(:disabled) { background:var(--seg); }
+  #dl:disabled { border-color:var(--off-btn); background:var(--off-btn); color:var(--muted2); opacity:1; cursor:not-allowed; }
+  #dlzip:disabled { border-color:var(--field-line); color:var(--muted); opacity:1; cursor:not-allowed; }
+  /* Removing all files asks first: the review would be lost */
+  #dlg { width:min(440px, calc(100% - 48px)); padding:24px; border:0; border-radius:16px; background:var(--card); color:var(--ink); box-shadow:0 16px 48px rgb(36 18 63 / .25); }
+  #dlg::backdrop { background:rgb(36 18 63 / .45); }
+  #dlg h2 { margin:0 0 12px; font-size:20px; font-weight:800; letter-spacing:-.01em; }
+  #dlg p { margin:0; font-size:15px; line-height:1.5; color:var(--muted2); }
+  .dlgbtns { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:12px; padding-top:20px; }
+  .dlgbtns button { min-height:48px; padding:0 20px; border-radius:24px; font-size:15px; font-weight:600; }
+  #dlgno { border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); }
+  #dlgno:hover { background:var(--seg); }
   /* What gets masked: a summary, the level as a segmented control, and Customize, which opens the categories and the user's own
      rules. Customize shows at the level with sensitive data only: there is nothing to set at Secrets only */
   #opts { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
@@ -212,13 +354,8 @@
   .fin p { margin:0; text-wrap:pretty; }
   .fin a { color:inherit; }
   .fin a.src { width:fit-content; color:var(--accent); font-weight:600; }
-  /* Shown when the row is pointed at or has the focus; opacity, not visibility, so that the keyboard can still reach it */
-  .row .keepbtn { align-self:center; white-space:nowrap; font-size:12px; opacity:0; transition:opacity .12s; }
-  .row:hover .keepbtn, .row:focus-within .keepbtn, .row.hl .keepbtn { opacity:1; }
-  @media (hover: none) { .row .keepbtn { opacity:1; } }
   .catwarn { color:var(--hit-line); font-size:13px; font-weight:600; }
   .catwarn:empty { display:none; }
-  #catwarn2 { padding:8px 14px; border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--hit) 45%, transparent); }
 </style>
 </head>
 <body>
@@ -242,6 +379,9 @@
     <section id="drop" aria-label="Add files">
       <svg class="dropico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
       <p class="dropmsg">Drop logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots or a folder here</p>
+      <div class="dropmini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <span><b>Add more files:</b> drop them here, or paste text or a screenshot (⌘V / Ctrl+V)</span></div>
+      <div class="dropover" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="dropn"></span></div>
       <div class="dbtns">
         <button type="button" class="primary" id="pick">Choose files…</button>
         <button type="button" class="primary" id="pickdir">Choose a folder…</button>
@@ -300,50 +440,72 @@
   </div>
 
   <div class="wrap wide">
-  <div id="work">
-    <div class="card" id="side">
-      <h2><span id="fcount"></span><button id="clear" class="del">Clear all</button></h2>
-      <div id="ocrbar" style="display:none">
-        <label for="speed">Reading speed</label>
-        <div class="orow">
-          <select id="speed">
-            <option value="auto">Automatic</option>
-            <option value="quiet">Quiet</option>
-            <option value="max">Maximum</option>
-          </select>
-          <button id="pause">Pause</button>
+  <section id="review" aria-labelledby="rtitle">
+    <div class="rhead"><h2 id="rtitle">Review what was found</h2><span id="rsub">Uncheck what can stay readable.</span></div>
+    <div id="work">
+      <section class="panel" id="side" aria-label="Files">
+        <div class="phead">
+          <div class="ptitle" id="fcount"></div>
+          <div class="prog"><span id="revlabel"></span><span class="meter"><span id="revbar"></span></span></div>
+          <button type="button" class="link" id="clear">Remove all files</button>
         </div>
-        <div class="small" id="speedhint"></div>
-      </div>
-      <div id="fsearch"><span id="fqw"><input type="search" id="fq" placeholder="Search a file name…" aria-label="Search a file name"><button type="button" id="fqx" aria-label="Clear the search" title="Clear the search">×</button></span>
-        <span class="small" id="fqn"></span></div>
-      <div id="fzip" style="display:none"><span class="small" id="zcount"></span>
-        <span class="bar"><button id="zinc" class="del">Include all</button><button id="zexc" class="del">Exclude all</button></span></div>
-      <div id="flist"></div>
+        <div class="pblock">
+          <div id="fsearch"><span id="fqw"><input type="search" id="fq" placeholder="Search a file name…" aria-label="Search a file name"><button type="button" id="fqx" aria-label="Clear the search" title="Clear the search">×</button></span>
+            <span class="small" id="fqn"></span></div>
+          <div id="fzip"><span>In the ZIP: <strong id="zcount"></strong></span>
+            <span class="zbtns"><button type="button" class="link" id="zinc">Include all</button><button type="button" class="link" id="zexc">Exclude all</button></span></div>
+        </div>
+        <div id="flist"></div>
+        <div class="pfoot" id="sidefoot">
+          <div id="ocrbar" hidden>
+            <label for="speed">Reading speed</label>
+            <div class="orow">
+              <select id="speed">
+                <option value="auto">Automatic</option>
+                <option value="quiet">Quiet</option>
+                <option value="max">Maximum</option>
+              </select>
+              <button type="button" id="pause">Pause</button>
+            </div>
+            <div class="small" id="speedhint"></div>
+          </div>
+          <div id="perf"></div>
+        </div>
+      </section>
+      <section class="panel" id="center" aria-label="Preview">
+        <div class="chead">
+          <div class="ftitle"><span id="fname"></span><span id="kind"></span></div>
+          <div id="nav"><button type="button" class="round" id="prev" aria-label="Previous file" title="Previous file (←)">←</button><span id="pos"></span><button type="button" class="round" id="next" aria-label="Next file" title="Next file (→)">→</button></div>
+        </div>
+        <div class="helpbar" id="helpbar"><span id="hint"></span>
+          <span class="legend" id="legend"><span><i class="lg-on"></i>Will be masked</span><span><i class="lg-off"></i>Left readable</span></span></div>
+        <div id="zoombar"><button type="button" class="round" id="zout" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" id="zlabel" title="Show at actual size (1)"></button><button type="button" class="round" id="zin" aria-label="Zoom in" title="Zoom in (+)">+</button>
+          <button type="button" class="pillbtn" id="zfit" title="Fit the image (0)">Fit</button><span>Pinch or ⌘/Ctrl + scroll to zoom · hold space and drag to move</span></div>
+        <div id="imgstatus"></div>
+        <div class="state" id="busy" role="status" hidden><span class="spin" aria-hidden="true"></span><b id="busyt"></b><p id="busyp"></p></div>
+        <div class="state" id="failed" role="alert" hidden><span class="bang" aria-hidden="true">!</span><b id="failt"></b><p id="failp"></p><button type="button" class="ghost" id="rmfile">Remove this file</button></div>
+        <pre id="text"></pre>
+        <div id="imgwrap"><div id="cvbox"><canvas id="cv" width="0" height="0"></canvas><div id="cvbtns"></div></div></div>
+      </section>
+      <section class="panel" id="items" aria-label="Items found">
+        <div class="phead"><div class="ptitle" id="count"></div><div class="psub" id="countsub"></div></div>
+        <div class="catwarn" id="catwarn2"></div>
+        <div id="list"></div>
+        <div id="dlbox">
+          <div class="unrev" id="unrev" hidden><span id="unrevt"></span><button type="button" id="gounrev">Review it</button></div>
+          <div id="curfile"></div>
+          <button type="button" class="primary big" id="dl">Download clean copy</button>
+          <button type="button" class="big" id="dlzip" hidden>Download all (ZIP)</button>
+        </div>
+      </section>
     </div>
-    <div class="card">
-      <h2><span><span id="kind">Text</span> <span class="small" id="fname"></span></span>
-        <span class="bar" id="nav"><button id="prev" class="del" title="Previous file (←)">←</button><span class="small" id="pos"></span><button id="next" class="del" title="Next file (→)">→</button></span>
-        <span class="small" id="hint" style="flex-basis:100%"></span></h2>
-      <pre id="text"></pre>
-      <div id="imgwrap" style="display:none">
-        <div class="bar" id="zoombar"><button id="zout" class="del" title="Zoom out (−)">−</button><span class="small" id="zlabel"></span><button id="zin" class="del" title="Zoom in (+)">+</button>
-          <button id="zfit" class="del" title="Fit to the width (0)">Fit</button><button id="z1" class="del" title="Size it had on screen (1)">Actual size</button>
-          <span class="small">pinch or ⌘ + scroll to zoom · hold space and drag to move</span></div>
-        <div class="small" id="imgstatus"></div><canvas id="cv" width="0" height="0"></canvas></div>
-    </div>
-    <div class="card">
-      <h2><span id="count"></span>
-        <span class="bar"><button id="all">Check all</button><button id="none">Uncheck all</button></span></h2>
-      <div class="catwarn" id="catwarn2"></div>
-      <div id="list"></div>
-      <div style="padding:12px 14px;border-top:1px solid var(--line)">
-        <button class="primary" id="dl" style="width:100%">Download clean version</button>
-        <button id="dlzip" style="width:100%;margin-top:8px;display:none">Download all (ZIP)</button>
-      </div>
-    </div>
+  </section>
   </div>
-  </div>
+  <dialog id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgt" aria-describedby="dlgd">
+    <h2 id="dlgt">Remove all files?</h2>
+    <p id="dlgd"></p>
+    <div class="dlgbtns"><button type="button" id="dlgno" autofocus>Cancel</button><button type="button" class="primary" id="dlgyes">Remove all files</button></div>
+  </dialog>
 </main>
 <!-- Where the code comes from and under which licenses; the links open in a new tab, so the files open here are kept -->
 <footer class="foot">
@@ -2536,7 +2698,7 @@ function makeSampleHar() {
     // A new customer domain: look for it again in the files already read
     if (fresh && !relearn) relearn = setTimeout(function () { relearn = null; applyLevel(); }, 0);
   }
-  function dlLabel() { return F && F.pasted ? 'Copy clean text' : 'Download clean version'; }
+  function dlLabel() { return F && F.pasted ? 'Copy clean text' : 'Download clean copy'; }
 
   function items() { return F ? (F.kind === 'image' ? F.regions : F.dets) : []; }
   function renumber(f) { (f.kind === 'image' ? f.regions : f.dets).forEach(function (d, i) { d.id = i; }); }
@@ -2784,7 +2946,10 @@ function makeSampleHar() {
     r.onload = function () {
       var t = String(r.result);
       // A binary file with a text extension (a Keynote .key is a zip): it cannot be cleaned as text, so it is not exported
-      if (t.indexOf('\u0000') >= 0 || (t.match(/\uFFFD/g) || []).length > 20) { f.status = 'unreadable'; refresh(f); return; }
+      if (t.indexOf('\u0000') >= 0 || (t.match(/\uFFFD/g) || []).length > 20) {
+        f.status = 'unreadable'; f.why = 'This file is not plain text: it may be a document or an archive with a text extension. It cannot be cleaned here, so it stays out of the ZIP.';
+        refresh(f); return;
+      }
       f.text = t; f.dets = detect(f.text, f.name, opts()); f.status = 'ok'; applyChoices(f); learnCustomers(f); refresh(f);
     };
     r.readAsText(file);
@@ -2795,7 +2960,7 @@ function makeSampleHar() {
     files.push(f);
     var img = new Image();
     img.onload = function () { f.img = img; f.w = img.naturalWidth; f.h = img.naturalHeight; f.status = 'reading'; f.faceState = 'pending'; refresh(f); queueOcr(f); queueFaces(f); };
-    img.onerror = function () { f.status = 'unreadable'; refresh(f); };
+    img.onerror = function () { f.status = 'unreadable'; f.why = 'The image could not be opened: it may be damaged, or in a format this browser cannot show. It stays out of the ZIP.'; refresh(f); };
     img.src = f.url;
     return f;
   }
@@ -2832,7 +2997,7 @@ function makeSampleHar() {
       else if (ARCH_RE.test(x.file.name)) { arcs.push(x); return; }
       else f = addTextFile(x.file, x.path);
       // From a folder: the same layout and names come back in "<folder>-clean/", and the path tells apart the many "config.yaml"
-      if (x.path.indexOf('/') > 0) { f.fromFolder = true; f.label = x.path.slice(x.path.indexOf('/') + 1).replace(/(?<=[^\/])\.[^./]+$/, ''); }
+      if (x.path.indexOf('/') > 0) { f.fromFolder = true; f.label = x.path.slice(x.path.indexOf('/') + 1); }
     });
     if (files.length > first) select(first);
     arcs.reduce(function (chain, x) { return chain.then(function () { return openArchive(x, notes, say); }); }, Promise.resolve());
@@ -2849,15 +3014,28 @@ function makeSampleHar() {
         if (IMG_RE.test(nm)) f = addImage(new File([e.data], nm, { type: MIME[nm.split('.').pop().toLowerCase()] }), nm, full);
         else if (isText(nm)) f = addTextFile(new File([e.data], nm), full);
         else { left.push(e.path); return; }
-        if (!single) { f.fromArchive = true; f.label = full.slice(base.length + 1).replace(/(?<=[^\/])\.[^./]+$/, ''); }   // the path inside the archive tells apart the many "config.yaml"
+        if (!single) { f.fromArchive = true; f.label = full.slice(base.length + 1); }   // the path inside the archive tells apart the many "config.yaml"
         read++;
       });
       notes[mine] = x.file.name + ': ' + read + ' file' + (read === 1 ? '' : 's') + ' opened' +
         (left.length ? ', ' + left.length + ' left out (not text or image, or unreadable): ' + left.slice(0, 5).join(', ') + (left.length > 5 ? ' and ' + (left.length - 5) + ' more' : '') +
           '. They are NOT in the cleaned ZIP.' : '.');
       say();
-      if (files.length > first) select(first);
-    }, function (err) { notes[mine] = x.file.name + ': ' + (err && err.message || err) + '.'; say(); });
+      // Nothing could be read in it: the archive is listed, with the reason
+      if (!read) badArchive(x, res.skipped.length && res.skipped.every(function (k) { return k.why === 'password-protected'; })
+        ? 'The archive is protected by a password. Remove it from the list, then add a copy without a password.'
+        : 'Nothing in it is a text file or an image that this page can read.');
+      else if (files.length > first) select(first);
+    }, function (err) {
+      var why = String(err && err.message || err);
+      notes[mine] = x.file.name + ': ' + why + '.'; say();
+      badArchive(x, why.charAt(0).toUpperCase() + why.slice(1) + '. Remove it from the list.');
+    });
+  }
+  // An archive that gave nothing: a row of its own, so that it is not silently missing from the ZIP
+  function badArchive(x, why) {
+    files.push({ kind: 'text', name: x.file.name, path: x.path, text: '', dets: [], status: 'unreadable', archive: true, why: why });
+    if (F) renderFiles(); else select(files.length - 1);
   }
 
   // ---------- Reading text in images (loaded on demand, once) ----------
@@ -2881,7 +3059,13 @@ function makeSampleHar() {
       document.head.appendChild(s);
     }).then(function () {
       var base = new URL('ocr/', location.href).href;
-      var make = makeWorker = function () { return Tesseract.createWorker((Array.isArray(CFG.ocrLanguages) && CFG.ocrLanguages.length ? CFG.ocrLanguages : ['eng', 'fra', 'deu']).join('+'), 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base, gzip: true }); };
+      var make = makeWorker = function () {
+        var slot = { f: null };   // the image this worker reads, for its progress in the list of files
+        return Tesseract.createWorker((Array.isArray(CFG.ocrLanguages) && CFG.ocrLanguages.length ? CFG.ocrLanguages : ['eng', 'fra', 'deu']).join('+'), 1, {
+          workerPath: base + 'worker.min.js', corePath: base, langPath: base, gzip: true,
+          logger: function (m) { if (slot.f && m.status === 'recognizing text') ocrProgress(slot.f, m.progress); }
+        }).then(function (w) { w.slot = slot; return w; });
+      };
       // The first worker must start; the others are a bonus (a failure just means a smaller pool)
       return make().then(function (first) {
         var rest = [];
@@ -2924,11 +3108,10 @@ function makeSampleHar() {
         var k = pool.indexOf(slot);
         if (k >= targetWorkers()) { pool.splice(k, 1); slot.w.terminate(); }
         if (!queue.length && !pool.some(function (g) { return g.busy; }) && ocrT0 !== null) {
-          var ms = performance.now() - ocrT0, sec = ms / 1000;
-          ocrStat = ocrN + ' read in ' + (sec < 60 ? sec.toFixed(1) + ' s' : Math.floor(sec / 60) + ' min ' + Math.round(sec % 60) + ' s') +
-            ' (' + (ms / ocrN / 1000).toFixed(2) + ' s per image, ' + pool.length + ' worker' + (pool.length > 1 ? 's' : '') + ')';
+          var ms = performance.now() - ocrT0, sec = ms / 1000, took = sec < 60 ? sec.toFixed(1) + ' s' : Math.floor(sec / 60) + ' min ' + Math.round(sec % 60) + ' s';
+          ocrStat = 'Reading the images took ' + took + ' for ' + ocrN + ' image' + (ocrN > 1 ? 's' : '') + '.';
           ocrT0 = null;
-          console.info('HideSecrets OCR: ' + ocrStat);
+          console.info('HideSecrets OCR: ' + ocrN + ' read in ' + took + ' (' + (ms / ocrN / 1000).toFixed(2) + ' s per image, ' + pool.length + ' worker' + (pool.length > 1 ? 's' : '') + ')');
         }
         refresh(f); pump();
       });
@@ -2948,6 +3131,13 @@ function makeSampleHar() {
     else { if (ocrT0 !== null) ocrT0 += performance.now() - pausedAt; pump(); }   // the pause does not count in the timing
     renderFiles();
   };
+  // How far the reading of an image is: each reading pass reports its progress; an image takes 2 to 4 passes (about 2.5)
+  var progTimer = 0;
+  function ocrProgress(f, p) {
+    var at = Math.min(0.97, ((f.ocrPass || 1) - 1 + p) / 2.5);
+    if (at > (f.ocrAt || 0)) f.ocrAt = at;
+    if (!progTimer) progTimer = setTimeout(function () { progTimer = 0; renderFiles(); }, 250);
+  }
   function ocrFailed(f, e) {
     f.status = 'error';
     f.error = location.protocol === 'file:' ? 'open the page through its web address instead of double-clicking the file' : String(e && e.message || e);
@@ -3052,17 +3242,21 @@ function makeSampleHar() {
     // Two readings: the usual one, then one with an adaptive threshold that adds only the words the first missed.
     // The second reads light text on a colored panel (account menus, dark themes), which a single global
     // threshold turns into one blob; alone, it reads some other text worse, hence the merge.
+    // each reading pass counts in the progress shown in the list of files
+    var rec = function (img, o, out) { f.ocrPass = (f.ocrPass || 0) + 1; return w.recognize(img, o, out); };
+    if (w.slot) w.slot.f = f;
+    f.ocrPass = 0; f.ocrAt = 0;
     return w.setParameters({ thresholding_method: '0' }).then(function () {
-      return w.recognize(f.img, {}, { blocks: true });
+      return rec(f.img, {}, { blocks: true });
     }).then(function (r1) {
       return w.setParameters({ thresholding_method: '1' })
-        .then(function () { return w.recognize(f.img, {}, { blocks: true }); })
+        .then(function () { return rec(f.img, {}, { blocks: true }); })
         .then(function (r2) { return [r1, r2]; }, function () { return [r1, null]; });
     }).then(function (rs) {
       // Third reading, only for an image that mixes light-on-dark and dark-on-light text
       return unifiedPolarityCopy(f.img).then(function (copy) {
         if (!copy) return rs;
-        return w.setParameters({ thresholding_method: '0' }).then(function () { return w.recognize(copy, {}, { blocks: true }); })
+        return w.setParameters({ thresholding_method: '0' }).then(function () { return rec(copy, {}, { blocks: true }); })
           .then(function (r3) { return rs.concat([r3]); }, function () { return rs; });
       }, function () { return rs; });
     }).then(function (rs) {
@@ -3075,7 +3269,7 @@ function makeSampleHar() {
       }); }); });
       if (weak < 3) return rs;
       return w.setParameters({ thresholding_method: '0', tessedit_pageseg_mode: '11' })
-        .then(function () { return w.recognize(f.img, {}, { blocks: true }); })
+        .then(function () { return rec(f.img, {}, { blocks: true }); })
         .then(function (r4) { r4.sparse = true; return w.setParameters({ tessedit_pageseg_mode: '3' }).then(function () { return rs.concat([r4]); }); },
               function () { return w.setParameters({ tessedit_pageseg_mode: '3' }).then(function () { return rs; }, function () { return rs; }); });
     }).then(function (rs) {
@@ -3123,7 +3317,7 @@ function makeSampleHar() {
       f.status = 'ok';
       applyChoices(f);
       learnCustomers(f);
-    }).catch(function (e) { ocrFailed(f, e); });
+    }).catch(function (e) { ocrFailed(f, e); }).then(function () { if (w.slot) w.slot.f = null; });
   }
 
   // The areas of an image: the text the OCR found, the face photos (personal data, so only at the sensitive level) and the areas drawn by hand
@@ -3185,16 +3379,16 @@ function makeSampleHar() {
   }
 
   // ---------- Display ----------
+  // A file is "reviewed" once it was shown with its analysis done. An image is not finished before its text is read and its faces
+  // are searched.
+  function isReading(f) { return f.status === 'loading' || f.status === 'reading' || f.faceState === 'pending'; }
   function select(i) {
-    if (files[i] !== F) { zoom = 1; var wr = $('imgwrap'); wr.scrollLeft = wr.scrollTop = 0; resetHover(); }   // each image opens fitted
+    if (files[i] !== F) { zoom = 1; var wr = $('imgwrap'); wr.scrollLeft = wr.scrollTop = 0; $('text').scrollTop = 0; resetHover(); }   // each image opens fitted
     cur = i; F = files[i];
-    var first = $('work').style.display !== 'grid';
-    $('work').style.display = 'grid';
+    var first = !document.body.classList.contains('working');
     document.body.classList.add('working');
-    F.seen = true;
-    $('fname').textContent = '— ' + F.path;
-    renderFiles(); render();
-    if (first) $('work').scrollIntoView({ block: 'start' });
+    render();
+    if (first) $('review').scrollIntoView({ block: 'start' });
     if (F.row) F.row.scrollIntoView({ block: 'nearest' });
   }
   function step(d) { if (files.length > 1) select((cur + d + files.length) % files.length); }
@@ -3202,18 +3396,38 @@ function makeSampleHar() {
   $('next').onclick = function () { step(1); };
   // Arrow keys move between files, except while typing
   document.addEventListener('keydown', function (e) {
-    if (!F || e.altKey || e.ctrlKey || e.metaKey || /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName)) return;
+    if (!F || e.altKey || e.ctrlKey || e.metaKey || /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName) || $('dlg').open) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); step(1); }
   });
-  $('clear').onclick = function () {
+  function clearAll() {
     files.forEach(function (f) { if (f.url) URL.revokeObjectURL(f.url); });
     files = []; cur = -1; F = null; queue.length = 0; faceQueue.length = 0; customers = {}; ocrStat = ''; ocrT0 = null; paused = false;
     $('flist').textContent = ''; $('fq').value = ''; query = ''; $('fqn').textContent = ''; $('fqw').classList.remove('has');
-    $('work').style.display = 'none'; $('msg').textContent = '';
+    $('msg').textContent = '';
     document.body.classList.remove('working');
     schedulePatterns();
+  }
+  // "Remove all files" asks first: the review would be lost
+  $('clear').onclick = function () {
+    if (!files.length) return;
+    $('dlgd').textContent = (files.length === 1 ? 'The file is' : 'The ' + files.length + ' files are') + ' removed from this page and your review is lost. Your original files are not changed.';
+    $('dlg').showModal();
   };
+  $('dlgno').onclick = function () { $('dlg').close(); };
+  $('dlgyes').onclick = function () { $('dlg').close(); clearAll(); $('pick').focus(); };
+  // One file only (one that could not be read): the next one is shown
+  function removeFile(f) {
+    var i = files.indexOf(f);
+    if (i < 0) return;
+    if (f.url) URL.revokeObjectURL(f.url);
+    if (f.row) f.row.remove();
+    files.splice(i, 1);
+    [queue, faceQueue].forEach(function (q) { var k = q.indexOf(f); if (k >= 0) q.splice(k, 1); });
+    if (!files.length) { clearAll(); $('pick').focus(); return; }
+    F = null; select(Math.min(i, files.length - 1));
+  }
+  $('rmfile').onclick = function () { if (F) removeFile(F); };
 
   // ---------- Searching a file name ----------
   // Matching files are highlighted (the others are dimmed); Enter opens the next match, Shift+Enter the previous one
@@ -3241,33 +3455,53 @@ function makeSampleHar() {
   });
 
   // ---------- Choosing what goes in the ZIP ----------
-  // Every file is in the ZIP unless it is unchecked in the list (f.excluded). Pasted text is copied, never zipped.
-  function zipFiles() { return files.filter(function (f) { return !f.pasted; }); }
+  // Every file is in the ZIP unless it is unchecked in the list (f.excluded). Pasted text is copied, never zipped; a file that
+  // could not be read has nothing to put in it.
+  function zipFiles() { return files.filter(function (f) { return !f.pasted && f.status !== 'unreadable'; }); }
   function inZip() { return zipFiles().filter(function (f) { return !f.excluded; }); }
   // "Include all" / "Exclude all" act on the files that match the search while one is active
-  function zipTargets() { return (query ? matches() : files).filter(function (f) { return !f.pasted; }); }
+  function zipTargets() { return (query ? matches() : files).filter(function (f) { return !f.pasted && f.status !== 'unreadable'; }); }
   function setIncluded(list, on) { list.forEach(function (f) { f.excluded = !on; }); renderFiles(); }
   $('zinc').onclick = function () { setIncluded(zipTargets(), true); };
   $('zexc').onclick = function () { setIncluded(zipTargets(), false); };
+  // The files still to review: the ones that will be shared (in the ZIP, or pasted), finished, not shown yet
+  function toReview(f) { return f.status !== 'unreadable' && (f.pasted || !f.excluded) && !f.seen && !isReading(f); }
+  $('gounrev').onclick = function () {
+    for (var k = 1; k <= files.length; k++) { var g = files[(cur + k) % files.length]; if (toReview(g)) { select(files.indexOf(g)); return; } }
+  };
+  // How many values a file holds, and how many of them are masked (a value found several times counts once)
+  function counts(f) {
+    var all = {}, on = {};
+    (f.kind === 'image' ? f.regions : f.dets).forEach(function (d) { all[d.key] = 1; if (d.checked) on[d.key] = 1; });
+    return { n: Object.keys(all).length, on: Object.keys(on).length };
+  }
+  // Where a file stands, under its name: analysis, then review
+  function fileState(f, batchBusy, n) {
+    if (f.status === 'unreadable') return { t: 'Couldn’t read this file', c: 'bad' };
+    if (f.status === 'loading') return { t: 'Opening…' };
+    if (f.status === 'reading') return f.ocrAt === undefined ? { t: paused ? 'Paused' : 'Waiting to be read' }
+      : { t: 'Reading the text in the image… ' + Math.round(f.ocrAt * 100) + '%', p: f.ocrAt };
+    if (f.faceState === 'pending') return { t: 'Looking for faces…' };
+    if (f.status === 'error') return { t: 'Text not read: mask it by hand', c: 'todo' };
+    if (f.seen) return { t: '✓ Reviewed' + (n ? '' : ' · nothing found'), c: 'ok' };
+    return batchBusy ? { t: '✓ Done', c: 'ok' } : { t: 'Not reviewed yet', c: 'todo' };
+  }
 
-  // An image is not finished before its text is read and its faces are searched
-  function isReading(f) { return f.status === 'loading' || f.status === 'reading' || f.faceState === 'pending'; }
   // One row per file, updated in place so that the list keeps its scroll position
   function renderFiles() {
     schedulePatterns();   // the count of values found for each pattern to always mask
-    var many = files.length > 1, list = $('flist'), hits = 0, seen = 0;
+    var many = files.length > 1, list = $('flist'), found = 0, done = 0, shared = 0, seen = 0;
+    var batchBusy = files.some(isReading), zippable = zipFiles();
     $('work').classList.toggle('many', many);
-    $('nav').style.display = many ? '' : 'none';
-    var zippable = zipFiles(), showZip = zippable.length > 1;
-    $('dlzip').style.display = showZip ? 'block' : 'none';
-    $('fzip').style.display = showZip ? '' : 'none';
+    $('nav').hidden = !many;
     files.forEach(function (f, i) {
       if (!f.row) {
         f.row = document.createElement('div');
         f.row.className = 'frow'; f.row.title = f.path;
-        f.row.innerHTML = '<input type="checkbox" class="fx"><button type="button" class="fsel"><span class="fn"></span><span class="st"></span></button>';
-        f.cb = f.row.firstChild; f.st = f.row.lastChild.lastChild;
-        f.row.lastChild.firstChild.textContent = f.label || f.name.replace(/\.[^.]+$/, "");   // full path in the tooltip
+        f.row.innerHTML = '<input type="checkbox" class="fx"><button type="button" class="fsel"><span class="fn"></span><span class="st"></span><span class="meter"><span></span></span></button><span class="fcnt"></span>';
+        f.cb = f.row.children[0]; f.sel = f.row.children[1]; f.cnt = f.row.children[2];
+        f.st = f.sel.children[1]; f.bar = f.sel.children[2];
+        f.sel.firstChild.textContent = f.label || f.name;   // with its extension; the full path in the tooltip
         if (f.pasted) { f.cb.style.visibility = 'hidden'; f.cb.tabIndex = -1; }   // pasted text is copied, not zipped
         f.cb.title = 'Include this file in the ZIP';
         f.cb.setAttribute('aria-label', 'Include ' + f.path + ' in the ZIP');
@@ -3276,87 +3510,205 @@ function makeSampleHar() {
         f.row.onclick = function () { select(files.indexOf(f)); };
         list.appendChild(f.row);
       }
-      f.cb.checked = !f.excluded;
-      var its = f.kind === 'image' ? f.regions : f.dets, keys = {};
-      its.forEach(function (d) { if (d.checked) keys[d.key] = 1; });
-      var n = Object.keys(keys).length;
-      var st = isReading(f) ? 'reading…' : f.status === 'error' ? 'manual' : f.status === 'unreadable' ? 'unreadable' : n;
-      if (n) hits++;
-      if (f.seen) seen++;
+      var bad = f.status === 'unreadable', busy = isReading(f), c = counts(f), st = fileState(f, batchBusy, c.n);
+      found += c.n;
+      if (!busy) done++;
+      if (!bad && (f.pasted || !f.excluded)) { shared++; if (f.seen) seen++; }
+      f.cb.checked = !f.excluded && !bad; f.cb.disabled = bad;
       var hit = query && f.path.toLowerCase().indexOf(query) >= 0;
-      f.row.className = 'frow' + (i === cur ? ' cur' : '') + (f.seen ? ' seen' : '') + (f.excluded ? ' off' : '') + (query ? (hit ? ' match' : ' nomatch') : '');
-      f.st.textContent = st;
-      f.st.className = 'st' + (n ? ' hit' : '');
+      f.row.className = 'frow' + (i === cur ? ' cur' : '') + (f.excluded && !bad ? ' off' : '') + (bad ? ' bad' : '') + (query ? (hit ? ' match' : ' nomatch') : '');
+      f.row.dataset.state = busy ? 'busy' : bad ? 'bad' : 'done';
+      f.sel.setAttribute('aria-current', i === cur ? 'true' : 'false');
+      f.st.textContent = st.t; f.st.className = 'st' + (st.c ? ' ' + st.c : '');
+      f.bar.hidden = st.p === undefined;
+      if (st.p !== undefined) f.bar.firstChild.style.width = Math.round(st.p * 100) + '%';
+      f.cnt.textContent = bad ? '!' : busy ? '…' : c.n;
     });
+    var n = files.length, part = batchBusy ? done / n : shared ? seen / shared : 1;
+    $('rtitle').textContent = batchBusy ? 'Analyzing your file' + (n > 1 ? 's' : '') : 'Review what was found';
+    $('rsub').textContent = batchBusy ? 'This stays on your device.' : 'Uncheck what can stay readable.';
+    $('fcount').textContent = n + ' file' + (n > 1 ? 's' : '') + ' · ' + (batchBusy ? 'analyzing…' : found + ' item' + (found === 1 ? '' : 's') + ' found');
+    $('revlabel').textContent = batchBusy ? done + ' of ' + n + ' done' : seen + ' of ' + shared + ' reviewed' + (shared === n ? '' : ' · ' + (n - shared) + ' left out');
+    $('revlabel').title = shared === n ? '' : 'Files left out of the ZIP, and files that could not be read, are not counted.';
+    $('revbar').style.width = Math.round(part * 100) + '%';
     var nIn = inZip().length;
-    $('zcount').textContent = nIn === zippable.length ? 'All ' + nIn + ' files are in the ZIP' : nIn + ' of ' + zippable.length + ' files are in the ZIP';
+    $('fzip').hidden = zippable.length < 2;
+    $('zcount').textContent = nIn + ' of ' + zippable.length;
     $('zinc').textContent = query ? 'Include matches' : 'Include all';
     $('zexc').textContent = query ? 'Exclude matches' : 'Exclude all';
     $('zinc').disabled = $('zexc').disabled = !zipTargets().length;
+    // Speed and pause while images wait to be read; afterwards, how long the reading took
     var waiting = files.some(function (f) { return f.kind === 'image' && (f.status === 'loading' || f.status === 'reading'); });
-    $('ocrbar').style.display = waiting ? '' : 'none';
+    $('ocrbar').hidden = !waiting;
     $('pause').textContent = paused ? 'Resume' : 'Pause';
-    var n = targetWorkers();
+    var w = targetWorkers();
     $('speedhint').textContent = paused ? 'Paused: the images already being read will finish first.'
-      : speed === 'quiet' ? 'Reads ' + n + ' image' + (n > 1 ? 's' : '') + ' at a time: slower, but the computer stays calm.'
-      : speed === 'max' ? 'Reads ' + n + ' image' + (n > 1 ? 's' : '') + ' at a time: fastest, but the computer will get warm.'
-      : 'Reads ' + n + ' image' + (n > 1 ? 's' : '') + ' at a time. Choose Quiet if the computer gets hot or slow.';
-    $('fcount').textContent = files.length + ' files · ' + hits + ' with items · ' + seen + ' viewed' + (ocrStat ? ' · ' + ocrStat : '');
-    $('pos').textContent = (cur + 1) + ' / ' + files.length;
+      : speed === 'quiet' ? 'Reads ' + w + ' image' + (w > 1 ? 's' : '') + ' at a time: slower, but the computer stays calm.'
+      : speed === 'max' ? 'Reads ' + w + ' image' + (w > 1 ? 's' : '') + ' at a time: fastest, but the computer will get warm.'
+      : 'Reads ' + w + ' image' + (w > 1 ? 's' : '') + ' at a time. Choose Quiet if the computer gets hot or slow.';
+    $('perf').textContent = waiting ? '' : ocrStat;
+    $('sidefoot').hidden = !waiting && !ocrStat;
+    $('pos').textContent = (cur + 1) + ' / ' + n;
     updateButtons();
   }
 
   function updateButtons() {
-    var pending = isReading;
-    $('dl').disabled = !F || pending(F);
+    if (!F) return;
+    var busy = isReading(F), bad = F.status === 'unreadable';
+    $('dl').textContent = dlLabel();
+    $('dl').disabled = busy || bad;
     // Only the files that go in the ZIP matter: a file left out never has to be finished
-    var inc = inZip(), total = zipFiles().length;
-    $('dlzip').disabled = !inc.length || inc.some(pending);
-    var imgs = inc.filter(function (f) { return f.kind === 'image'; });
-    var left = imgs.filter(pending).length;
-    $('dlzip').textContent = left ? 'Download ' + (inc.length < total ? 'selected' : 'all') + ' (ZIP): reading images, ' + (imgs.length - left) + ' of ' + imgs.length + ' done'
+    var inc = inZip(), total = zipFiles().length, imgs = inc.filter(function (f) { return f.kind === 'image'; }), left = imgs.filter(isReading).length;
+    $('dlzip').hidden = total < 2;
+    $('dlzip').disabled = busy || !inc.length || inc.some(isReading);
+    $('dlzip').textContent = left ? 'Download all (ZIP): reading images, ' + (imgs.length - left) + ' of ' + imgs.length + ' done'
       : inc.length < total ? 'Download ' + inc.length + ' of ' + total + ' files (ZIP)'
-      : 'Download all (ZIP)';
+      : 'Download all (ZIP, ' + total + ' files)';
+    $('curfile').textContent = busy ? 'Available once the analysis is done.' : 'Current file: ' + (F.label || F.name);
+    var todo = files.filter(toReview).length;
+    $('unrev').hidden = !todo || files.some(isReading);
+    $('unrevt').textContent = todo + ' file' + (todo > 1 ? 's' : '') + ' not reviewed yet';
+    $('gounrev').textContent = todo > 1 ? 'Review the next' : 'Review it';
   }
 
   function render() {
     if (!F) return;
-    var isImg = F.kind === 'image';
-    $('kind').textContent = isImg ? 'Image' : 'Text';
-    $('dl').textContent = dlLabel();
-    $('hint').textContent = isImg ? 'Draw a rectangle to mask an area · click an area to turn it on or off' +
-                                    (window.matchMedia && matchMedia('(hover: hover)').matches ? ' · point at an area to see what it hides' : '')
-                                  : 'Click a highlight to turn it on or off';
-    $('text').style.display = isImg ? 'none' : '';
-    $('imgwrap').style.display = isImg ? '' : 'none';
-    if (isImg) drawCanvas(); else renderText();
+    var isImg = F.kind === 'image', busy = isReading(F), bad = F.status === 'unreadable', show = !busy && !bad;
+    if (show) F.seen = true;
+    $('fname').textContent = F.label || F.name; $('fname').title = F.path;
+    $('kind').textContent = F.pasted ? 'Pasted text' : isImg ? 'Image' : F.archive ? 'Archive' : 'Text file';
+    // Still being analyzed: a spinner, and nothing to decide yet; could not be read: why, and a way out
+    $('busy').hidden = !busy; $('failed').hidden = !bad;
+    if (busy) {
+      $('busyt').textContent = 'Analyzing ' + (F.label || F.name) + '…';
+      $('busyp').textContent = isImg ? 'Reading the text in an image can take a few seconds. Everything stays in your browser.' : 'Everything stays in your browser.';
+    }
+    if (bad) { $('failt').textContent = 'We couldn’t read ' + (F.label || F.name); $('failp').textContent = F.why || 'It stays out of the ZIP.'; }
+    var none = show && !isImg && !F.dets.length;
+    $('helpbar').hidden = !show;
+    $('helpbar').classList.toggle('img', isImg);
+    $('hint').textContent = isImg ? 'Click an area to turn it on or off. Draw a rectangle to add one.' : none ? 'Nothing to mask in this file.' : 'Click a highlight to turn it on or off.';
+    $('legend').hidden = none;
+    $('zoombar').hidden = !(show && isImg);
+    $('imgstatus').textContent = show && isImg ? statusText(F) : '';
+    $('text').hidden = !(show && !isImg);
+    $('imgwrap').hidden = !(show && isImg);
+    if (show) { if (isImg) { regionButtons(); drawCanvas(); } else renderText(); }
     renderList(); renderFiles();
   }
 
+  // ---------- What the items are called, and how their values are hidden ----------
+  // Groups of the panel of items. The faces of an image are one flat group, with one box for all of them.
+  var GROUPS = [
+    { id: 'faces', title: 'Faces and photos', flat: true },
+    { id: 'secrets', title: 'Passwords, tokens and keys' },
+    { id: 'people', title: 'People and accounts' },
+    { id: 'network', title: 'Network' },
+    { id: 'drawn', title: 'Areas you drew' }
+  ];
+  var PEOPLE_T = /^(?:Email address|User login|Person name|Phone number|Username in a path|Personal detail|Bank or card number|Custom pattern)$/;
+  var NETWORK_T = /^(?:Public IP|Private IP|Customer domain|Other domain|Device or location)$/;
+  function groupOf(d) { return d.face ? 'faces' : d.manual ? 'drawn' : PEOPLE_T.test(d.type) ? 'people' : NETWORK_T.test(d.type) ? 'network' : 'secrets'; }
+  var NAMES = { 'JWT': 'JWT token', 'client_secret': 'Client secret', 'Public IP': 'Public IP address', 'Private IP': 'Private IP address',
+    'Cookie header': 'Cookie', 'Area added by hand': 'Area you drew' };
+  // The name a reader expects: the engine's type, made precise where it is generic ("password=…" is a password)
+  function labelOf(f, d) {
+    var t = d.type.replace(/\s*\([^)]*\)$/, ''), before = f.kind === 'text' && d.start !== undefined ? f.text.slice(Math.max(0, d.start - 64), d.start) : '';
+    if (t === 'Known API key') return /^AKIA/.test(d.value) ? 'AWS access key' : /^gh[pousr]_/.test(d.value) ? 'GitHub token' : /^xox/.test(d.value) ? 'Slack token' : 'API key';
+    if (t === 'Authorization header') { var a = /(Bearer|Basic)\s+$/i.exec(before); return a ? (a[1].toLowerCase() === 'bearer' ? 'Bearer token' : 'Basic credentials') : 'Authorization token'; }
+    if (t === 'Password / token / key') {
+      var m = /([A-Za-z][\w.-]*)\\?["']?[ \t]*[:=][ \t]*\\?["']?$/.exec(before), n = m ? m[1].toLowerCase() : '';
+      return /pass|pwd|mdp|kennwort/.test(n) ? 'Password' : /client.?secret/.test(n) ? 'Client secret' : /api.?key/.test(n) ? 'API key'
+        : /access.?key/.test(n) ? 'Access key' : /token/.test(n) ? 'Token' : /secret/.test(n) ? 'Secret' : /cookie|sess/.test(n) ? 'Session key'
+        : /key/.test(n) ? 'Secret key' : 'Password, token or key';
+    }
+    return NAMES[t] || t;
+  }
+  // A value is never shown in full until asked for: its first and last two characters, or dots only when it is short
+  function hideValue(v) { var s = String(v).replace(/\s+/g, ' ').trim(); return s.length <= 8 ? '•'.repeat(s.length) : s.slice(0, 2) + '••••••' + s.slice(-2); }
+  // The placeholder of each value of a text file, as in its clean copy: the numbering of the batch (see output)
+  function placeholders(f) {
+    var sh = f.pasted ? { nums: {}, counts: {} } : batchState(), out = {};
+    f.dets.forEach(function (d) {
+      if (!d.checked) return;
+      var p = d.prefix || 'SECRET', k = p + '|' + d.key;
+      if (!(k in sh.nums)) sh.nums[k] = sh.counts[p] = (sh.counts[p] || 0) + 1;
+      out[d.id] = '[' + p + '_' + sh.nums[k] + ']';
+    });
+    return out;
+  }
+
+  // ---------- Text: the items as toggle buttons in the text ----------
+  // Each item is a span with the role of a button, not a <button>: a button cannot break across lines, so a long value shown in
+  // place of its placeholder would jump to the next line, away from the pointer, and back. The span starts where the placeholder
+  // started and flows like the text; a value shorter than its placeholder keeps the placeholder's width (the font is monospace).
+  function setPlaceholder(b, d, ph) {
+    b.firstChild.textContent = ph || '';
+    b.lastChild.style.paddingRight = ph && ph.length > d.value.length ? (ph.length - d.value.length) + 'ch' : '';
+  }
   function renderText() {
-    var pre = $('text'); pre.textContent = '';
-    var pos = 0, text = F.text;
+    var pre = $('text'), frag = document.createDocumentFragment(), pos = 0, text = F.text, ph = placeholders(F);
     F.dets.forEach(function (d) {
-      pre.appendChild(document.createTextNode(text.slice(pos, d.start)));
-      var m = document.createElement('mark');
-      m.id = 'm' + d.id; m.textContent = d.value;
-      m.className = d.checked ? '' : 'off';
-      m.title = d.type;
-      m.onclick = function () { toggle(d.id); };
-      pre.appendChild(m);
+      frag.appendChild(document.createTextNode(text.slice(pos, d.start)));
+      var b = document.createElement('span'), p = document.createElement('span'), o = document.createElement('span');
+      b.className = 'tm'; b.id = 'm' + d.id; b.dataset.key = d.key;
+      b.setAttribute('role', 'button'); b.tabIndex = 0;
+      b.setAttribute('aria-pressed', String(d.checked));
+      b.setAttribute('aria-label', labelOf(F, d));
+      p.className = 'ph'; o.className = 'orig'; o.textContent = d.value;
+      b.appendChild(p); b.appendChild(o);
+      setPlaceholder(b, d, ph[d.id]);
+      // The item just masked keeps showing its placeholder under the pointer, so that the change is seen at once
+      var press = function () { var on = !d.checked; toggle(d.id); b.classList.toggle('just', on); };
+      b.onclick = press;
+      b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(); } };
+      b.onmouseleave = function () { b.classList.remove('just'); markRow(null); };
+      b.onmouseenter = b.onfocus = function () { markRow(d.key, true); };
+      b.onblur = function () { markRow(null); };
+      frag.appendChild(b);
       pos = d.end;
     });
-    pre.appendChild(document.createTextNode(text.slice(pos)));
+    frag.appendChild(document.createTextNode(text.slice(pos)));
+    pre.textContent = '';
+    pre.appendChild(frag);
+  }
+  // After a change: each item's state, and the placeholders (unchecking a value renumbers the ones after it)
+  function syncText() {
+    var ph = placeholders(F);
+    F.dets.forEach(function (d) {
+      var b = $('m' + d.id);
+      if (b) { b.setAttribute('aria-pressed', String(d.checked)); setPlaceholder(b, d, ph[d.id]); }
+    });
+  }
+  // The row of a value in the panel of items, pointed at from the preview: highlighted, and brought into view
+  function markRow(key, bring) {
+    var lst = $('list');
+    lst.querySelectorAll('.it').forEach(function (r) {
+      var on = key !== null && r.dataset.key === key;
+      r.classList.toggle('hl', on);
+      if (on && bring) {
+        var a = r.getBoundingClientRect(), b = lst.getBoundingClientRect();
+        if (a.top < b.top) lst.scrollTop -= b.top - a.top; else if (a.bottom > b.bottom) lst.scrollTop += a.bottom - b.bottom;
+      }
+    });
+  }
+  // A row pointed at or focused shows its value in the preview too: the item in the text, or the area of the image
+  function peek(key) {
+    if (F.kind === 'image') { setHover(key); return; }
+    var first = null;
+    $('text').querySelectorAll('.tm.peek').forEach(function (b) { b.classList.remove('peek'); });
+    if (key === null) return;
+    F.dets.forEach(function (d) { var b = d.key === key && $('m' + d.id); if (b) { b.classList.add('peek'); first = first || b; } });
+    if (first) first.scrollIntoView({ block: 'nearest' });
   }
 
   // ---------- Image: preview and rectangles ----------
   var cv = $('cv'), ctx = cv.getContext('2d'), hover = null, drag = null;
   function statusText(f) {
     if (f.status === 'loading') return 'Loading image…';
-    if (f.status === 'reading') return 'Reading the text in the image… You can already draw rectangles.';
+    if (f.status === 'reading') return 'Reading the text in the image…';
     var faces = faceNote(f);
     if (f.status === 'error') return 'Automatic reading failed (' + f.error + '). Mask areas by hand: until one is masked, this image is left out of the ZIP and its download asks for a confirmation.' + (faces ? ' ' + faces : '');
-    if (f.status === 'unreadable') return 'This image could not be opened.';
     return faces;
   }
   function faceNote(f) {
@@ -3366,7 +3718,8 @@ function makeSampleHar() {
     // Faces are personal data: masked at the sensitive level only, but never silently ignored
     return n && LEVEL !== 'sensitive' ? n + ' face photo' + (n > 1 ? 's' : '') + ' found, not masked at this level. Choose “Secrets and sensitive data” to mask ' + (n > 1 ? 'them' : 'it') + '.' : '';
   }
-  // Zoom, as a multiple of the width that fits the column (1 = fit). Each image opens fitted.
+  // Zoom, as a multiple of the size that fits the preview (1 = fit). Each image opens fitted. The label says the real size:
+  // 100% is the size the image had on screen.
   var zoom = 1;
   function setZoom(z, anchor) {
     var wrap = $('imgwrap'), old = zoom;
@@ -3380,15 +3733,16 @@ function makeSampleHar() {
   function applyZoom() {
     var b = baseWidth();
     cv.style.width = b ? (b * zoom) + 'px' : '100%';
-    $('zlabel').textContent = Math.abs(zoom - 1) < 0.01 ? 'fit' : '×' + (Math.round(zoom * 100) / 100);
+    $('zlabel').textContent = b ? Math.round(b * zoom / (F.w / (window.devicePixelRatio || 1)) * 100) + '%' : '';
     $('zout').disabled = zoom <= 0.25;
+    $('zin').disabled = zoom >= 8;
   }
   // Width at zoom 1 ("Fit"): the whole image is visible, in width and in height;
   // a small image is never enlarged beyond the size it had on screen
   function baseWidth() {
-    var wrap = $('imgwrap'), w = wrap.clientWidth - 28;
+    var wrap = $('imgwrap'), w = wrap.clientWidth - 40;
     if (!F || !F.w || w <= 0) return 0;
-    var h = wrap.clientHeight - 28 - $('zoombar').offsetHeight - 10 - ($('imgstatus').offsetHeight ? $('imgstatus').offsetHeight + 10 : 0);
+    var h = wrap.clientHeight - 40;
     var byHeight = h > 100 ? h * F.w / F.h : w;
     return Math.min(w, byHeight, F.w / (window.devicePixelRatio || 1));
   }
@@ -3400,7 +3754,7 @@ function makeSampleHar() {
   $('zin').onclick = function () { setZoom(zoom * 1.5); };
   $('zout').onclick = function () { setZoom(zoom / 1.5); };
   $('zfit').onclick = function () { setZoom(1); };
-  $('z1').onclick = function () { setZoom(actualZoom()); };
+  $('zlabel').onclick = function () { setZoom(actualZoom()); };
   $('imgwrap').addEventListener('wheel', function (e) {
     if (!e.ctrlKey && !e.metaKey) return;   // trackpad pinch arrives as ctrl + wheel
     e.preventDefault();
@@ -3451,18 +3805,11 @@ function makeSampleHar() {
     if (key === hover) return;
     hover = key;
     if (key !== mutedKey) mutedKey = null;
-    var lst = $('list');
-    lst.querySelectorAll('.row').forEach(function (r) {
-      var on = key !== null && r.dataset.key === key;
-      r.classList.toggle('hl', on);
-      if (on && fromImage) {
-        var a = r.getBoundingClientRect(), b = lst.getBoundingClientRect();
-        if (a.top < b.top) lst.scrollTop -= b.top - a.top; else if (a.bottom > b.bottom) lst.scrollTop += a.bottom - b.bottom;
-      }
-    });
+    markRow(key, fromImage);
     startFade();
   }
-  function resetHover() { hover = null; mutedKey = null; fade = Object.create(null); }  // The area under a point of the image; the last one drawn wins, as for a click
+  function resetHover() { hover = null; mutedKey = null; fade = Object.create(null); }
+  // The area under a point of the image; the last one drawn wins, as for a click
   function regionAt(p) {
     for (var i = F.regions.length - 1; i >= 0; i--) {
       var r = F.regions[i];
@@ -3470,24 +3817,51 @@ function makeSampleHar() {
     }
     return null;
   }
+  // One button per area over the image, for the keyboard and screen readers: focused, its area is peeked at; Enter or Space
+  // turns it on or off. The mouse goes through them to the canvas, which draws and clicks.
+  function regionButtons() {
+    var layer = $('cvbtns');
+    layer.textContent = '';
+    if (!F.img) return;
+    F.regions.forEach(function (r) {
+      var q = pixelRect(r, F.w, F.h), b = document.createElement('button');
+      b.type = 'button'; b.dataset.key = r.key;
+      b.setAttribute('aria-pressed', String(r.checked));
+      b.setAttribute('aria-label', labelOf(F, r));
+      b.style.left = (q.x / F.w * 100) + '%'; b.style.top = (q.y / F.h * 100) + '%';
+      b.style.width = (q.w / F.w * 100) + '%'; b.style.height = (q.h / F.h * 100) + '%';
+      b.onclick = function () { toggle(F.regions.indexOf(r)); };
+      b.onfocus = function () { setHover(r.key, true); };
+      b.onblur = function () { setHover(null); };
+      layer.appendChild(b);
+    });
+  }
 
   function drawCanvas() {
-    $('imgstatus').textContent = statusText(F);
-    applyZoom();   // after the status line: its height counts in "Fit"
+    applyZoom();
     if (!F.img) { cv.width = cv.height = 0; return; }
     if (cv.width !== F.w || cv.height !== F.h) { cv.width = F.w; cv.height = F.h; }
     ctx.drawImage(F.img, 0, 0);
     var lw = Math.max(2, F.w / 500);
     F.regions.forEach(function (r) {
-      var q = pixelRect(r, F.w, F.h), a = fade[r.key] || 0, e = a * (2 - a);   // e: how far this mask is faded out (eased)
-      if (r.checked) { ctx.globalAlpha = 1 - e; ctx.fillStyle = '#000'; ctx.fillRect(q.x, q.y, q.w, q.h); ctx.globalAlpha = 1; }
-      else { ctx.setLineDash([lw * 3, lw * 2]); ctx.lineWidth = lw; ctx.strokeStyle = '#d9433b'; ctx.strokeRect(q.x, q.y, q.w, q.h); ctx.setLineDash([]); }
-      var oa = r.key === hover ? 1 : a;   // the purple outline keeps the area findable while its mask is faded out
-      if (oa > 0) { ctx.globalAlpha = oa; ctx.lineWidth = lw * 2; ctx.strokeStyle = '#7543e3'; ctx.strokeRect(q.x - lw * 2, q.y - lw * 2, q.w + lw * 4, q.h + lw * 4); ctx.globalAlpha = 1; }
+      var q = pixelRect(r, F.w, F.h), a = fade[r.key] || 0, e = a * (2 - a);   // e: how far this mask is peeked through (eased)
+      if (r.checked) {
+        // Masked: a dark box. Peeked: a face shows through a dark veil; a text through a light violet one, framed
+        ctx.globalAlpha = 1 - e * (r.face ? 0.85 : 1); ctx.fillStyle = '#24123f'; ctx.fillRect(q.x, q.y, q.w, q.h);
+        if (e > 0) {
+          if (!r.face) { ctx.globalAlpha = e * 0.45; ctx.fillStyle = '#e3d7fb'; ctx.fillRect(q.x, q.y, q.w, q.h); }
+          ctx.globalAlpha = e; ctx.lineWidth = lw; ctx.strokeStyle = r.face ? '#24123f' : '#8e6be8'; ctx.strokeRect(q.x, q.y, q.w, q.h);
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        // Left readable: a dashed frame, violet for a face, grey for a text
+        ctx.setLineDash([lw * 3, lw * 2]); ctx.lineWidth = lw; ctx.strokeStyle = r.face ? '#5e2cd1' : '#8a7ba8'; ctx.strokeRect(q.x, q.y, q.w, q.h); ctx.setLineDash([]);
+        if (r.key === hover) { ctx.lineWidth = lw * 2; ctx.strokeStyle = '#5e2cd1'; ctx.strokeRect(q.x - lw * 2, q.y - lw * 2, q.w + lw * 4, q.h + lw * 4); }
+      }
     });
     if (drag && drag.moved) {
       var d = normRect(drag);
-      ctx.setLineDash([lw * 2, lw * 2]); ctx.lineWidth = lw; ctx.strokeStyle = '#7543e3'; ctx.strokeRect(d.x, d.y, d.w, d.h); ctx.setLineDash([]);
+      ctx.setLineDash([lw * 2, lw * 2]); ctx.lineWidth = lw; ctx.strokeStyle = '#5e2cd1'; ctx.strokeRect(d.x, d.y, d.w, d.h); ctx.setLineDash([]);
     }
   }
   function pt(e) {
@@ -3506,8 +3880,10 @@ function makeSampleHar() {
   }
   document.addEventListener('keydown', function (e) {
     var a = document.activeElement;
-    if (e.code !== 'Space' || !F || F.kind !== 'image' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' ||
+    if (e.code !== 'Space' || !F || F.kind !== 'image' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || $('dlg').open ||
         (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'radio')) return;
+    // A button or box reached with the keyboard: space presses it, as everywhere
+    if ((a.tagName === 'BUTTON' || a.tagName === 'INPUT') && a.matches(':focus-visible')) return;
     e.preventDefault();   // no page scroll
     if (a.tagName === 'BUTTON' || a.tagName === 'INPUT') a.blur();   // space must not press the last clicked button or box
     if (!spaceDown) { spaceDown = true; setHand(); }
@@ -3564,108 +3940,132 @@ function makeSampleHar() {
     }
   });
 
-  // ---------- Detection list ----------
-  function renderList() {
-    var list = $('list'), its = items(), isImg = F.kind === 'image';
-    list.textContent = '';
-    updateCount();
-    if (!its.length) {
-      var msg = isImg && isReading(F) ? 'Reading…' : isImg ? 'Nothing found. Draw a rectangle on the image to mask an area.' : 'Nothing found.';
-      list.innerHTML = '<div class="row small"></div>'; list.firstChild.textContent = msg; return;
-    }
-    var seen = {};
-    // Domains come first (the customer domain, then other domains): they are the quick decisions
-    var rank = function (d) { return d.type === 'Customer domain' ? 0 : d.type === 'Other domain' ? 1 : 2; };
-    var ordered = its.slice().sort(function (a, b) { return rank(a) - rank(b); });
-    ordered.forEach(function (d) {
-      if (seen[d.key]) return; seen[d.key] = true;
-      var n = its.filter(function (x) { return x.key === d.key; }).length;
-      var row = document.createElement('div'); row.className = 'row' + (rank(d) < 2 ? ' prio' : '');
-      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'c' + d.id; cb.checked = d.checked;
-      cb.onchange = function () { toggle(d.id, cb.checked); };
-      var lab = document.createElement('label'); lab.htmlFor = cb.id;
-      var t = document.createElement('div'); t.className = 'type';
-      t.textContent = d.type + (n > 1 ? (isImg ? '  (' + n + ' areas)' : '  (×' + n + ')') : '');
-      var v = document.createElement('div'); v.className = 'val';
-      v.textContent = d.value ? (d.value.length > 70 ? d.value.slice(0, 70) + '…' : d.value) : Math.round(d.w) + ' × ' + Math.round(d.h) + ' px';
-      lab.appendChild(t); lab.appendChild(v);
-      if (d.type === 'Customer domain') {
-        var hint = document.createElement('div'); hint.className = 'small';
-        hint.textContent = 'One decision for every occurrence. Uncheck to keep the domain readable.';
-        lab.appendChild(hint);
-      } else if (d.type === 'Other domain') {
-        var hint2 = document.createElement('div'); hint2.className = 'small';
-        hint2.textContent = 'Not a known public service: masked by default. Uncheck it if it identifies nobody.';
-        lab.appendChild(hint2);
-      } else if (d.face) {
-        var hint4 = document.createElement('div'); hint4.className = 'small';
-        hint4.textContent = 'Found by the face detector. Uncheck it if this is not a face.';
-        lab.appendChild(hint4);
-      }
-      // Sensitive data (never a secret) can be kept readable by the list of words to never mask
-      var kept = d.sens && !d.manual ? keptBy(d) : '';
-      if (kept) {
-        var hint3 = document.createElement('div'); hint3.className = 'small';
-        hint3.textContent = 'Kept readable: “' + kept + '” is in your words to never mask.';
-        lab.appendChild(hint3);
-      }
-      row.appendChild(cb); row.appendChild(lab);
-      if (d.sens && !d.manual && d.value) {
-        var kb = document.createElement('button'); kb.type = 'button'; kb.className = 'del keepbtn';
-        kb.textContent = kept ? 'Remove from list' : 'Never mask';
-        kb.title = kept ? 'Take “' + kept + '” out of the words to never mask' : 'Add this value to the words to never mask: it stays readable in every file';
-        kb.onclick = function () { if (kept) removeKeep(kept); else addKeep(d.value); };
-        row.appendChild(kb);
-      }
-      if (d.manual) {
-        var del = document.createElement('button'); del.className = 'del'; del.textContent = '×'; del.title = 'Remove this area';
-        del.onclick = function () { F.regions = F.regions.filter(function (r) { return r.key !== d.key; }); renumber(F); hover = null; render(); };
-        row.appendChild(del);
-      }
-      row.dataset.key = d.key;
-      if (isImg && hover === d.key) row.classList.add('hl');
-      row.onmouseenter = function () {
-        if (isImg) { setHover(d.key); return; }
-        var m = $('m' + d.id); if (m) { m.classList.add('flash'); m.scrollIntoView({ block: 'nearest' }); }
-      };
-      row.onmouseleave = function () {
-        if (isImg) { setHover(null); return; }
-        document.querySelectorAll('mark.flash').forEach(function (m) { m.classList.remove('flash'); });
-      };
-      list.appendChild(row);
-    });
+  // ---------- Items found ----------
+  var collapsed = {};   // groups folded in the panel of items, for the whole session
+  var canHover = !window.matchMedia || matchMedia('(hover: hover)').matches;
+  function box(cls, title, text) {
+    var b = document.createElement('div'), t = document.createElement('b'), p = document.createElement('p');
+    b.className = 'box' + (cls ? ' ' + cls : ''); t.textContent = title; p.textContent = text;
+    b.appendChild(t); b.appendChild(p);
+    return b;
   }
-
-  function updateCount() {
-    var keys = {}, on = {};
-    items().forEach(function (d) { keys[d.key] = 1; if (d.checked) on[d.key] = 1; });
-    var n = Object.keys(keys).length, c = Object.keys(on).length;
-    var word = F && F.kind === 'image' ? 'area' : 'item';
-    $('count').textContent = n + ' ' + word + (n > 1 ? 's' : '') + ' · ' + c + ' checked';
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  // Rebuilt at each change; the focus and the scroll position are kept
+  function renderList() {
+    var list = $('list'), its = items(), isImg = F.kind === 'image', busy = isReading(F), bad = F.status === 'unreadable', c = counts(F);
+    var act = document.activeElement, focusId = act && list.contains(act) ? act.id : '', top = list.scrollTop;
+    list.textContent = '';
+    $('count').textContent = busy ? 'Looking for items…' : bad ? 'Not analyzed' : c.n + ' item' + (c.n === 1 ? '' : 's') + (c.n ? ' · ' + c.on + ' masked' : '');
+    $('countsub').textContent = busy ? 'Items appear here as soon as they are found.' : bad || !c.n ? '' : 'Values stay hidden. ' + (canHover ? 'Hover' : 'Tap') + ' a row to see it.';
+    $('countsub').hidden = !$('countsub').textContent;
+    if (busy) {
+      list.innerHTML = '<div class="skel" aria-hidden="true"><i class="h"></i><i></i><i></i><i></i><i class="h"></i><i></i><i></i></div>';
+      return;
+    }
+    if (bad) { list.appendChild(box('warn', 'Left out of the download', 'This file could not be read, so nothing from it goes into a clean copy or the ZIP.')); return; }
+    if (!c.n) {
+      list.appendChild(box('', 'No items found', isImg ? (F.status === 'error' ? 'The text in this image could not be read. Draw a rectangle over anything that must not be seen.'
+        : 'Nothing in this image looked sensitive. Take a quick look before you share it: draw a rectangle over anything that must not be seen.')
+        : 'Nothing in this file looked sensitive. Take a quick look before you share it. To hide a specific word, ' +
+          (LEVEL === 'sensitive' ? 'add it to “Words to always mask” in Customize.' : 'choose “Secrets and sensitive data”, then add it to “Words to always mask” in Customize.')));
+      return;
+    }
+    // One entry per value, in the order of the file; a value found several times is one entry
+    var ph = isImg ? {} : placeholders(F), byKey = {}, order = [];
+    its.forEach(function (d) { var e = byKey[d.key]; if (!e) { e = byKey[d.key] = { d: d, n: 0 }; order.push(e); } e.n++; });
+    GROUPS.forEach(function (g) {
+      var es = order.filter(function (e) { return groupOf(e.d) === g.id; });
+      if (!es.length) return;
+      var on = es.filter(function (e) { return e.d.checked; }).length;
+      var fs = el('fieldset', 'grp'), lg = el('legend'), txt = el('span', 'gtxt');
+      txt.appendChild(el('span', 'gtitle', g.title));
+      txt.appendChild(el('span', 'gcnt', on + ' of ' + es.length + ' masked'));
+      fs.appendChild(lg);
+      if (g.flat) {
+        // Faces: one box for all of them; a single face is left readable by clicking it in the image
+        var lab = el('label', 'gflat'), cb = el('input');
+        cb.type = 'checkbox'; cb.id = 'g-' + g.id;
+        cb.checked = on === es.length; cb.indeterminate = on > 0 && on < es.length;
+        cb.onchange = function () { setMany(its.filter(function (d) { return groupOf(d) === g.id; }), cb.checked); };
+        lab.appendChild(cb); lab.appendChild(txt); lg.appendChild(lab);
+        fs.appendChild(el('div', 'gnote', 'All faces, avatars and thumbnails found in the image are masked together. Click one in the image to leave it readable.'));
+      } else {
+        var open = !collapsed[g.id], rows = el('div'), tog = el('button', 'gtog');
+        rows.id = 'rows-' + g.id; rows.hidden = !open;
+        tog.type = 'button'; tog.id = 'tog-' + g.id;
+        tog.setAttribute('aria-expanded', String(open)); tog.setAttribute('aria-controls', rows.id);
+        tog.setAttribute('aria-label', 'Show or hide the items: ' + g.title);
+        tog.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+        tog.onclick = function () { collapsed[g.id] = open; renderList(); };
+        lg.appendChild(txt); lg.appendChild(tog);
+        es.forEach(function (e) { rows.appendChild(itemRow(e, ph, isImg)); });
+        fs.appendChild(rows);
+      }
+      list.appendChild(fs);
+    });
+    list.scrollTop = top;
+    if (focusId && $(focusId)) $(focusId).focus({ preventScroll: true });
+  }
+  // A row: the box (its only action, named after the type), the type, and the value hidden until the row is pointed at or focused
+  // (a tap focuses it on a touch screen), then its placeholder in the clean copy when it is masked
+  function itemRow(e, ph, isImg) {
+    var d = e.d, label = labelOf(F, d), row = el('div', 'it'), cb = el('input'), x = el('span', 'itx'), l = el('span', 'itl', label);
+    row.dataset.key = d.key; row.tabIndex = -1;
+    cb.type = 'checkbox'; cb.id = 'c' + d.id; cb.checked = d.checked;
+    cb.setAttribute('aria-label', label);
+    cb.onchange = function () { toggle(d.id, cb.checked); };
+    if (e.n > 1) { var k = el('small', '', '×' + e.n); k.title = 'Found ' + e.n + ' times: one box for all of them'; l.appendChild(k); }
+    x.appendChild(l);
+    if (d.value) {
+      var v = el('span', 'itv'), vv = el('span', 'vv');
+      vv.appendChild(el('span', 'vm', hideValue(d.value)));
+      vv.appendChild(el('span', 'vr', String(d.value).replace(/\s+/g, ' ')));
+      v.appendChild(vv);
+      if (d.checked && ph[d.id]) v.appendChild(el('span', 'vp', '→ ' + ph[d.id]));
+      x.appendChild(v);
+    }
+    // Sensitive data (never a secret) can be kept readable by the list of words to never mask
+    var kept = d.sens && !d.manual ? keptBy(d) : '';
+    if (kept) x.appendChild(el('span', 'itn', 'Kept readable: “' + kept + '” is in your words to never mask.'));
+    row.appendChild(cb); row.appendChild(x);
+    if (d.sens && !d.manual && d.value) {
+      var kb = el('button', 'keepbtn', kept ? 'Remove from list' : 'Never mask');
+      kb.type = 'button';
+      kb.title = kept ? 'Take “' + kept + '” out of the words to never mask' : 'Add this value to the words to never mask: it stays readable in every file';
+      kb.onclick = function () { if (kept) removeKeep(kept); else addKeep(d.value); };
+      row.appendChild(kb);
+    }
+    if (d.manual) {
+      var del = el('button', 'keepbtn del', 'Remove');
+      del.type = 'button'; del.title = 'Remove this area';
+      del.onclick = function () { F.regions = F.regions.filter(function (r) { return r.key !== d.key; }); renumber(F); hover = null; render(); };
+      row.appendChild(del);
+    }
+    if (hover === d.key) row.classList.add('hl');
+    row.onmouseenter = function () { peek(d.key); };
+    row.onmouseleave = function () { if (!row.contains(document.activeElement)) peek(null); };
+    row.addEventListener('focusin', function () { peek(d.key); });
+    row.addEventListener('focusout', function (ev) { if (!row.contains(ev.relatedTarget)) peek(null); });
+    return row;
   }
 
   // Checking or unchecking a value applies to all its occurrences
   function toggle(id, val) {
     var its = items(), v = (val === undefined) ? !its[id].checked : val, key = its[id].key;
-    var ovr = F.ovr || (F.ovr = {});
-    its.forEach(function (d) {
-      if (d.key !== key) return;
-      d.checked = v;
-      if (!d.manual) ovr[d.type + '|' + d.key] = v;
-      if (F.kind === 'text') { var m = $('m' + d.id); if (m) m.className = v ? '' : 'off'; }
-    });
-    document.querySelectorAll('#list input').forEach(function (cb) { if (its[+cb.id.slice(1)].key === key) cb.checked = v; });
-    if (F.kind === 'image') { mutedKey = hover === key ? key : null; drawCanvas(); startFade(); }   // the mask just clicked is not peeked through
-    updateCount(); renderFiles();
+    setMany(its.filter(function (d) { return d.key === key; }), v, key);
   }
-
-  function setAll(v) {
+  // Several values at once (all the faces of an image)
+  function setMany(list, v, key) {
     var ovr = F.ovr || (F.ovr = {});
-    items().forEach(function (d) { d.checked = v; if (!d.manual) ovr[d.type + '|' + d.key] = v; });
-    render();
+    list.forEach(function (d) { d.checked = v; if (!d.manual) ovr[d.type + '|' + d.key] = v; });
+    if (F.kind === 'text') syncText();
+    else {
+      $('cvbtns').querySelectorAll('button').forEach(function (b, i) { var r = F.regions[i]; if (r) b.setAttribute('aria-pressed', String(r.checked)); });
+      mutedKey = key !== undefined && hover === key ? key : null;   // the mask just clicked is not peeked through
+      drawCanvas(); startFade();
+    }
+    renderList(); renderFiles();
   }
-  $('all').onclick = function () { setAll(true); };
-  $('none').onclick = function () { setAll(false); };
 
   // ---------- Export ----------
   function cleanName(name) {
@@ -3825,18 +4225,26 @@ function makeSampleHar() {
     if (t) { e.preventDefault(); addPasted(t); }
   });
   $('gopaste').onclick = function () { addPasted($('paste').value); $('paste').value = ''; };
-  // A screenshot pasted anywhere on the page (⌘V / Ctrl+V), or files copied in the file manager.
-  // Text goes to the text box above; when it already took the paste, the image is left alone.
+  // A screenshot pasted anywhere on the page (⌘V / Ctrl+V), or files copied in the file manager; text too, outside the fields
+  // (once files are open, the text box is folded into the bar "Add more files"). When the text box already took the paste,
+  // the image is left alone.
   var pastedImgSeq = 0;
   document.addEventListener('paste', function (e) {
-    var fl = e.clipboardData && e.clipboardData.files;
-    if (e.defaultPrevented || !fl || !fl.length) return;
+    var cd = e.clipboardData, fl = cd && cd.files, a = e.target;
+    if (e.defaultPrevented || !cd) return;
+    if (fl && fl.length) {
+      e.preventDefault();
+      readFiles(Array.prototype.slice.call(fl).map(function (f) {
+        if (!/^image\.\w+$/i.test(f.name)) return f;   // the browser names a pasted screenshot "image.png"
+        var ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+        return new File([f], 'pasted-screenshot-' + (++pastedImgSeq) + '.' + ext, { type: f.type });
+      }));
+      return;
+    }
+    var t = cd.getData('text');
+    if (!t || !t.trim() || (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) || $('dlg').open) return;
     e.preventDefault();
-    readFiles(Array.prototype.slice.call(fl).map(function (f) {
-      if (!/^image\.\w+$/i.test(f.name)) return f;   // the browser names a pasted screenshot "image.png"
-      var ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
-      return new File([f], 'pasted-screenshot-' + (++pastedImgSeq) + '.' + ext, { type: f.type });
-    }));
+    addPasted(t);
   });
 
   // ---------- Masking level: recompute detections, keeping the user's decisions ----------
@@ -3868,9 +4276,22 @@ function makeSampleHar() {
     };
   });
 
-  var drop = $('drop');
-  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
-  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  // Files dragged over the drop zone light it up; once files are open, anywhere over the page does (the zone is then a thin bar).
+  // The light goes out shortly after the last "dragover", which the browser repeats while the files are held over the page.
+  var drop = $('drop'), overTimer = 0;
+  function working() { return document.body.classList.contains('working'); }
+  function draggingFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }
+  function dragOver(e) {
+    if (!draggingFiles(e)) return;
+    e.preventDefault();   // the browser would open a file dropped there
+    if (!working() && !drop.contains(e.target)) return;
+    $('dropn').textContent = 'Drop to add to your ' + (files.length === 1 ? 'file' : files.length + ' files');
+    drop.classList.add('over');
+    clearTimeout(overTimer);
+    overTimer = setTimeout(function () { drop.classList.remove('over'); }, 200);
+  }
+  window.addEventListener('dragenter', dragOver);
+  window.addEventListener('dragover', dragOver);
   // A dropped folder is read with everything inside it, like "Choose a folder"
   function walk(entry, out) {
     if (entry.isFile) return new Promise(function (ok) {
@@ -3888,16 +4309,18 @@ function makeSampleHar() {
       })();
     });
   }
-  drop.addEventListener('drop', function (e) {
+  // Dropped on the zone, or anywhere once files are open; elsewhere on the home page, the browser is only stopped from opening it
+  window.addEventListener('drop', function (e) {
+    if (!draggingFiles(e)) return;
+    e.preventDefault();
+    clearTimeout(overTimer); drop.classList.remove('over');
+    if (!working() && !drop.contains(e.target)) return;
     var items = Array.prototype.slice.call(e.dataTransfer.items || []);
     var entries = items.map(function (it) { return it.webkitGetAsEntry && it.webkitGetAsEntry(); }).filter(Boolean);
     if (!entries.some(function (en) { return en.isDirectory; })) { readFiles(e.dataTransfer.files); return; }
     var out = [];
     Promise.all(entries.map(function (en) { return walk(en, out); })).then(function () { readFiles(out, true); });
   });
-  // Stop the browser from opening a file dropped next to the zone
-  window.addEventListener('dragover', function (e) { e.preventDefault(); });
-  window.addEventListener('drop', function (e) { e.preventDefault(); });
 })();
 </script>
 </body>
