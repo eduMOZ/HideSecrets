@@ -6,6 +6,7 @@
   "diagnose/x1-dark-15px-png|name:René Weißgärber#3": "Firefox: the OCR read ß as f (Weifgärber)",
   "diagnose/x1-dark-15px-png|token:Demo!0idc73": "Chromium: the OCR cut the line in pieces and its words came back out of order (Demo!@idc73 at the end of the text)",
   "diagnose/x1-dark-15px-png|token:demo_D8m2Q7": "Chromium: the OCR read https as rttps and the token as deno_D8m207, so it is no link",
+  "slack-handles/x1-light-15px-png|name:lmorel": "The OCR does not read the header of the shared message (lmorel Dec 2nd, beside a 28 px photo in a framed box): Chromium reads it as noise, Firefox not at all",
   "terminal/x1-dark-15px-png|login:m.mueller@bereitstellung-01#3": "Firefox: the OCR read the \"@\" as \"e\" and lost a digit (m.muellerebereitstellung-1), so it no longer matches the login",
   "terminal/x1-dark-15px-png|login:m.mueller@bereitstellung-01#5": "The OCR lost the start of the prompt (read only \"~/infrastruktur$\")",
   "terminal/x1-dark-15px-png|token:ZGVtbw==": "Firefox: the OCR lost the lines that say this is a Kubernetes Secret",

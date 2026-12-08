@@ -143,7 +143,12 @@ async function archiveTests() {
       ['rlopez Yesterday at 6:10 PM\nHi', '[PERSON_1] Yesterday at 6:10 PM\nHi'],
       ['Michael Wednesday at 2:17 PM\nsee you Wednesday', '[PERSON_1] Wednesday at 2:17 PM\nsee you Wednesday'],
       ['Jane Doe Yesterday at 6:10 PM', '[PERSON_1] Yesterday at 6:10 PM'],
-      ['Sophie Holm Lundi', '[PERSON_1]']
+      ['Sophie Holm Lundi', '[PERSON_1]'],
+      ['Chiara Moretti 955 AM\nPerfect', '[PERSON_1] 955 AM\nPerfect'],
+      ['rbernard 10:14 AM\nSure\nKbrandt 10:21 AM\nMessage kbrandt', '[PERSON_1] 10:14 AM\nSure\n[PERSON_2] 10:21 AM\nMessage [PERSON_2]'],
+      ['Departure 10:20 AM\nArrival 3:40 PM\nYesterday 10:21 AM', 'Departure 10:20 AM\nArrival 3:40 PM\nYesterday 10:21 AM'],
+      ['lmorel Dec 2nd\nThreadin # general', '[PERSON_1] Dec 2nd\nThreadin # general'],
+      ['Release Notes Dec 2nd', 'Release Notes Dec 2nd']
     ];
     cases.forEach(([t, want]) => eq('chat handle: ' + t.split('\n')[0].slice(0, 24), ctx.sanitize(t, ctx.detect(t, 'x.txt', { sensitive: true })), want));
   }

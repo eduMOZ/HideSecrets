@@ -989,7 +989,6 @@ var PERSON_SHARE_RE = /(?<![\p{L}\d_])(\p{Lu}\p{Ll}+)(?=['\u2019]s (?:screen|des
 // A chat message header: a name (two to four words, particles allowed) alone on a line with a time: "Jane Doe 09:41"
 var PERSON_SEP = '[ \\t]+(?:(?:de|du|des|van|von|der|den|da|di|del|la|le)[ \\t]+)?';
 var NAME_SEQ = NAME_WORD + '(?:' + PERSON_SEP + NAME_WORD + '){1,3}';
-var PERSON_CHAT_RE = new RegExp('^[ \\t]*(' + NAME_SEQ + ')[ \\t]+\\d{1,2}[:h]\\d{2}(?:[ \\t]*[AaPp][Mm]|[ \\t]+Uhr)?[ \\t]*$', 'gmu');
 var PERSON_NAME_ONLY = new RegExp('^' + NAME_SEQ + '$', 'u');
 // The time of a chat header, as Slack, Teams or WhatsApp write it: "4:01 PM", "Yesterday at 6:10 PM", "Wednesday at 2:17 PM",
 // "Dec 2nd", "1 hour ago", "10:30". After it, the icons a header shows on hover (read as signs: "¢ @ ¢ 8"). The OCR may lose the colon
@@ -998,6 +997,9 @@ var CHAT_DAY = '(?:Today|Yesterday|Monday|Tuesday|Wednesday|Thursday|Friday|Satu
 var CHAT_AMPM = '(?:' + CHAT_DAY + '(?:[ \\t]+at)?[ \\t]+)?\\d{1,2}[:.]?\\d{2}[ \\t]*[AaPp][Mm]';
 var CHAT_OTHER = '(?:' + CHAT_DAY + '(?:[ \\t]+at)?[ \\t]+)?\\d{1,2}[:h]\\d{2}(?:[ \\t]+Uhr)?|\\d{1,3}[ \\t]+(?:seconds?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?)[ \\t]+ago|' + CHAT_DAY;
 var CHAT_BADGES = '(?:[ \\t]+[^\\s\\p{Ll}]{1,4}){0,2}', CHAT_AT = '[ \\t]+[^\\s\\p{L}\\d]{0,2}', CHAT_END = '(?:[ \\t]+[^\\s\\p{Ll}]{1,3}){0,6}[ \\t]*$';
+// A chat message header: a name (two to four words, particles allowed) alone on a line with a time: "Jane Doe 09:41", "Jane Doe 9:55 AM",
+// "Jane Doe 955 AM" (the OCR lost the colon). Not with a date alone or "1 hour ago": "Release Notes Dec 2nd" is no person.
+var PERSON_CHAT_RE = new RegExp('^[ \\t]*(' + NAME_SEQ + ')[ \\t]+(?:' + CHAT_AMPM + '|(?:' + CHAT_DAY + '(?:[ \\t]+at)?[ \\t]+)?\\d{1,2}[:h]\\d{2}(?:[ \\t]+Uhr)?)[ \\t]*$', 'gmu');
 // The same header with a first name alone: "Elise 10:12 AM", "Michael Wednesday at 2:17 PM" (a known first name only)
 var PERSON_CHAT_ONE_RE = new RegExp('^[ \\t]*(' + NAME_WORD + ')' + CHAT_BADGES + CHAT_AT + '(?:' + CHAT_AMPM + '|' + CHAT_OTHER + ')' + CHAT_END, 'gmu');
 // A chat sender written as a handle, as Slack shows it (first letter of the first name and the family name, in lower case):
@@ -1006,8 +1008,10 @@ var PERSON_CHAT_ONE_RE = new RegExp('^[ \\t]*(' + NAME_WORD + ')' + CHAT_BADGES 
 // such a handle from "standup 10:30" or "created 5 minutes ago" by its look, so one is accepted when its time has AM or PM, when it
 // opens two such lines, or when a shared message follows ("Thread in #general"); a bot ("deploy-bot") is no person.
 // Once a handle is a sender, it is a person wherever it is written ("Message jcarter", "@jcarter", "hgarnier in #general").
-var PERSON_HANDLE_RE = new RegExp('^[ \\t]*(?:(?:[^\\s\\p{Ll}]{1,3}|\\p{L}{1,2})[ \\t]+)?([a-z][a-z0-9]+(?:[._-][a-z0-9]+)*)' + CHAT_BADGES + CHAT_AT + '(?:(' + CHAT_AMPM + ')|(?:' + CHAT_OTHER + '))' + CHAT_END, 'gmu');
-var CHAT_SHARED_RE = /^\r?\n[ \t]*(?:Thread in|Replied to a thread|Message in|Also sent to)\b/;
+// The OCR may read the first letter as a capital ("Kbrandt" for "kbrandt"): such a word is kept only in a chat, where another handle
+// is surely a sender ("Departure 10:20 AM" in a travel plan is no person).
+var PERSON_HANDLE_RE = new RegExp('^[ \\t]*(?:(?:[^\\s\\p{Ll}]{1,3}|\\p{L}{1,2})[ \\t]+)?([A-Za-z][a-z0-9]+(?:[._-][a-z0-9]+)*)' + CHAT_BADGES + CHAT_AT + '(?:(' + CHAT_AMPM + ')|(?:' + CHAT_OTHER + '))' + CHAT_END, 'gmu');
+var CHAT_SHARED_RE = /^\r?\n[ \t]*(?:Thread[ \t]*in|Replied to a thread|Message in|Also sent to)\b/;   // "Threadin": the OCR may glue the words
 // Words of a date are no family name: "Michael Wednesday at 2:17 PM" is Michael. English and German only, where they take a capital
 // (French writes "mercredi"; "Lundi" may be the OCR's reading of "Lund i"); the months that are names too, such as May, are left out.
 var DATE_WORDS = new Set(('monday tuesday wednesday thursday friday saturday sunday today yesterday tomorrow january february september october november december ' +
@@ -1196,7 +1200,7 @@ function personPass(text, out) {
   }
   PERSON_CHAT_RE.lastIndex = 0;
   while ((m = PERSON_CHAT_RE.exec(text))) {
-    if (m[1].split(/[ \t]+/).some(function (w) { return CAPS_STOP.has(w.toUpperCase()); })) continue;
+    if (m[1].split(/[ \t]+/).some(function (w) { return CAPS_STOP.has(w.toUpperCase()) || DATE_WORDS.has(plain(w)); })) continue;
     var cs = m.index + m[0].indexOf(m[1]);
     out.push({ start: cs, end: cs + m[1].length, type: 'Person name', prefix: 'PERSON', sens: true });
   }
@@ -1207,15 +1211,17 @@ function personPass(text, out) {
     out.push({ start: c1, end: c1 + m[1].length, type: 'Person name', prefix: 'PERSON', sens: true });
   }
   // Handles of the senders (see PERSON_HANDLE_RE), then every place where such a handle is written
-  var hcount = {}, hsure = {};
+  var hcount = {}, hsure = {}, hcap = {};
   PERSON_HANDLE_RE.lastIndex = 0;
   while ((m = PERSON_HANDLE_RE.exec(text))) {
     var hk = m[1].toLowerCase();
-    if (hk.length < 3 || hk.length > 30 || HANDLE_STOP.has(hk) || /(?:^|[._-])(?:bot|app|system)$|bot$/.test(hk)) continue;
+    if (hk.length < 3 || hk.length > 30 || HANDLE_STOP.has(hk) || DATE_WORDS.has(hk) || /(?:^|[._-])(?:bot|app|system)$|bot$/.test(hk)) continue;
     hcount[hk] = (hcount[hk] || 0) + 1;
-    if (m[2] || CHAT_SHARED_RE.test(text.slice(m.index + m[0].length, m.index + m[0].length + 40))) hsure[hk] = true;
+    if (m[1] !== hk) hcap[hk] = true;
+    else if (m[2] || CHAT_SHARED_RE.test(text.slice(m.index + m[0].length, m.index + m[0].length + 40))) hsure[hk] = true;
   }
-  Object.keys(hcount).filter(function (k) { return hsure[k] || hcount[k] >= 2; }).forEach(function (k) {
+  var inChat = Object.keys(hsure).length > 0;
+  Object.keys(hcount).filter(function (k) { return hcap[k] && !hsure[k] ? inChat : hsure[k] || hcount[k] >= 2; }).forEach(function (k) {
     var hre = new RegExp('(?<![\\p{L}\\d_.-])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\d_@-]|\\.[\\p{L}\\d])', 'giu'), hm;
     while ((hm = hre.exec(text))) out.push({ start: hm.index, end: hm.index + k.length, type: 'Person name', prefix: 'PERSON', sens: true });
   });
