@@ -56,7 +56,7 @@ The "a fake .log", "a fake .har" and "a fake screenshot" buttons let you try it 
 ### Choosing what to mask
 
 - **Secrets only** (default): passwords, tokens, keys, session cookies… Secrets are always masked.
-- **Secrets and sensitive data**: also email addresses, person names, logins, public IPs, phone numbers, IBAN and card numbers, devices and locations, user names in paths, the customer domain and other domains.
+- **Secrets and sensitive data**: also email addresses, person names, face photos in images, logins, public IPs, phone numbers, IBAN and card numbers, devices and locations, user names in paths, the customer domain and other domains.
 
 At the second level, a list lets you leave a whole category visible, for example the public IPs when you debug a proxy, or the domains for a certificate problem:
 
@@ -186,6 +186,8 @@ A new language is ready to publish when: its fixture masks every value it lists 
 
 **In screenshots**, a table is read with its header: under a column titled with a label (`Benutzername`, `Geburtsdatum`, `IBAN`, `Passwort`…), every cell is masked with the kind the header gives, even a value that nothing else would reveal (a login without a dot, a date). A page with two columns that the OCR ran together (a ticket and its side panel) is cut at its gutter, so that a label stays above its value and no mask runs across both columns.
 
+**Face photos in screenshots** (level **Secrets and sensitive data**, category **Face photos** in the group People): the avatar beside each message of a chat, the profile photo at the top of a conversation. A small neural network (YuNet) runs in the browser, in a worker, and looks for faces of any size, down to about 10 px. Each face gets its own area, listed as **Face photo** with its own checkbox: uncheck a false alarm. The mask covers the face with a margin for the hair, the ears and the chin. At the level **Secrets only**, a face is not masked, but the image says how many were found. The detector and its model are in [`faces/`](faces/NOTICE.md) (15 MB, loaded once, when the first image is opened). Only photos of faces are found: initials on a colored square, drawn avatars, logos and emojis are not, and are masked by hand like any other area. Measured on public-domain portraits framed as avatars and put in chat-like images: all 11 faces found in avatars from 28 px (a face of 14 px) up, and 8 to 11 of 11 at 16 to 24 px, thanks to the enlargement the page applies to small images; no false alarm on initials, text or drawings. A face turned away, hidden or very blurred can still be missed. The words the text reader invents in a photo (a stray `@` or `B` before a name) are dropped when they lie on a face, so that the name beside it is still recognized.
+
 **The customer domain** is listed first, with one checkbox for all its occurrences. Once known, it is masked wherever it appears (`NO_PROXY=<vendor>.<customer>`, `sso.<customer>`…) and in every other file of the session.
 
 **Other domains** come right after it, masked by default: any domain that is not a well-known public service (GitHub, Docker, Google, Microsoft, Let's Encrypt…) may belong to the customer, whatever their sector. Uncheck the ones that identify nobody.
@@ -208,7 +210,7 @@ HideSecrets works without any settings. To make it recognize the product you ins
 
 ## Privacy
 
-- The page contains no code that sends your files or text anywhere. As a safety net, a browser security rule (Content-Security-Policy) blocks requests, images and forms to other sites. It is not a complete guarantee: the page may still contact its own address (used to load the OCR engine from the `ocr/` folder), and the rule does not stop a navigation to another address. That is why the check below matters, and why a local copy is the way to be sure of the exact code that runs.
+- The page contains no code that sends your files or text anywhere. As a safety net, a browser security rule (Content-Security-Policy) blocks requests, images and forms to other sites. It is not a complete guarantee: the page may still contact its own address (used to load the OCR engine from the `ocr/` folder and the face detector from the `faces/` folder), and the rule does not stop a navigation to another address. That is why the check below matters, and why a local copy is the way to be sure of the exact code that runs.
 - No file is sent and no data is stored. Only the masking level, the categories and the two lists of words (to always mask, to never mask) are remembered, in your browser.
 - Exported images are re-encoded, which strips their metadata (EXIF).
 
@@ -255,7 +257,8 @@ It also runs two checks aimed at leaks rather than at the expected text:
   - as a synthetic screenshot, laid out as OCR words in a monospace and a proportional font, with the reading errors seen on real screenshots ([`tests/lib/mutate.js`](tests/lib/mutate.js)).
 
   `node tests/verify.js --report` prints, for each kind of value, how it survives each reading error, the ones not yet enforced included.
-- **OCR replays** ([`tests/replay/`](tests/replay/)): what the OCR read on real screenshots, recorded by the end-to-end tests, masked again in Node.
+- **OCR replays** ([`tests/replay/`](tests/replay/)): what the OCR read on real screenshots, recorded by the end-to-end tests, masked again in Node. For the two chat screenshots with face photos, also the boxes the face detector found.
+- **Face photos** (end of `verify.js`): the mask around a face, the junk dropped on an avatar, the detector's own code, and the real model run in Node on the two chat screenshots of [`tests/faces/`](tests/faces/README.md) (public-domain portraits as avatars, invented messages): every face must be under a mask and nothing else masked as a face.
 
 **Screenshots, end to end** ([`tests/e2e/`](tests/e2e/README.md)): invented screenshots are rendered in Chromium and Firefox, dropped on the page, read by its OCR, masked and downloaded. The download is then checked: every secret under a mask, every mask painted, nothing readable left, and the look-alikes visible. They run in CI on changes to the page or the OCR, and every night. To run them locally:
 
@@ -269,6 +272,7 @@ The tool helps you review; it does not guarantee that nothing is left. Always ch
 
 - **Phones and tablets**: not designed for touch yet. The page expects a mouse and a keyboard: on an image, a drag draws a rectangle (it takes over the finger's scroll), moving a zoomed image needs the space key, and pointing at a mask to see what it hides has no touch equivalent. Use a computer.
 
+- **Face photos**: only photos of faces are found, not initials, colored or drawn avatars, logos or emojis (draw a rectangle over them). The detector was tried on studio portraits framed as avatars and on a few chat screenshots, not yet on many real ones: expect some misses (a face turned away, partly hidden or very small) and some false alarms, which the checkbox of each area is for. The first image opened loads 15 MB (the model and its runtime).
 - **Screenshots**: detection depends on how well the OCR reads the image (small text, low contrast). Each image is read twice, the second time to catch light text on colored panels, which takes one to two seconds per image; a picture that mixes light text on dark and dark text on light (a line selected in a terminal) is read a third time on a copy where those bands are inverted. A page with columns (a ticket and its side panel, a chat and its profile card) confuses the usual reading, which runs the columns together and garbles some lines: when it leaves several words of low confidence, the image is read once more in a mode that looks for text wherever it is, and, if the page has a clear gutter, the columns are then read one under the other, so that a label stays above its value. Several images are read at the same time (see [Reading speed](#reading-speed)), and the one on screen is read first. Text smaller than about 14 pixels is read badly (a lost `@`, `_`, `.` or `&`, whole words missing): the tests show it at 13 pixels. Take the capture larger, or zoom in before capturing. Draw a rectangle over anything that was missed.
 - **Public values** (a certificate fingerprint, an ACME challenge, a PKCE `code_challenge`) stay visible on purpose. A name glued inside a file name (`dossier_Jane_Doe_1987-09-21.tar.gz`) is recognized only when the same name appears elsewhere in the file, or when it starts with a known first name.
 - **OCR reading errors**: the engine tolerates the common ones, which the tests reproduce:
@@ -304,6 +308,7 @@ index.html          the page: interface, detection engine and archive reader (in
 config.example.js   example product settings (copy to config.local.js, which is not published)
 assets/             the page icons
 ocr/                Tesseract.js OCR engine and language data (English, French, German), with their licenses
+faces/              face photo detector: the YuNet model and ONNX Runtime Web (both MIT) with their licenses, and HideSecrets' own detect.mjs and worker.mjs
 examples/           invented test data: cases/ (one subject per file, checked by the tests) and demo/ (a realistic batch to drop on the page)
 tests/verify.js     checks the engine against the test data, the leak corpora and the OCR replays
 tests/expected/     expected results, per example and per level
@@ -311,6 +316,7 @@ tests/corpus/       leak corpora: invented values in realistic phrasings, per la
 tests/lib/          the engine loader, synthetic screenshots with OCR reading errors, replay checks
 tests/replay/       what the OCR read on real screenshots, with the truth about them
 tests/e2e/          screenshot tests in real browsers (Playwright), with their templates
+tests/faces/        face photos (public-domain portraits) and the two chat screenshots used to test the face detector
 docs/               screenshots used in this README (invented data)
 LICENSE             Mozilla Public License 2.0
 ```
@@ -319,10 +325,12 @@ LICENSE             Mozilla Public License 2.0
 
 The `ocr/` folder contains [Tesseract.js](https://github.com/naptha/tesseract.js) and [tesseract.js-core](https://github.com/naptha/tesseract.js-core) 7.0.0, plus the English, French and German language data from [tessdata_fast](https://github.com/tesseract-ocr/tessdata). They are redistributed unchanged under the [Apache License 2.0](ocr/LICENSE). See [`ocr/NOTICE.md`](ocr/NOTICE.md) for the details and the notices of the small libraries they bundle.
 
+The `faces/` folder contains the [YuNet](https://github.com/ShiqiYu/libfacedetection.train) face detector as published in the [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) (MIT) and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.31.1 (MIT), redistributed unchanged. See [`faces/NOTICE.md`](faces/NOTICE.md) for the details, the hashes and the comparison with two other detectors.
+
 ## The page icon
 
 The header has no logo. The icon shown in the browser tab (`assets/favicon.svg`, `assets/favicon-48.png`, `assets/apple-touch-icon.png`) is a plain violet padlock. Replace these files to change it.
 
 ## License
 
-HideSecrets is distributed under the [Mozilla Public License 2.0](LICENSE). The third-party components in `ocr/` keep their own license (see above).
+HideSecrets is distributed under the [Mozilla Public License 2.0](LICENSE). The third-party components in `ocr/` and `faces/` keep their own license (see above).
