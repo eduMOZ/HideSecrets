@@ -158,6 +158,15 @@
   #cats .cdetail { color:var(--muted); font-size:12.5px; }
   #cats label { display:flex; gap:8px; align-items:center; cursor:pointer; font-size:13.5px; padding:3px 0; }
   #cats .catwarn { margin-top:10px; }
+  /* Patterns to always mask: closed until the user has some; one line of status per pattern */
+  #pats { margin:-4px 0 14px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  #pats summary { cursor:pointer; font-size:13.5px; }
+  #pats p { margin:8px 0 6px; }
+  #pats code, #pats .plist code { font:12.5px ui-monospace, Menlo, monospace; }
+  #pats textarea { display:block; width:100%; font:13px/1.45 ui-monospace, Menlo, monospace; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical; }
+  #pats .plist { list-style:none; margin:6px 0 0; padding:0; font-size:12.5px; }
+  #pats .plist li { padding:2px 0; color:var(--muted); }
+  #pats .plist li.bad { color:var(--hit-line); }
   #cats .cterms { margin-top:14px; }
   #cats .cterms label { display:block; padding:0; cursor:default; font-size:13px; }
   /* Shown when the row is pointed at or has the focus; opacity, not visibility, so that the keyboard can still reach it */
@@ -210,6 +219,12 @@
     </div>
     <div class="catwarn" id="catwarn"></div>
   </div>
+  <details id="pats">
+    <summary><b>Patterns to always mask</b> <span class="small">your own identifiers (ticket, contract or account numbers), at both levels</span> <span class="small" id="patcount"></span></summary>
+    <p class="small" id="pathelp">One per line. <code>#</code> is a digit and <code>*</code> any characters up to a space; the rest is matched as written, in any case: <code>CUST-######</code>, <code>TCK-*</code>. Or a regular expression between slashes: <code>/REQ-\d{6}/</code>. Every value found is masked as [CUSTOM_n]. A pattern that would also mask an ordinary log (dates, numbers, words) is refused.</p>
+    <textarea id="patterns" rows="3" placeholder="CUST-######&#10;TCK-*" spellcheck="false" autocomplete="off" aria-label="Patterns to always mask" aria-describedby="pathelp"></textarea>
+    <ul class="plist" id="patlist"></ul>
+  </details>
   <div id="drop">
     <svg class="dropico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
     <p style="margin:0 0 10px">Drop logs, <b>.har</b>, configuration and other text files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots, or a folder, here</p>
@@ -1635,8 +1650,73 @@ function repeatPass(text, res) {
   return extra;
 }
 
+// ---------- Patterns to always mask: identifiers of the user's own (CUST-482913, TCK-2041-A) ----------
+// Written simply: "#" is one digit, "*" one or more characters up to a space, a quote, a comma, a semicolon or a bracket (64 at
+// most, so that a long blob costs little), spaces any spaces, the rest as written, in any case, never cut out of a longer word or
+// number. Or as a regular expression between slashes, /CUST-\d{6}/ (the flag i is allowed); one written for a whole value,
+// /^…$/, is looked for inside the text. Every value found is masked as [CUSTOM_n], at both levels, like a secret.
+// A pattern that can match nothing at all, or that also matches an ordinary log, is refused: it would hide what helps a diagnosis.
+var PATTERN_MAX = 50, PATTERN_HITS_MAX = 5000, PATTERN_STAR = '[^\\s"\'`,;()<>\\[\\]{}]{1,64}';
+var ORDINARY_LOG = [
+  '2026-12-08T14:39:02.123Z INFO  [main] Server started on port 8443 in 2.45 s (pid 4821, uid 1001)',
+  'Dec  8 14:39:05 host-01 systemd[1]: Started Daily Cleanup of Temporary Directories.',
+  '08/12/2026 14:40:11 WARN  Retry 3/5 after 250 ms: connection reset by peer',
+  '8.12.2026 14:41:00 ERROR Request failed with status 503 (Service Unavailable)',
+  'GET /api/v1/items?page=2&limit=50 HTTP/1.1 200 5120 bytes in 245 ms',
+  'Firefox 146.0.1, build 20261116.42, x86_64, UTF-8, Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0)',
+  'Thread-12 at org.example.Worker.run(Worker.java:118) line 1234, offset 0x7ffd5e2a',
+  'sha256 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+  'id=42 count=17 total=1,024 ratio 0.75, 50% done, 3 of 12 files, 2 errors, 0 warnings',
+  'pid 48213 port 50443 rss 102400 KB, read 1048576 bytes, ts=1765204742 (1765204742123 ms), 1.5.0-beta.2',
+  'Bonjour, merci pour votre retour. Le fichier a été envoyé hier à 9 h 30.',
+  'Mit freundlichen Grüßen, das Update wurde am Montag installiert.',
+  'The quick brown fox jumps over the lazy dog. Please find the log attached.'
+].join('\n');
+// Returns null for an empty line, else { source, re } or { source, error }
+function compilePattern(src) {
+  src = String(src || '').trim();
+  if (!src) return null;
+  var body, flags, rx = /^\/(.+)\/([a-z]*)$/.exec(src);
+  if (rx) {
+    if (/[^i]/.test(rx[2])) return { source: src, error: 'only the flag i is allowed after the last slash' };
+    body = rx[1]; flags = rx[2];
+    // A pattern written for a value alone (a field, a scanned code) is looked for inside the text
+    if (/^\^/.test(body) && /[^\\]\$$/.test(body)) body = '(?<![A-Za-z0-9])(?:' + body.slice(1, -1) + ')(?![A-Za-z0-9])';
+  } else {
+    body = '(?<![A-Za-z0-9])' + src.match(/#|\*|\s+|[^#*\s]+/g).map(function (t) {
+      return t === '#' ? '\\d' : t === '*' ? PATTERN_STAR : /^\s/.test(t) ? '[ \\t]+' : reEscape(t);
+    }).join('') + '(?![A-Za-z0-9])';
+    flags = 'i';
+  }
+  var once;
+  try { once = new RegExp(body, flags); } catch (e) { return { source: src, error: 'not a valid regular expression (' + e.message + ')' }; }
+  if (once.test('')) return { source: src, error: 'it can match an empty text' };
+  var m = once.exec(ORDINARY_LOG);
+  if (m) return { source: src, error: 'too broad: it also matches "' + (m[0].length > 40 ? m[0].slice(0, 40) + '…' : m[0]) + '" in an ordinary log' };
+  return { source: src, re: new RegExp(body, 'g' + flags), whole: new RegExp('^(?:' + body + ')$', flags), simple: !rx };
+}
+// The patterns of the product settings, when the page gives none (the tests)
+var cfgPatterns = null;
+function patternsOf(opts) {
+  if (opts && opts.patterns) return opts.patterns;
+  if (!cfgPatterns) cfgPatterns = cfgList('patterns').slice(0, PATTERN_MAX).map(compilePattern).filter(function (p) { return p && p.re; });
+  return cfgPatterns;
+}
+function patternPass(text, out, pats) {
+  pats.forEach(function (p) {
+    var re = p.re, m, n = 0;
+    re.lastIndex = 0;
+    while (n < PATTERN_HITS_MAX && (m = re.exec(text))) {
+      if (!m[0]) { re.lastIndex++; continue; }
+      out.push({ start: m.index, end: m.index + m[0].length, type: 'Custom pattern', prefix: 'CUSTOM' });
+      n++;
+    }
+  });
+}
+
 // opts.sensitive: also detect sensitive data (email addresses, public IPs, customer domain)
 // opts.customers: customer domains found in other files, masked here too
+// opts.patterns: the patterns to always mask, compiled (compilePattern); without it, those of the product settings
 function detectCore(text, filename, opts) {
   var raw = [];
   regexPass(text, raw);
@@ -1648,6 +1728,7 @@ function detectCore(text, filename, opts) {
   rawKeyFilePass(text, filename, raw);
   if (/\.(csv|tsv)$/i.test(filename)) csvPass(text, raw);
   if (/\.har$/i.test(filename) || /^\s*\{/.test(text)) harPass(text, raw);
+  patternPass(text, raw, patternsOf(opts));   // at both levels, like a secret
   raw = raw.reduce(function (acc, d) { return acc.concat(expandJsonCookie(text, d)); }, []);
   var res = keepLongest(raw);
   if (opts && opts.sensitive) {   // a secret always wins over sensitive data that overlaps it
@@ -2377,8 +2458,8 @@ function makeSampleHar() {
   var files = [], cur = -1, F = null;   // F: the file being shown
   var manualSeq = 0, pastedSeq = 0, LEVEL = 'secret';
   // Customer domains found so far in any file: they are masked in every file of the session
-  var customers = {}, relearn = null, userTerms = [];
-  function opts() { return { sensitive: LEVEL === 'sensitive', customers: Object.keys(customers), privateIps: !catOff.has('Private IP'), terms: userTerms }; }
+  var customers = {}, relearn = null, userTerms = [], userPatterns = [];
+  function opts() { return { sensitive: LEVEL === 'sensitive', customers: Object.keys(customers), privateIps: !catOff.has('Private IP'), terms: userTerms, patterns: userPatterns }; }
   function learnCustomers(f) {
     var its = f.kind === 'image' ? f.regions : f.dets, fresh = false;
     its.forEach(function (d) {
@@ -2476,6 +2557,72 @@ function makeSampleHar() {
       try { localStorage.setItem(TERMS_KEY, $('terms').value); } catch (e) { /* storage unavailable */ }
       applyLevel();
     }, 350);
+  };
+  // Patterns to always mask: typed here (one per line) or in "patterns" of the product settings, remembered in this browser.
+  // A regular expression is first run in a worker on long runs of letters, digits and signs: one that takes too long there
+  // could freeze the page on a large log, so it is not used. The simple form (# and *) cannot be slow.
+  var PAT_KEY = 'hidesecrets.patterns', patTimer = null, patSpeed = {}, patList = [], patRaf = 0, speedUrl = null;
+  var SPEED_CODE = 'onmessage=function(e){var re=new RegExp(e.data.b,e.data.f);' +
+    '["a","A","1","-","_",".","@","/"," ","a1","aA","a-","1.","a.","a "].forEach(function(u){var t=u.repeat(Math.ceil(3000/u.length));' +
+    '[t+"!",t+"\\n",t].forEach(function(x){re.exec(x);});});postMessage(1);};';
+  function checkSpeed(p) {
+    var w, src = p.source, timer;
+    patSpeed[src] = 'checking';
+    try { speedUrl = speedUrl || URL.createObjectURL(new Blob([SPEED_CODE], { type: 'text/javascript' })); w = new Worker(speedUrl); }
+    catch (e) { patSpeed[src] = 'unchecked'; return; }   // no worker here: the pattern is used without this check
+    var done = function (v) { if (patSpeed[src] !== 'checking') return; clearTimeout(timer); w.terminate(); patSpeed[src] = v; patternsChanged(); };
+    timer = setTimeout(function () { done('slow'); }, 1500);
+    w.onmessage = function () { done('ok'); };
+    w.onerror = function (e) { e.preventDefault(); done('unchecked'); };
+    w.postMessage({ b: p.re.source, f: p.re.flags.replace('g', '') });
+  }
+  function readPatterns() {
+    var seen = {}, typed = $('patterns').value.split('\n');
+    patList = cfgList('patterns').map(function (x) { return { src: x, cfg: true }; }).concat(typed.map(function (x) { return { src: x }; }))
+      .map(function (x) { var p = compilePattern(x.src); if (p) p.cfg = x.cfg; return p; })
+      .filter(function (p) { if (!p || seen[p.source]) return false; seen[p.source] = 1; return true; }).slice(0, PATTERN_MAX);
+    patList.forEach(function (p) { if (p.re && !p.simple && !(p.source in patSpeed)) checkSpeed(p); });
+    userPatterns = patList.filter(function (p) { return p.re && (p.simple || patSpeed[p.source] === 'ok' || patSpeed[p.source] === 'unchecked'); });
+  }
+  function renderPatterns() {
+    var ul = $('patlist'), found = {};
+    files.forEach(function (f) {
+      ((f.kind === 'image' ? f.regions : f.dets) || []).forEach(function (d) {
+        if (d.type !== 'Custom pattern' || !d.value) return;
+        for (var i = 0; i < userPatterns.length; i++) if (userPatterns[i].whole.test(d.value)) { found[userPatterns[i].source] = (found[userPatterns[i].source] || 0) + 1; break; }
+      });
+    });
+    ul.textContent = '';
+    patList.forEach(function (p) {
+      var li = document.createElement('li'), c = document.createElement('code'), sp = patSpeed[p.source], bad = !!p.error || sp === 'slow';
+      var what = p.error || (sp === 'slow' ? 'too slow on some texts, it could freeze the page on a large log'
+        : sp === 'checking' ? 'checking…' : files.length ? (found[p.source] || 0) + ' found' : 'ready');
+      c.textContent = p.source;
+      li.className = bad ? 'bad' : '';
+      li.appendChild(document.createTextNode(bad ? '✗ ' : '✓ '));
+      li.appendChild(c);
+      li.appendChild(document.createTextNode((bad ? ': not used, ' : ': ') + what + (p.cfg ? ' (product settings)' : '')));
+      ul.appendChild(li);
+    });
+    $('patcount').textContent = userPatterns.length ? '· ' + userPatterns.length + ' in use' : '';
+  }
+  function schedulePatterns() { if (!patRaf) patRaf = requestAnimationFrame(function () { patRaf = 0; renderPatterns(); }); }
+  function patternsChanged() {
+    var before = userPatterns.map(function (p) { return p.source; }).join('\n');
+    readPatterns();
+    if (userPatterns.map(function (p) { return p.source; }).join('\n') !== before) applyLevel();
+    renderPatterns();
+  }
+  try { $('patterns').value = localStorage.getItem(PAT_KEY) || ''; } catch (e) { /* storage unavailable */ }
+  $('pats').open = !!$('patterns').value.trim();
+  readPatterns();
+  renderPatterns();
+  $('patterns').oninput = function () {
+    clearTimeout(patTimer);
+    patTimer = setTimeout(function () {
+      try { localStorage.setItem(PAT_KEY, $('patterns').value); } catch (e) { /* storage unavailable */ }
+      patternsChanged();
+    }, 400);
   };
   // Words to never mask: typed here or added from a row of the list, remembered in this browser (the rule is keepMatch, in the engine)
   var KEEP_KEY = 'hidesecrets.keep', keepTimer = null, keepState = { entries: [], always: [] };
@@ -2990,6 +3137,7 @@ function makeSampleHar() {
     $('flist').textContent = ''; $('fq').value = ''; query = ''; $('fqn').textContent = ''; $('fqw').classList.remove('has');
     $('work').style.display = 'none'; $('msg').textContent = '';
     document.body.classList.remove('working');
+    schedulePatterns();
   };
 
   // ---------- Searching a file name ----------
@@ -3031,6 +3179,7 @@ function makeSampleHar() {
   function isReading(f) { return f.status === 'loading' || f.status === 'reading' || f.faceState === 'pending'; }
   // One row per file, updated in place so that the list keeps its scroll position
   function renderFiles() {
+    schedulePatterns();   // the count of values found for each pattern to always mask
     var many = files.length > 1, list = $('flist'), hits = 0, seen = 0;
     $('work').classList.toggle('many', many);
     $('nav').style.display = many ? '' : 'none';

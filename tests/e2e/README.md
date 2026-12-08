@@ -20,6 +20,8 @@ Once per browser, the run also checks the face areas in the page itself (`faces-
 
 Once per browser too, the list of categories (`cats-ui`): three group boxes, People and Accounts and records checked at first, a dash on Network and devices because private IPs (in that group, just before the public ones) are off, no reminder for them, and "12 of 13 masked": they count like any other category; the box of People unchecks its four categories and nothing else, and the red "Not masked" reminder names them; one of them checked again gives the group box a dash; the box of Network and devices turns its five categories on, private IPs included, then off; **All** checks every box and **None** unchecks them all; the boxes are the same after a reload.
 
+Once per browser too, the patterns to always mask (`patterns-ui`): the box is closed with no pattern typed and lists the one of the product settings (`NIM-######` in `config.example.js`); `#####` is refused as too broad and `/(a+)+$/` as too slow; at the level **Secrets only**, a pasted text gets its `TCK-…`, `CUST-…` and `NIM-…` values masked and not its process number, and each pattern counts one value; the patterns are back after a reload, the box open.
+
 ## Running them
 
 ```bash

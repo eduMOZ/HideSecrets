@@ -77,6 +77,17 @@ Nothing in a log says that `Orion` is a customer or `project-aurora` a code name
 - It is remembered in this browser only (local storage), never sent anywhere. To share a list with a team or a customer, put it in `terms` of [`config.local.js`](#product-settings-optional) instead.
 - It is the way to hide company and customer names in any language: they carry no label, so nothing else finds them.
 
+### Patterns to always mask
+
+A ticket, contract or account number of your own (`CUST-482913`, `TCK-2041-A`) changes every time, so it cannot be listed as a word, and nothing else knows its form. Describe the form in the box **Patterns to always mask** on the home page (open it with its title) and every value of that form is masked as `[CUSTOM_n]`.
+
+- **One pattern per line, in a simple form:** `#` is one digit and `*` one or more characters up to a space, a quote, a comma, a semicolon or a bracket; everything else is matched as written, in any case. `CUST-######` finds `CUST-482913` and `cust-123456`, not `CUST-4829131` nor `XCUST-482913`: a pattern never matches a piece of a longer word or number.
+- **Or a regular expression between slashes**, for those who know them: `/REQ-\d{6}/`, `/ref-[a-f0-9]{8}/i` (`i` is the only flag allowed). One written for a whole value, `/^…$/`, is looked for inside the text.
+- **At both levels**, like a secret: you asked for it by name, so it is masked at **Secrets only** too, and **Words to never mask** does not apply to it. A longer secret around it wins (`password=CUST-482913.Zx9!q` is one secret).
+- **Refused, with the reason under the box:** a pattern that can match an empty text, that is not valid, or that also matches an ordinary log (dates, times, ports, process numbers, sizes, versions, plain words): `#####` would mask every port and process number, `########` every date written `20261208`. Add the text around the number (`CUST-######`). A regular expression is also tried first in a worker on long runs of letters, digits and signs: one that takes too long there (such as `/(a+)+$/`) could freeze the page on a large log, so it is not used.
+- Under the box, each pattern shows whether it is used and, once files are open, how many values it found. The first 50 patterns are used.
+- It is remembered in this browser only (local storage). To share patterns with a team, put them in `patterns` of the [product settings](#product-settings-optional): they are listed under the box too, marked "(product settings)".
+
 ### Words to never mask
 
 The mirror of the box above: a public domain or a name that identifies nobody, which you want to keep readable in every file without unchecking it each time. Type it in the box **Words to never mask** (same format as the other box), or click **Never mask** on a row of the list (the button shows when you point at the row).
@@ -197,7 +208,7 @@ A new language is ready to publish when: its fixture masks every value it lists 
 
 ### Product settings (optional)
 
-HideSecrets works without any settings. To make it recognize the product you install (its host names, its own public domains, the generic account names its installer uses), copy `config.example.js` to `config.local.js` next to `index.html` and put your own values in it. The page loads it if it exists. `config.local.js` is ignored by git, so it never ends up in a public repository. The settings can also list **internal domain endings** that are not on the usual list (`extraTlds`: `.corp`, `.intranet`…) and **words to mask wherever they appear** (`terms`: a project, customer or site name that shows up in comments and free text, which nothing else can guess). The same words can also be typed in the page, in the box **Words to always mask** under the categories (one per line or separated by commas, any case, remembered in this browser). The words are masked together with the customer domain and share its checkbox. The test data and `tests/verify.js` use `config.example.js`, which describes an invented product.
+HideSecrets works without any settings. To make it recognize the product you install (its host names, its own public domains, the generic account names its installer uses), copy `config.example.js` to `config.local.js` next to `index.html` and put your own values in it. The page loads it if it exists. `config.local.js` is ignored by git, so it never ends up in a public repository. The settings can also list **internal domain endings** that are not on the usual list (`extraTlds`: `.corp`, `.intranet`…) and **words to mask wherever they appear** (`terms`: a project, customer or site name that shows up in comments and free text, which nothing else can guess), and **patterns to always mask** (`patterns`: the product's own identifiers, as described in [Patterns to always mask](#patterns-to-always-mask)). The same words can also be typed in the page, in the box **Words to always mask** under the categories (one per line or separated by commas, any case, remembered in this browser). The words are masked together with the customer domain and share its checkbox. The test data and `tests/verify.js` use `config.example.js`, which describes an invented product.
 
 ## What stays visible
 
@@ -212,7 +223,7 @@ HideSecrets works without any settings. To make it recognize the product you ins
 ## Privacy
 
 - The page contains no code that sends your files or text anywhere. As a safety net, a browser security rule (Content-Security-Policy) blocks requests, images and forms to other sites. It is not a complete guarantee: the page may still contact its own address (used to load the OCR engine from the `ocr/` folder and the face detector from the `faces/` folder), and the rule does not stop a navigation to another address. That is why the check below matters, and why a local copy is the way to be sure of the exact code that runs.
-- No file is sent and no data is stored. Only the masking level, the categories and the two lists of words (to always mask, to never mask) are remembered, in your browser.
+- No file is sent and no data is stored. Only the masking level, the categories, the two lists of words (to always mask, to never mask) and the patterns to always mask are remembered, in your browser.
 - Exported images are re-encoded, which strips their metadata (EXIF).
 
 You can check this yourself: open the browser's developer tools, go to the Network tab, and see that no request leaves for the outside.

@@ -111,6 +111,33 @@ async function archiveTests() {
     const out = ctx.sanitize(t, ctx.detect(t, 'x.txt', { sensitive: true, terms: ['orion-staging-48213'] }));
     eq('terms: win a tie with a labeled detail', out, 'project_id: [CUSTOMER_1]');
   }
+  {   // Patterns to always mask: the simple form, a regular expression, and the patterns that are refused
+    const pats = (list) => list.map(ctx.compilePattern);
+    const run = (t, list, o) => ctx.sanitize(t, ctx.detect(t, 'x.txt', Object.assign({ patterns: pats(list) }, o || {})));
+    eq('patterns: # is a digit, whole value only, any case',
+      run('CUST-482913, cust-123456, XCUST-482913, CUST-4829131, CUST-48291', ['CUST-######']),
+      '[CUSTOM_1], [CUSTOM_2], XCUST-482913, CUST-4829131, CUST-48291');
+    eq('patterns: * stops at a space, a quote or a comma',
+      run('{"ticket":"TCK-2041-A","next":TCK-77, (TCK-9) TCK-', ['TCK-*']),
+      '{"ticket":"[CUSTOM_1]","next":[CUSTOM_2], ([CUSTOM_3]) TCK-');
+    eq('patterns: masked at the level Secrets only too', run('see REQ-104233 now', ['/REQ-\\d{6}/']), 'see [CUSTOM_1] now');
+    eq('patterns: /^…$/ is looked for inside the text', run('plate AB-123-CD, not XAB-123-CD', ['/^[A-Z]{2}-[0-9]{3}-[A-Z]{2}$/']), 'plate [CUSTOM_1], not XAB-123-CD');
+    eq('patterns: the flag i', run('ref abc-12 and ABC-34', ['/abc-\\d\\d/i']), 'ref [CUSTOM_1] and [CUSTOM_2]');
+    eq('patterns: a longer secret around it wins', run('password=CUST-482913.Zx9!q', ['CUST-######']), 'password=[SECRET_1]');
+    eq('patterns: a value found twice keeps its number', run('CUST-482913 then CUST-482913', ['CUST-######']), '[CUSTOM_1] then [CUSTOM_1]');
+    const why = (src) => { const p = ctx.compilePattern(src); return p && p.error ? p.error.replace(/ \(.*$/, '').replace(/".*"/, '"…"') : 'ok'; };
+    eq('patterns: refused', ['#####', '########', '*', '/\\d+/', '/[A-Z]{3}/', 'id=*', '/a|/', '/x/g', '/(/', '#########', 'CUST-######'].map(why), [
+      'too broad: it also matches "…" in an ordinary log', 'too broad: it also matches "…" in an ordinary log', 'too broad: it also matches "…" in an ordinary log',
+      'too broad: it also matches "…" in an ordinary log', 'too broad: it also matches "…" in an ordinary log', 'too broad: it also matches "…" in an ordinary log',
+      'it can match an empty text', 'only the flag i is allowed after the last slash', 'not a valid regular expression', 'ok', 'ok']);
+    eq('patterns: an empty line is no pattern', ctx.compilePattern('   '), null);
+    // a long blob of the characters "*" takes costs little: "*" stops after 64
+    const blob = 'TCK-' + 'A'.repeat(300000) + '\n', t0 = Date.now();
+    run(blob, ['TCK-*', 'CUST-######']);
+    eq('patterns: a long blob stays fast', Date.now() - t0 < 2000, true);
+    // the product settings give the patterns when the page gives none (config.example.js: NIM-######)
+    eq('patterns: from the product settings', ctx.sanitize('id NIM-004211', ctx.detect('id NIM-004211', 'x.txt', {})), 'id [CUSTOM_1]');
+  }
   {   // titles, greetings and signatures, in the three languages; a team name signs no person
     const cases = [
       ['Bonjour Madame Dupont, voici le dossier.', 'Bonjour Madame [PERSON_1], voici le dossier.'],

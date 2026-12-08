@@ -22,6 +22,9 @@ var HIDESECRETS_CONFIG = {
   extraTlds: ['intranet'],
   // Words to mask wherever they appear: project, customer or site names in comments and free text
   terms: ['project-aurora'],
+  // Patterns to always mask: the product's own identifiers ("#" a digit, "*" any characters up to a space, or /a regular
+  // expression/), masked at both levels as [CUSTOM_n]; see "Patterns to always mask" in the README
+  patterns: ['NIM-######'],
   // Languages the screenshots are read in (default: English, French and German). Each one needs its file in ocr/:
   // see "Languages" in the README
   // ocrLanguages: ['eng', 'fra', 'deu']

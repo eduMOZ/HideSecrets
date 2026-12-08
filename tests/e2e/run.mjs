@@ -353,6 +353,45 @@ async function checkCatsUi(browser, base) {
   return { problems };
 }
 
+// Once per browser, the patterns to always mask: typed in their box, used at the level Secrets only, refused when too broad or
+// too slow, counted, joined by the one of the product settings (config.example.js: NIM-######), remembered after a reload
+async function checkPatternsUi(browser, base) {
+  const problems = [], bad = (id, what) => problems.push({ id, what });
+  const tool = await openTool(browser, base), { page } = tool;
+  try {
+    const state = () => page.evaluate(() => ({
+      open: document.getElementById('pats').open,
+      lines: [...document.querySelectorAll('#patlist li')].map((l) => l.textContent),
+      rows: [...document.querySelectorAll('#list .row')].map((r) => r.textContent.replace(/\s+/g, ' ').trim())
+    }));
+    await page.check('input[name=lv][value=secret]');
+    let st = await state();
+    if (st.open) bad('patterns-box', 'the box is open with no pattern typed');
+    if (!st.lines.some((l) => /^✓ NIM-######: ready \(product settings\)$/.test(l))) bad('patterns-settings', 'the pattern of the product settings is not listed: ' + JSON.stringify(st.lines));
+    await page.click('#pats summary');
+    await page.fill('#patterns', 'CUST-######\nTCK-*\n#####\n/(a+)+$/');
+    // five lines (the four typed and the one of the settings), none still being checked for speed
+    await page.waitForFunction(() => { const l = document.getElementById('patlist'); return l.children.length === 5 && !/checking/.test(l.textContent); }, null, { timeout: 15000 }).catch(() => {});
+    st = await state();
+    if (!st.lines.includes('✗ #####: not used, too broad: it also matches "48213" in an ordinary log')) bad('patterns-broad', 'a pattern that matches an ordinary log is not refused: ' + JSON.stringify(st.lines));
+    if (!st.lines.some((l) => /^✗ \/\(a\+\)\+\$\/: not used, too slow/.test(l))) bad('patterns-slow', 'a regular expression that can freeze the page is not refused: ' + JSON.stringify(st.lines));
+    await page.fill('#paste', 'Ticket TCK-2041-A for CUST-482913 (pid 48213), machine NIM-004211, plate aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!');
+    await page.click('#gopaste');
+    await page.waitForFunction(() => document.querySelectorAll('#list .row').length >= 3, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    st = await state();
+    const found = st.rows.filter((r) => /^Custom pattern/.test(r)).map((r) => r.replace(/^Custom pattern\s*/, '')).sort();
+    if (JSON.stringify(found) !== JSON.stringify(['CUST-482913', 'NIM-004211', 'TCK-2041-A'])) bad('patterns-found', 'at the level Secrets only, found ' + JSON.stringify(found) + ' in place of CUST-482913, NIM-004211 and TCK-2041-A');
+    for (const want of ['✓ CUST-######: 1 found', '✓ TCK-*: 1 found', '✓ NIM-######: 1 found (product settings)'])
+      if (!st.lines.includes(want)) bad('patterns-count', 'no "' + want + '" in ' + JSON.stringify(st.lines));
+    await page.reload();
+    await page.waitForTimeout(500);
+    st = await state();
+    if (!st.open || !st.lines.some((l) => /^✓ CUST-######/.test(l))) bad('patterns-saved', 'the patterns are not remembered after a reload: ' + JSON.stringify(st));
+  } catch (e) { bad('patterns-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
+  return { problems };
+}
+
 // ---------- Run ----------
 const results = [];
 const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port;
@@ -401,6 +440,13 @@ try {
         results.push({ browser: bname, id: it.id, error: String(e && e.stack || e) });
         console.log('ERROR     ' + (bname + ' ' + it.id).padEnd(56) + ' ' + (e && e.message || e));
       } finally { await tool.ctx.close(); }
+    }
+    if (!ONLY || ONLY === 'patterns-ui') {
+      const t0 = Date.now(), r = await checkPatternsUi(browser, base);
+      failed += r.problems.length;
+      results.push({ browser: bname, id: 'patterns-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
+      console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' patterns-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+      r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
     }
     if (!ONLY || ONLY === 'cats-ui') {
       const t0 = Date.now(), r = await checkCatsUi(browser, base);
