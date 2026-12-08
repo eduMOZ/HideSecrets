@@ -60,12 +60,14 @@
   }
   /* Once files are loaded: a compact bar that stays on screen, as wide as the work area */
   body.working header { position:sticky; top:0; z-index:20; display:flex; align-items:center; height:56px; padding:0; background:var(--bg); border-bottom:1px solid var(--line); box-shadow:0 1px 6px rgb(0 0 0 / .08); }
-  body.working header .wrap { flex:1; max-width:1440px; padding:0 16px; }
+  body.working header .wrap { flex:1; }
+  /* After the analysis every block has the width and side margins of the header and the review panels: the bar "Add more
+     files", the card "What gets masked", the title, the panels and the footer (the home page keeps its centered column) */
+  body.working .wrap { max-width:1440px; padding:0 16px; }
   body.working .brand { font-size:20px; }
   body.working .intro, body.working .steps { display:none; }
   @media (max-width: 600px) { body.working .pill { display:none; } }
   main { padding-bottom:32px; }
-  body.working main { padding-bottom:16px; }
   #drop { display:flex; flex-direction:column; align-items:center; gap:20px; padding:40px 32px 32px; border:2px dashed var(--drop-line); border-radius:24px; background:var(--card); box-shadow:var(--shadow); text-align:center; }
   #drop.over { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 6%, var(--card)); }
   .dropico { width:40px; height:40px; color:var(--accent); }
@@ -405,11 +407,14 @@
   .plist:empty { display:none; }
   .plist li { padding:2px 0; color:var(--muted); overflow-wrap:anywhere; }
   .plist li.bad { color:var(--hit-line); }
-  /* Footer: where the code comes from and under which licenses */
-  .fin { display:flex; flex-direction:column; gap:8px; padding:16px 0 48px; border-top:1px solid var(--line); font-size:14px; line-height:1.5; color:var(--muted2); }
+  /* Footer: where the code comes from and under which licenses. No frame and no background (a frame marks a working block
+     here): a thin rule at least 32 px under the content, as wide as it; the link on the left and the licenses on the right on
+     one line, one under the other when they do not fit (the home page's column) and below 720 px */
+  .fin { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px 32px; padding:16px 0 48px; border-top:1px solid var(--line); font-size:13px; line-height:1.5; color:var(--muted); }
   .fin p { margin:0; text-wrap:pretty; }
   .fin a { color:inherit; }
-  .fin a.src { width:fit-content; color:var(--accent); font-weight:600; }
+  .fin a.src { flex:none; width:fit-content; color:var(--accent); font-weight:600; }
+  @media (max-width: 719.98px) { .fin { flex-direction:column; align-items:flex-start; } }
   .catwarn { color:var(--hit-line); font-size:13px; font-weight:600; }
   .catwarn:empty { display:none; }
 </style>
