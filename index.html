@@ -42,7 +42,7 @@
   /* The name, in real text, on every screen: a gradient from orange to violet used for the name and the tab icon only (actions
      stay violet and warnings amber); one plain color where text cannot be filled with a gradient, the system's text color in forced colors.
      It stays smaller than the title */
-  .brand { display:inline-block; padding-bottom:4px; font-size:42px; font-weight:800; letter-spacing:-.035em; line-height:1.15;
+  .brand { display:inline-block; padding-bottom:4px; font-size:36px; font-weight:800; letter-spacing:-.035em; line-height:1.15;
     background-image:linear-gradient(90deg, #ff6600 0%, #fb2872 55%, #7543e3 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
   @supports not ((background-clip:text) or (-webkit-background-clip:text)) { .brand { background-image:none; color:#fb2872; } }
   @media (forced-colors: active) { .brand { background-image:none; color:CanvasText; } }
