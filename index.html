@@ -43,9 +43,9 @@
      stay violet and warnings amber); one plain color where text cannot be filled with a gradient, the system's text color in forced colors.
      It stays smaller than the title */
   .brand { display:inline-block; padding-bottom:4px; font-size:36px; font-weight:800; letter-spacing:-.035em; line-height:1.15;
-    background-image:linear-gradient(90deg, #ff6600 0%, #fb2872 55%, #7543e3 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  @supports not ((background-clip:text) or (-webkit-background-clip:text)) { .brand { background-image:none; color:#fb2872; } }
-  @media (forced-colors: active) { .brand { background-image:none; color:CanvasText; } }
+    background-image:linear-gradient(90deg, #ff6600 0%, #fb2872 55%, #7543e3 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  @supports not ((background-clip:text) or (-webkit-background-clip:text)) { .brand { background-image:none; color:#fb2872; -webkit-text-fill-color:currentColor; } }
+  @media (forced-colors: active) { .brand { background-image:none; color:CanvasText; -webkit-text-fill-color:CanvasText; } }
   .pill { display:flex; align-items:center; gap:8px; margin:0; padding:8px 16px; border-radius:24px; background:var(--card); border:1px solid var(--line); font-size:14px; color:var(--soft-ink); }
   .pill svg { width:16px; height:16px; flex:none; }
   /* What the tool does, the three steps, the drop zone (the main action), then the settings, folded */
@@ -72,6 +72,9 @@
      files", the card "What gets masked", the title, the panels and the footer (the home page keeps its centered column) */
   body.working .wrap { max-width:1440px; padding:0 16px; }
   body.working .intro, body.working .steps { display:none; }
+  /* After the analysis: 24 px under the header, 16 px between the bar and the card "What gets masked", 24 px before the title
+     (#review), 16 px between the title and the panels */
+  body.working .home { gap:16px; padding-top:24px; }
   @media (max-width: 600px) { body.working .pill { display:none; } }
   main { padding-bottom:32px; }
   #drop { display:flex; flex-direction:column; align-items:center; gap:20px; padding:40px 32px 32px; border:2px dashed var(--drop-line); border-radius:24px; background:var(--card); box-shadow:var(--shadow); text-align:center; }
@@ -170,7 +173,7 @@
   .prog { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--soft-ink); }
   .meter { display:block; height:6px; border-radius:3px; background:var(--line2); overflow:hidden; }
   .meter > span { display:block; height:100%; width:0; border-radius:3px; background:var(--accent); }
-  #side .phead .link { align-self:flex-start; }
+  #side .phead .link { align-self:flex-start; margin-left:-12px; }   /* its text on the panel's edge; the padding keeps its click area */
   /* Files: the search, then one row per file: its box (downloaded or not), its name, where its review stands, how many items
      were found in it, and a button to download it alone */
   .pblock { display:flex; flex-direction:column; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line2); }
@@ -183,6 +186,7 @@
   #fqx:hover { background:color-mix(in srgb, currentColor 15%, transparent); }
   #fqw.has #fqx { display:block; }
   #fqn { white-space:nowrap; }
+  #fqn:empty { display:none; }
   .zbtns { display:flex; gap:4px; }
   .zbtns .link { padding:0 10px; }
   #flist { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:4px; padding:8px; }
@@ -231,7 +235,9 @@
   #ocrbar button { min-height:36px; padding:0 14px; border:1px solid var(--line3); border-radius:18px; color:var(--accent-ink); font-size:13px; font-weight:600; white-space:nowrap; }
   #ocrbar .small { margin-top:6px; line-height:1.4; }
   /* Preview: the file's name, the help line with the legend (filled: will be masked; dashed: left readable), then the file */
-  .chead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; min-height:69px; padding:14px 20px; border-bottom:1px solid var(--line2); }
+  /* 36 px arrows in about 8 px of padding: the file's name sits on the line of the side panels' titles (2 px more above than
+     below for that), and the header is as high with one file, without the arrows */
+  .chead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; min-height:53px; padding:10px 20px 6px; border-bottom:1px solid var(--line2); }
   .ftitle { display:flex; align-items:baseline; gap:10px; min-width:0; }
   #fname { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:16px; font-weight:700; }
   #kind { flex:none; font-size:13px; color:var(--muted2); }
@@ -248,7 +254,7 @@
   .helpbar.img .lg-on { background:#24123f; border-color:#24123f; }
   .lg-off { border:1px dashed var(--open-line); }
   #zoombar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:8px 20px; border-bottom:1px solid var(--line2); font-size:13px; color:var(--muted2); }
-  #zoombar .round { width:36px; height:36px; border-radius:18px; }
+  #zoombar .round, #nav .round { width:36px; height:36px; border-radius:18px; }
   #zlabel { min-width:56px; min-height:36px; padding:0 6px; border:0; border-radius:18px; background:transparent; color:var(--ink); font-size:14px; font-weight:600; }
   .pillbtn { min-height:36px; padding:0 14px; border:1px solid var(--line3); border-radius:18px; background:var(--card); color:var(--accent-ink); font-size:14px; font-weight:600; }
   #imgstatus { padding:10px 20px; border-bottom:1px solid var(--line2); font-size:14px; line-height:1.45; color:var(--soft-ink); }
@@ -274,8 +280,10 @@
   .tm[aria-pressed=true]:is(:hover:not(.just), :focus-visible, .peek) .orig { display:inline; }
   .tm.peek { outline:2px solid var(--accent); outline-offset:1px; }
   /* An image: the canvas, and over it one invisible button per area, for the keyboard (the mouse draws and clicks on the canvas) */
-  #imgwrap { flex:1; min-height:0; overflow:auto; padding:20px; }
-  #cvbox { position:relative; width:max-content; margin:0 auto; }
+  /* An image is centered in the preview; one larger than the area starts at its top and left edge and scrolls (auto margins
+     shrink to nothing then, unlike centering, which would cut it) */
+  #imgwrap { flex:1; min-height:0; overflow:auto; padding:20px; display:flex; flex-direction:column; }
+  #cvbox { position:relative; width:max-content; margin:auto; flex:none; }
   #cv { display:block; max-width:none; height:auto; cursor:crosshair; touch-action:none; }
   #cvbtns { position:absolute; inset:0; pointer-events:none; }
   #cvbtns button { position:absolute; margin:0; padding:0; border:0; border-radius:2px; background:transparent; pointer-events:none; }
@@ -378,6 +386,10 @@
   #custom svg { width:16px; height:16px; transition:transform .15s; }
   #custom[aria-expanded=true] svg { transform:rotate(180deg); }
   #custom[hidden], #cats[hidden] { display:none; }
+  /* After the analysis the card is one line of about 64 px: its title and summary side by side (they wrap when short of room),
+     the level and Customize on the right as before */
+  body.working .ohead { padding:8px 12px 8px 20px; }
+  body.working .osum { flex-direction:row; flex-wrap:wrap; align-items:baseline; column-gap:12px; row-gap:2px; }
   #cats { display:flex; flex-direction:column; gap:20px; padding:20px; border-top:1px solid var(--line2); }
   /* On a phone: the level in two equal halves, Customize under it, both on the whole width */
   @media (max-width: 600px) {
