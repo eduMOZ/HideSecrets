@@ -2553,8 +2553,11 @@ function tableRegions(lines, opts) {
       var row = rows[r].filter(function (w) { return !(w.conf < 30 && colAt(w.bbox.x0) !== colAt(w.bbox.x1)); });
       if (!row.length) continue;
       var cy = cyOf(row);
-      var conf = row.filter(function (w) { return typeof w.conf === 'number'; });
-      if (!row.some(function (w) { return /[\p{L}\d]{2}/u.test(w.text); }) || (conf.length && conf.reduce(function (a, w) { return a + w.conf; }, 0) / conf.length < 50)) continue;   // a border or an icon read as "|" or "~~ 000000"
+      // a border or an icon read as "|" or "~~ 000000", or a band of OCR junk between two rows ("A AAAS OE"): its confidence is
+      // judged on the words in the table's columns, not on a side menu read on the same line
+      var inT = row.filter(function (w) { return colOf(w) >= 0; });
+      var conf = (inT.length ? inT : row).filter(function (w) { return typeof w.conf === 'number'; });
+      if (!row.some(function (w) { return /[\p{L}\d]{2}/u.test(w.text); }) || (conf.length && conf.reduce(function (a, w) { return a + w.conf; }, 0) / conf.length < 50)) continue;
       // the table has ended: far below the row before. An admin console's table has tall rows of small text (rows about five
       // text heights apart), so the first row may be six heights below the header, and the next ones about two row pitches
       // below the row before (one row the OCR did not read)
