@@ -125,6 +125,20 @@ async function archiveTests() {
     ];
     cases.forEach(([t, want]) => eq('language: ' + t.split('\n')[0].slice(0, 28), ctx.sanitize(t, ctx.detect(t, 'x.txt', { sensitive: true })), want));
   }
+  {   // senders of a chat written as handles, as Slack shows them (first letter of the first name + family name): masked wherever they are written; a bot, a schedule or a log line is no person
+    const cases = [
+      ['anovak 7:03 AM\nHi\npmartin 4:01 PM\nHi\npmartin 1 hour ago\nThanks @anovak and pmartin.', '[PERSON_1] 7:03 AM\nHi\n[PERSON_2] 4:01 PM\nHi\n[PERSON_2] 1 hour ago\nThanks @[PERSON_1] and [PERSON_2].'],
+      ['sfontaine VIP 10:12 AM\nBonjour\nMessage sfontaine', '[PERSON_1] VIP 10:12 AM\nBonjour\nMessage [PERSON_1]'],
+      ['jcarter 10:02\nhello\njcarter 10:05', '[PERSON_1] 10:02\nhello\n[PERSON_1] 10:05'],
+      ['jcarter 10:02', 'jcarter 10:02'],
+      ['standup 10:30\nmeeting at 10:30\ncreated 5 minutes ago\nuptime 4:05\nerror 10:32 AM', 'standup 10:30\nmeeting at 10:30\ncreated 5 minutes ago\nuptime 4:05\nerror 10:32 AM'],
+      ['deploy-bot 9:44 AM\nslackbot 10:01 AM\nstatus-bot 9:52 AM', 'deploy-bot 9:44 AM\nslackbot 10:01 AM\nstatus-bot 9:52 AM'],
+      ['Today 10:30\nTuesday 10:30', 'Today 10:30\nTuesday 10:30'],
+      ['pmartin 4:01 PM\nsee pmartin.example.com', '[PERSON_1] 4:01 PM\nsee pmartin.example.com'],
+      ['Elise 10:12 AM\nHello', '[PERSON_1] 10:12 AM\nHello']
+    ];
+    cases.forEach(([t, want]) => eq('chat handle: ' + t.split('\n')[0].slice(0, 24), ctx.sanitize(t, ctx.detect(t, 'x.txt', { sensitive: true })), want));
+  }
   {   // the sharp s, misread by the OCR as B or R, is restored for the detection
     eq('ocr: sharp s', ['WeiB', 'GroR', 'StraBe', 'GrüBen', 'heiBt', 'Bob', 'demoBxyz', 'WEB'].map(ctx.fixSharpS), ['Wei\u00df', 'Gro\u00df', 'Stra\u00dfe', 'Grü\u00dfen', 'hei\u00dft', 'Bob', 'demoBxyz', 'WEB']);
   }

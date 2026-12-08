@@ -991,6 +991,17 @@ var PERSON_SEP = '[ \\t]+(?:(?:de|du|des|van|von|der|den|da|di|del|la|le)[ \\t]+
 var NAME_SEQ = NAME_WORD + '(?:' + PERSON_SEP + NAME_WORD + '){1,3}';
 var PERSON_CHAT_RE = new RegExp('^[ \\t]*(' + NAME_SEQ + ')[ \\t]+\\d{1,2}[:h]\\d{2}(?:[ \\t]*[AaPp][Mm]|[ \\t]+Uhr)?[ \\t]*$', 'gmu');
 var PERSON_NAME_ONLY = new RegExp('^' + NAME_SEQ + '$', 'u');
+// The same header with a first name alone: "Elise 10:12 AM" (a known first name only)
+var PERSON_CHAT_ONE_RE = new RegExp('^[ \\t]*(' + NAME_WORD + ')[ \\t]+\\d{1,2}[:h]\\d{2}(?:[ \\t]*[AaPp][Mm]|[ \\t]+Uhr)?[ \\t]*$', 'gmu');
+// A chat sender written as a handle, as Slack shows it (first letter of the first name and the family name, in lower case):
+// "pmartin 4:01 PM", "jcarter 10:02 AM", "anovak 1 hour ago". Alone on a line with a time, with up to two badges or icons between
+// (the OCR reads them as a few capitals or signs), and one short stray word of the avatar before it; the colon of an AM or PM time may be lost ("1021 AM"). Nothing tells such a handle from "standup 10:30" or "created 5 minutes ago" by
+// its look, so one is accepted when its time has AM or PM, or when it opens two such lines; a bot ("deploy-bot") is no person.
+// Once a handle is a sender, it is a person wherever it is written ("Message jcarter", "@jcarter").
+var PERSON_HANDLE_RE = new RegExp('^[ \\t]*(?:(?:[^\\s\\p{Ll}]{1,3}|\\p{L}{1,2})[ \\t]+)?([a-z][a-z0-9]+(?:[._-][a-z0-9]+)*)(?:[ \\t]+[^\\s\\p{Ll}]{1,4}){0,2}[ \\t]+(?:(\\d{1,2}[:.]?\\d{2}[ \\t]*[AaPp][Mm])|(?:\\d{1,2}[:h]\\d{2}|\\d{1,3}[ \\t]+(?:seconds?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?)[ \\t]+ago))[ \\t]*$', 'gmu');
+var HANDLE_STOP = new Set(('today yesterday tomorrow tonight now sent seen read delivered posted edited updated modified created started ended finished ' +
+  'time date uptime last next total elapsed duration since until from start end begin break lunch meeting call standup doors open closed due deadline ' +
+  'error warn warning info debug trace fatal notice').split(' '));
 // E-mail headers: "From: Jane Doe", "À : Jane Doe" (a colon is required: "de Lyon Part-Dieu" is no name)
 // "Jane Doe <jane@example.org>", "\"Jane Doe\" <…>": a name before an address in angle brackets
 var PERSON_MAIL_RE = new RegExp('(?<![\\p{L}\\d_])["\']?(' + NAME_SEQ + ')["\']?[ \\t]*<[^<>\\s@]+@[^<>\\s]+>', 'gu');
@@ -1172,6 +1183,25 @@ function personPass(text, out) {
     var cs = m.index + m[0].indexOf(m[1]);
     out.push({ start: cs, end: cs + m[1].length, type: 'Person name', prefix: 'PERSON', sens: true });
   }
+  PERSON_CHAT_ONE_RE.lastIndex = 0;
+  while ((m = PERSON_CHAT_ONE_RE.exec(text))) {
+    if (!isFirstName(m[1]) || CAPS_STOP.has(m[1].toUpperCase())) continue;
+    var c1 = m.index + m[0].indexOf(m[1]);
+    out.push({ start: c1, end: c1 + m[1].length, type: 'Person name', prefix: 'PERSON', sens: true });
+  }
+  // Handles of the senders (see PERSON_HANDLE_RE), then every place where such a handle is written
+  var hcount = {}, hsure = {};
+  PERSON_HANDLE_RE.lastIndex = 0;
+  while ((m = PERSON_HANDLE_RE.exec(text))) {
+    var hk = m[1].toLowerCase();
+    if (hk.length < 3 || hk.length > 30 || HANDLE_STOP.has(hk) || /(?:^|[._-])(?:bot|app|system)$|bot$/.test(hk)) continue;
+    hcount[hk] = (hcount[hk] || 0) + 1;
+    if (m[2]) hsure[hk] = true;
+  }
+  Object.keys(hcount).filter(function (k) { return hsure[k] || hcount[k] >= 2; }).forEach(function (k) {
+    var hre = new RegExp('(?<![\\p{L}\\d_.-])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\d_@-]|\\.[\\p{L}\\d])', 'giu'), hm;
+    while ((hm = hre.exec(text))) out.push({ start: hm.index, end: hm.index + k.length, type: 'Person name', prefix: 'PERSON', sens: true });
+  });
   PERSON_HEADER_RE.lastIndex = 0;
   while ((m = PERSON_HEADER_RE.exec(text))) {
     var hv = m[1].replace(/[ \t\r]+$/, '');   // \r: a file with CRLF line endings (mail)
