@@ -32,13 +32,14 @@ import { TEMPLATES, DEMOS, variants } from './templates.mjs';
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..', '..');
 const { loadEngine } = require('../lib/engine.js');
-const { ocrHash, judge } = require('../lib/replay.js');
+const { ocrHash, facesHash, judge } = require('../lib/replay.js');
 const engine = loadEngine();
 
 const argv = process.argv.slice(2), has = (f) => argv.includes(f);
 const opt = (n, d) => { const a = argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
 const FULL = has('--full'), RECORD = has('--record'), DUMP = has('--dump'), ONLY = opt('only', ''), BROWSERS = opt('browsers', 'chromium').split(',');
 const OUT = path.join(here, 'out'), REPLAY = path.join(root, 'tests', 'replay');
+const AVATARS = JSON.parse(fs.readFileSync(path.join(root, 'tests', 'faces', 'avatars.json'), 'utf8'));   // the face photos of the chat templates, and where each face is
 // The OCR reads a page drawn by Chromium on macOS and on Linux with other misreadings, so the accepted misses are kept per system:
 // known-misses.json (macOS, where the page is developed) and known-misses.linux.json (the GitHub runners, whose results repeat run after run).
 const LINUX = process.platform === 'linux', KNOWN_FILE = LINUX ? 'known-misses.linux.json' : 'known-misses.json';
@@ -65,7 +66,7 @@ function serve() {
 // ---------- In the template page ----------
 // The truth: for each secret, boxes around its ink (about one per letter); the same for each text to keep.
 // a: the screenshot; b: the same with the secrets' letters transparent; c: with the kept texts' letters transparent.
-async function pageTruth({ a, b, c, dpr }) {
+async function pageTruth({ a, b, c, dpr, avatars }) {
   const load = (b64) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = 'data:image/png;base64,' + b64; });
   const imgs = await Promise.all([load(a), load(b), load(c)]);
   const W = imgs[0].naturalWidth, H = imgs[0].naturalHeight;
@@ -102,7 +103,14 @@ async function pageTruth({ a, b, c, dpr }) {
   const sBoxes = inkBoxes(sEls, db), kBoxes = inkBoxes(kEls, dc);
   const secrets = sEls.map((el, i) => { const text = el.textContent.trim(); return { id: id(el.dataset.s, text), kind: el.dataset.s, text, boxes: sBoxes[i] }; });
   const keeps = kEls.map((el, i) => { const text = el.textContent.trim(); return { id: id('keep', text), text, boxes: kBoxes[i] }; });
-  return { width: W, height: H, secrets, keeps };
+  // Face photos (img elements marked data-face): the truth is the face's box, in the avatar's own proportions (tests/faces/avatars.json)
+  const faces = [...document.querySelectorAll('[data-face]')].map((el) => {
+    const f = avatars[el.dataset.face].face, r = el.getBoundingClientRect();
+    return { id: 'face:' + el.dataset.face, kind: 'face', text: '', boxes: [{
+      x0: Math.round((r.left - shot.left + f.x * r.width) * dpr), y0: Math.round((r.top - shot.top + f.y * r.height) * dpr),
+      x1: Math.round((r.left - shot.left + (f.x + f.w) * r.width) * dpr), y1: Math.round((r.top - shot.top + (f.y + f.h) * r.height) * dpr) }] };
+  });
+  return { width: W, height: H, secrets: secrets.concat(faces), keeps };
 }
 async function pageEncode({ a, type, q }) {
   const i = await new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = 'data:image/png;base64,' + a; });
@@ -125,7 +133,7 @@ async function render(browser, base, t, v) {
   await page.evaluate(() => { document.body.classList.remove('hide-secrets'); document.body.classList.add('hide-keeps'); });
   const c = await shot.screenshot({ type: 'png', animations: 'disabled' });
   await page.evaluate(() => document.body.classList.remove('hide-keeps'));
-  const truth = await page.evaluate(pageTruth, { a: a.toString('base64'), b: b.toString('base64'), c: c.toString('base64'), dpr: v.scale });
+  const truth = await page.evaluate(pageTruth, { a: a.toString('base64'), b: b.toString('base64'), c: c.toString('base64'), dpr: v.scale, avatars: AVATARS });
   const image = v.format === 'png' ? a : Buffer.from(await page.evaluate(pageEncode, { a: a.toString('base64'), type: v.format, q: v.format === 'jpeg' && t.name === 'scan' ? 0.6 : 0.8 }), 'base64');
   await ctx.close();
   return { image, truth };
@@ -143,20 +151,27 @@ async function openTool(browser, base) {
     const orig = window.regionsFromOcr;
     window.__caps = [];
     window.regionsFromOcr = function (lines, o) { const r = orig(lines, o); window.__caps.push({ lines: JSON.parse(JSON.stringify(lines)), regions: JSON.parse(JSON.stringify(r)), sensitive: !!(o && o.sensitive) }); return r; };
+    // The same for the face photos: the boxes the detector found and the areas computed from them
+    const origFaces = window.regionsFromFaces;
+    window.__faceCaps = [];
+    window.regionsFromFaces = function (boxes, w, h) { const r = origFaces(boxes, w, h); window.__faceCaps.push({ boxes: JSON.parse(JSON.stringify(boxes)), regions: JSON.parse(JSON.stringify(r)) }); return r; };
   });
   return { ctx, page };
 }
 const MIME = { png: 'image/png', jpeg: 'image/jpeg', jpg: 'image/jpeg', webp: 'image/webp' };
 async function maskImage(tool, name, buf) {
   const { page } = tool, ext = path.extname(name).slice(1).toLowerCase();
-  await page.evaluate(() => { window.__caps = []; document.getElementById('clear').click(); });
+  await page.evaluate(() => { window.__caps = []; window.__faceCaps = []; document.getElementById('clear').click(); });
   await page.setInputFiles('#file', { name, mimeType: MIME[ext], buffer: buf });
   await page.waitForFunction(() => window.__caps.length > 0 && ![...document.querySelectorAll('.frow .st')].some((e) => /reading/.test(e.textContent)), null, { timeout: 240000 });
   await page.waitForTimeout(400);   // a customer domain found late re-runs the masks once
   const cap = await page.evaluate(() => window.__caps[window.__caps.length - 1]);
+  // The face areas of the page's last computation (none when no face was found, or when the search failed)
+  const faceCap = await page.evaluate(() => window.__faceCaps[window.__faceCaps.length - 1] || { boxes: [], regions: [] });
+  const status = await page.evaluate(() => document.getElementById('imgstatus').textContent);
   await page.evaluate(() => { const r = document.querySelector('.frow'); if (r && !r.classList.contains('cur')) r.click(); });   // the only file is shown already
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('#dl')]);
-  return { cap, exported: fs.readFileSync(await dl.path()) };
+  return { cap, faceCap, status, exported: fs.readFileSync(await dl.path()) };
 }
 // In the download: is each mask painted, and what does the OCR read there now?
 async function inspectExport(page, exported, mime, regions) {
@@ -199,11 +214,19 @@ function readAgain(secret, words) {   // a piece of the secret (5 characters, or
   return null;
 }
 async function check(tool, item) {
-  const { cap, exported } = await maskImage(tool, item.file, item.image);
-  const rec = { name: item.id, width: item.truth.width, height: item.truth.height, level: 'sensitive', lines: cap.lines, truth: item.truth.truth || item.truth };
-  const ex = await inspectExport(tool.page, exported, MIME[path.extname(item.file).slice(1)], cap.regions);
+  const { cap, faceCap, status, exported } = await maskImage(tool, item.file, item.image);
+  const rec = { name: item.id, width: item.truth.width, height: item.truth.height, level: 'sensitive', lines: cap.lines, faces: faceCap.boxes, truth: item.truth.truth || item.truth };
+  const regions = cap.regions.concat(faceCap.regions);   // what the page masks: the text the OCR found and the faces
+  const ex = await inspectExport(tool.page, exported, MIME[path.extname(item.file).slice(1)], regions);
   rec.width = rec.width || ex.width; rec.height = rec.height || ex.height;
-  const { problems, truth } = judge(engine, rec, cap.regions);
+  const { problems, truth } = judge(engine, rec, regions);
+  // A face area that covers no face of the truth is a false alarm (every other screenshot has no face photo at all)
+  const truthFaces = (truth.secrets || []).filter((s) => s.kind === 'face');
+  faceCap.regions.forEach((r) => {
+    if (!truthFaces.some((s) => s.boxes.some((b) => (b.x0 + b.x1) / 2 >= r.x && (b.x0 + b.x1) / 2 <= r.x + r.w && (b.y0 + b.y1) / 2 >= r.y && (b.y0 + b.y1) / 2 <= r.y + r.h)))
+      problems.push({ id: 'face-area@' + Math.round(r.x) + ',' + Math.round(r.y), what: 'face area over no face (false alarm)' });
+  });
+  if (/face photos failed/.test(status)) problems.push({ id: 'face-search', what: status });
   // a secret read again in the download is a leak even when the geometry looked right
   truth.secrets.forEach((s) => {
     if (!s.boxes) return;
@@ -211,7 +234,68 @@ async function check(tool, item) {
     if (again) { const p = problems.find((q) => q.id === s.id); if (p) p.read = again; else problems.push({ id: s.id, what: 'read again in the download', read: again }); }
   });
   ex.unpainted.forEach((u) => problems.push({ id: 'mask@' + u.r.x + ',' + u.r.y, what: 'mask not painted in the download', share: Math.round(u.share * 100) }));
-  return { problems, exported, cap, rec, sensitive: cap.sensitive, regions: cap.regions.filter((r) => r.checked).length };
+  return { problems, exported, cap, rec, sensitive: cap.sensitive, regions: regions.filter((r) => r.checked).length };
+}
+
+// ---------- The face areas in the page itself ----------
+// The pixels of the download inside each rectangle: the share of black ones (97% and more is a mask, as in inspectExport; a dark photo stays below)
+async function darkShares(page, exported, rects) {
+  return page.evaluate(async ({ b64, rects }) => {
+    const bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], { type: 'image/png' }));
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+    const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, W, H).data;
+    URL.revokeObjectURL(url);
+    return rects.map((r) => {
+      const q = window.pixelRect(r, W, H); let dark = 0;
+      for (let y = q.y; y < q.y + q.h; y++) for (let xx = q.x; xx < q.x + q.w; xx++) { const i = (y * W + xx) * 4; if (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 < 40) dark++; }
+      return q.w * q.h ? dark / (q.w * q.h) : 1;
+    });
+  }, { b64: exported.toString('base64'), rects });
+}
+// Once per browser, on the committed screenshot of the Slack template: each face is a row with its checkbox, an unchecked face
+// stays readable in the download, and the faces are masked at the sensitive level only (below it the page says so)
+async function checkFaceUi(browser, base) {
+  const problems = [], bad = (id, what) => problems.push({ id, what });
+  const truth = JSON.parse(fs.readFileSync(path.join(root, 'tests', 'replay', 'slack-faces__x1-light-15px-png.json'), 'utf8'));
+  const expected = truth.truth.secrets.filter((s) => s.kind === 'face').length;
+  const tool = await openTool(browser, base), { page } = tool;
+  try {
+    const rows = () => page.evaluate(() => [...document.querySelectorAll('#list .row[data-key^="face-"]')].map((r) => ({ key: r.dataset.key, checked: r.querySelector('input').checked, type: r.querySelector('.type').textContent })));
+    const settled = (n) => page.waitForFunction((n) => !/Reading|Looking/.test(document.getElementById('imgstatus').textContent) && document.querySelectorAll('#list .row[data-key^="face-"]').length === n, n, { timeout: 240000 });
+    const download = async () => { const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('#dl')]); return fs.readFileSync(await dl.path()); };
+    const level = (v) => page.evaluate((v) => { const r = document.querySelector('input[name=lv][value=' + v + ']'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); r.click(); }, v);
+    await page.setInputFiles('#file', { name: 'slack-faces.png', mimeType: 'image/png', buffer: fs.readFileSync(path.join(root, 'tests', 'faces', 'slack-faces-1x.png')) });
+    await settled(expected).catch(() => bad('face-rows', 'no row for each of the ' + expected + ' faces'));
+    const first = await rows();
+    if (first.length !== expected) bad('face-rows', first.length + ' face rows, ' + expected + ' faces');
+    if (first.some((r) => !r.checked)) bad('face-rows', 'a face row is not checked by default');
+    if (first.some((r) => !/^Face photo/.test(r.type))) bad('face-rows', 'a face row is not labelled “Face photo”');
+    const rects = await page.evaluate(() => window.__faceCaps[window.__faceCaps.length - 1].regions);
+    // all faces masked in the download
+    const all = await darkShares(page, await download(), rects);
+    all.forEach((s, i) => { if (s < 0.97) bad('face-' + (i + 1), 'face not masked in the download (' + Math.round(s * 100) + '% dark)'); });
+    // the first face unchecked: readable, the others masked
+    await page.click('#list .row[data-key="face-1"] input');
+    const some = await darkShares(page, await download(), rects);
+    if (some[0] >= 0.97) bad('face-1', 'an unchecked face is still masked in the download');
+    some.slice(1).forEach((s, i) => { if (s < 0.97) bad('face-' + (i + 2), 'face not masked after another one was unchecked'); });
+    // below the sensitive level: no face row, no mask, and a line that says how many faces were found
+    await level('secret');
+    await settled(0).catch(() => bad('face-level', 'face rows still listed at “Secrets only”'));
+    const note = await page.evaluate(() => document.getElementById('imgstatus').textContent);
+    if (!new RegExp(expected + ' face photos found, not masked at this level').test(note)) bad('face-level', 'no note about the faces found at “Secrets only”: ' + JSON.stringify(note));
+    const none = await darkShares(page, await download(), rects);
+    none.forEach((s, i) => { if (s >= 0.97) bad('face-' + (i + 1), 'a face is masked at “Secrets only”'); });
+    // back to the sensitive level: the faces are listed again, the choice for the first one kept
+    await level('sensitive');
+    await settled(expected).catch(() => bad('face-level', 'face rows not back at “Secrets and sensitive data”'));
+    const back = await rows();
+    if (back.length === expected && (back[0].checked || back.slice(1).some((r) => !r.checked))) bad('face-level', 'the choices for the faces were not kept when the level changed');
+  } catch (e) { bad('face-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
+  return { problems, faces: expected };
 }
 
 // ---------- Run ----------
@@ -254,6 +338,7 @@ try {
         if (RECORD && bname === 'chromium' && (it.kind === 'demo' || it.v.name === variants(it.t, false)[0].name)) {
           fs.mkdirSync(REPLAY, { recursive: true });
           const out = { name: it.id, browser: bname, ocr: ocrHash(root), width: res.rec.width, height: res.rec.height, level: 'sensitive', lines: res.cap.lines, truth: res.rec.truth };
+          if (res.rec.truth.secrets && res.rec.truth.secrets.some((x) => x.kind === 'face')) { out.faces = res.rec.faces; out.faceModel = facesHash(root); }   // the face boxes too, when the screenshot holds face photos
           fs.writeFileSync(path.join(REPLAY, it.id.replace(/\//g, '__') + '.json'), JSON.stringify(out) + '\n');
         }
       } catch (e) {
@@ -261,6 +346,13 @@ try {
         results.push({ browser: bname, id: it.id, error: String(e && e.stack || e) });
         console.log('ERROR     ' + (bname + ' ' + it.id).padEnd(56) + ' ' + (e && e.message || e));
       } finally { await tool.ctx.close(); }
+    }
+    if (!ONLY || ONLY === 'faces-ui') {
+      const t0 = Date.now(), r = await checkFaceUi(browser, base);
+      failed += r.problems.length;
+      results.push({ browser: bname, id: 'faces-ui', secrets: r.faces, regions: r.faces, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
+      console.log((r.problems.length ? 'LEAK      ' : 'ok        ') + (bname + ' faces-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+      r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
     }
     await browser.close();
   }

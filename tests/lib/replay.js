@@ -7,6 +7,7 @@
 //
 // A record (tests/replay/*.json):
 //   { name, width, height, level: 'sensitive' | 'secret', ocr: '<hash of ocr/>', lines: [[{ text, bbox, syms }]],
+//     faces: [{ x, y, w, h, score }] and faceModel: '<hash of the face detector>' (only when the screenshot holds face photos),
 //     truth: { secrets: [{ id, kind, text, boxes: [{x0, y0, x1, y1}] }], keeps: [{ id, text, boxes }] }
 //          or { secretStrings: ['…'], keepStrings: ['…'] }   (a screenshot made by hand: found in the OCR text) }
 'use strict';
@@ -18,6 +19,13 @@ const crypto = require('crypto');
 function ocrHash(root) {
   const dir = path.join(root, 'ocr'), h = crypto.createHash('sha256');
   fs.readdirSync(dir).filter((n) => /\.(js|wasm|gz)$/.test(n)).sort().forEach((n) => { h.update(n); h.update(fs.readFileSync(path.join(dir, n))); });
+  return h.digest('hex').slice(0, 12);
+}
+
+// Hash of the face detector (its model and the code that turns the model's output into boxes): boxes recorded with another one may differ
+function facesHash(root) {
+  const h = crypto.createHash('sha256');
+  ['yunet.onnx', 'detect.mjs'].forEach((n) => { h.update(n); h.update(fs.readFileSync(path.join(root, 'faces', n))); });
   return h.digest('hex').slice(0, 12);
 }
 
@@ -84,7 +92,12 @@ function truthBoxes(ctx, rec) {
 
 // The masks the page draws for these OCR words, as whole-pixel rectangles
 function maskRects(ctx, rec, regions) {
-  const rs = regions || ctx.regionsFromOcr(rec.lines, { sensitive: rec.level === 'sensitive' });
+  // the text the OCR read and the face photos the detector found (personal data: at the sensitive level only)
+  let rs = regions;
+  if (!rs) {
+    const faces = rec.faces && rec.level === 'sensitive' ? ctx.regionsFromFaces(rec.faces, rec.width, rec.height) : [];
+    rs = ctx.regionsFromOcr(ctx.dropWordsInFaces(rec.lines, faces), { sensitive: rec.level === 'sensitive' }).concat(faces);
+  }
   return rs.filter((r) => r.checked).map((r) => ctx.pixelRect(r, rec.width || 1e6, rec.height || 1e6));
 }
 
@@ -105,4 +118,4 @@ function judge(ctx, rec, regions) {
   return { problems, rects, truth };
 }
 
-module.exports = { ocrHash, uncovered, coveredShare, stringBoxes, truthBoxes, maskRects, judge };
+module.exports = { ocrHash, facesHash, uncovered, coveredShare, stringBoxes, truthBoxes, maskRects, judge };

@@ -1,0 +1,86 @@
+{
+  "moghbeli": {
+    "file": "moghbeli.jpg",
+    "face": {
+      "x": 0.273,
+      "y": 0.079,
+      "w": 0.455,
+      "h": 0.562
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Jasmin_Moghbeli_official_portrait.jpg",
+    "credit": "NASA / Bill Stafford",
+    "license": "Public domain"
+  },
+  "kim": {
+    "file": "kim.jpg",
+    "face": {
+      "x": 0.273,
+      "y": 0.053,
+      "w": 0.455,
+      "h": 0.596
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Jonny_Kim_official_portrait.jpg",
+    "credit": "NASA / Bill Stafford",
+    "license": "Public domain"
+  },
+  "lindgren": {
+    "file": "lindgren.jpg",
+    "face": {
+      "x": 0.273,
+      "y": 0.051,
+      "w": 0.455,
+      "h": 0.599
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Kjell_Lindgren_Official_NASA_Portrait_in_2021.jpg",
+    "credit": "NASA / Josh Valcarcel",
+    "license": "Public domain"
+  },
+  "watkins": {
+    "file": "watkins.jpg",
+    "face": {
+      "x": 0.273,
+      "y": -0.013,
+      "w": 0.455,
+      "h": 0.684
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Jessica_Watkins_Official_NASA_Portrait_in_2021.jpg",
+    "credit": "NASA / Josh Valcarcel",
+    "license": "Public domain"
+  },
+  "hines": {
+    "file": "hines.jpg",
+    "face": {
+      "x": 0.273,
+      "y": 0.019,
+      "w": 0.455,
+      "h": 0.641
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Robert_Hines_Official_NASA_Portrait_in_2021.jpg",
+    "credit": "NASA / Josh Valcarcel",
+    "license": "Public domain"
+  },
+  "cristoforetti": {
+    "file": "cristoforetti.jpg",
+    "face": {
+      "x": 0.273,
+      "y": 0.07,
+      "w": 0.455,
+      "h": 0.573
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Samantha_Cristoforetti_Official_NASA_Portrait_in_2022.jpg",
+    "credit": "NASA / Josh Valcarcel",
+    "license": "Public domain"
+  },
+  "dominick": {
+    "file": "dominick.jpg",
+    "face": {
+      "x": 0.273,
+      "y": 0.068,
+      "w": 0.455,
+      "h": 0.576
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Matthew_Dominick_official_portrait.jpg",
+    "credit": "NASA / Bill Stafford",
+    "license": "Public domain"
+  }
+}

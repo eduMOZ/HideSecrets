@@ -12,8 +12,11 @@ For each screenshot:
    - every mask is really painted in the download;
    - reading the download again finds no piece of a secret where it was;
    - no text marked to stay visible is masked.
+   - a face photo (an `<img data-face="name">`, with the face's place in that photo in [`../faces/avatars.json`](../faces/avatars.json)) is a secret like the others: the face detector must give an area over it, and an area over no face is a false alarm. Two templates hold face photos, `slack-faces` and `whatsapp-faces`; every other screenshot has none.
 
 The two German demo screenshots of [`examples/demo/screenshots/`](../../examples/demo/screenshots/) are checked the same way. Their truth is the list of values to find in what the OCR read, in [`templates.mjs`](templates.mjs).
+
+Once per browser, the run also checks the face areas in the page itself (`faces-ui`): the committed screenshot [`../faces/slack-faces-1x.png`](../faces/slack-faces-1x.png) gets one "Face photo" row with a checked checkbox for each face; a face that is unchecked stays readable in the download while the others are masked; at "Secrets only" there is no face row and no mask, and the status line says how many faces were found; back at "Secrets and sensitive data" the faces and the choice made for each are back.
 
 ## Running them
 

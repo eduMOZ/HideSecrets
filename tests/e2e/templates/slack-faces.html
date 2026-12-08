@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Team chat with face photos</title>
+<link rel="stylesheet" href="base.css"><script src="template.js"></script>
+<style>
+  #shot { width: 760px; --bg: #ffffff; --fg: #1d1c1d; --muted: #616061; --line: #e0e0e0; }
+  [data-theme=dark] #shot { --bg: #1a1d21; --fg: #d1d2d3; --muted: #ababad; --line: #363a3f; }
+  #shot { background: var(--bg); color: var(--fg); padding: 10px 20px; border: 1px solid var(--line); }
+  .day { text-align: center; color: var(--muted); font-size: .85em; border-bottom: 1px solid var(--line); line-height: 0; margin: 14px 0 20px; }
+  .day span { background: var(--bg); padding: 0 12px; }
+  .msg { display: flex; gap: 10px; margin: 0 0 16px; }
+  /* The avatar: 36 px, as in Slack; a photo, or two initials on a colour */
+  .av { flex: none; width: 36px; height: 36px; border-radius: 5px; object-fit: cover; display: block; }
+  .ini { color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+  .h b { font-weight: 700; } .t { color: var(--muted); font-size: .8em; margin-left: 6px; }
+  code { font-family: var(--mono); background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+</style></head><body>
+<div id="shot">
+  <div class="day"><span>Today</span></div>
+  <div class="msg"><img class="av" data-face="moghbeli" src="../../faces/avatars/moghbeli.jpg" alt="">
+    <div><div class="h"><b data-s="name">Dana Whitfield</b><span class="t">9:41 AM</span></div>
+    Could you reset my access to the staging portal? My address is <span data-s="email">dana.whitfield@example.org</span></div></div>
+  <div class="msg"><img class="av" data-face="kim" src="../../faces/avatars/kim.jpg" alt="">
+    <div><div class="h"><b data-s="name">Tobias Becker</b><span class="t">9:43 AM</span></div>
+    Done. Your temporary password is <code data-s="password">Fjord7Maple!4</code>, please change it after you sign in.</div></div>
+  <div class="msg"><div class="av ini" style="background:#2eb67d">DB</div>
+    <div><div class="h"><b>deploy-bot</b><span class="t">9:44 AM</span></div>
+    <span data-k>Deploy finished without errors.</span> Call <span data-s="phone">+1 202 555 0143</span> if it fails.</div></div>
+  <div class="msg"><img class="av" data-face="lindgren" src="../../faces/avatars/lindgren.jpg" alt="">
+    <div><div class="h"><b data-s="name">Sven Lindqvist</b><span class="t">9:46 AM</span></div>
+    <span data-k>Please check the status page first.</span> It shows <span data-k>Version 4.12.3</span> and the maintenance window.</div></div>
+  <div class="msg"><img class="av" data-face="watkins" src="../../faces/avatars/watkins.jpg" alt="">
+    <div><div class="h"><b data-s="name">Julia Brandt</b><span class="t">9:48 AM</span></div>
+    Please send the invoice to <span data-s="email">accounts.payable@example.net</span></div></div>
+  <div class="msg"><img class="av" data-face="hines" src="../../faces/avatars/hines.jpg" alt="">
+    <div><div class="h"><b data-s="name">Marcus Oyelaran</b><span class="t">9:50 AM</span></div>
+    Thanks all. The shared mailbox is <span data-s="email">support.desk@example.net</span>, I will add you.</div></div>
+  <div class="msg"><div class="av ini" style="background:#e8912d">SB</div>
+    <div><div class="h"><b>status-bot</b><span class="t">9:52 AM</span></div>
+    <span data-k>All checks passed.</span> Added the shared mailbox for <span data-s="name">Marcus Oyelaran</span>.</div></div>
+  <div class="msg"><img class="av" data-face="cristoforetti" src="../../faces/avatars/cristoforetti.jpg" alt="">
+    <div><div class="h"><b data-s="name">Chiara Moretti</b><span class="t">9:55 AM</span></div>
+    Perfect, I can sign in now. Talk tomorrow!</div></div>
+</div>
+</body></html>

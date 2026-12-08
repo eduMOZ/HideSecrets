@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Phone chat with a profile photo</title>
+<link rel="stylesheet" href="base.css"><script src="template.js"></script>
+<style>
+  #shot { width: 460px; --bg: #efeae2; --fg: #111b21; --muted: #667781; --head: #f0f2f5; --in: #ffffff; --out: #d9fdd3; --line: #d1d7db; }
+  [data-theme=dark] #shot { --bg: #0b141a; --fg: #e9edef; --muted: #8696a0; --head: #202c33; --in: #202c33; --out: #005c4b; --line: #313d45; }
+  #shot { background: var(--bg); color: var(--fg); border: 1px solid var(--line); }
+  /* The header: a round profile photo of 40 px, the name and the last seen */
+  .top { background: var(--head); display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-bottom: 1px solid var(--line); }
+  .pp { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; }
+  .top b { display: block; } .top span { color: var(--muted); font-size: .85em; }
+  .chat { padding: 14px 14px 18px; }
+  .b { max-width: 330px; background: var(--in); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; }
+  .b.out { background: var(--out); margin-left: auto; }
+  .t { color: var(--muted); font-size: .75em; text-align: right; }
+</style></head><body>
+<div id="shot">
+  <div class="top"><img class="pp" data-face="dominick" src="../../faces/avatars/dominick.jpg" alt="">
+    <div><b data-s="name">Daniel Archer</b><span>last seen today at 08:12</span></div></div>
+  <div class="chat">
+    <div class="b">Hi, it is <span data-s="name">Daniel</span>. The router at the office is blinking red again.<div class="t">08:10</div></div>
+    <div class="b out">Can you send me the admin login?<div class="t">08:11</div></div>
+    <div class="b">Wi-Fi password: <span data-s="password">Ridge9Falcon!2</span><div class="t">08:12</div></div>
+    <div class="b out"><span data-k>Thanks, it should work now.</span><br>Call me on <span data-s="phone">+1 202 555 0178</span><div class="t">08:13</div></div>
+  </div>
+</div>
+</body></html>
