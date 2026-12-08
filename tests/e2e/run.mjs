@@ -298,6 +298,50 @@ async function checkFaceUi(browser, base) {
   return { problems, faces: expected };
 }
 
+// Once per browser, the categories of sensitive data: the box of a group turns its categories on or off and shows a dash when only
+// part of it is on; All and the box of a group leave the optional private IPs as they are
+async function checkCatsUi(browser, base) {
+  const problems = [], bad = (id, what) => problems.push({ id, what });
+  const tool = await openTool(browser, base), { page } = tool;
+  try {
+    const state = () => page.evaluate(() => ({
+      groups: [...document.querySelectorAll('#cats input[data-group]')].map((g) => ({ name: g.dataset.group, checked: g.checked, dash: g.indeterminate })),
+      cats: Object.fromEntries([...document.querySelectorAll('#cats input[data-type]')].map((c) => [c.dataset.type, c.checked])),
+      warn: document.getElementById('catwarn').textContent
+    }));
+    const click = (sel) => page.evaluate((sel) => document.querySelector(sel).click(), sel);
+    let st = await state();
+    if (st.groups.length !== 3) bad('cats-groups', st.groups.length + ' group boxes, 3 expected');
+    if (st.groups.some((g) => !g.checked || g.dash)) bad('cats-groups', 'a group box is not checked at first');
+    if (st.cats['Private IP'] !== false) bad('cats-option', 'private IPs are on by default');
+    await click('#cats input[data-group="People"]');
+    st = await state();
+    if (['Person name', 'Face photo', 'Email address', 'Phone number'].some((t) => st.cats[t])) bad('cats-group-off', 'the box of People left a category of the group on');
+    if (!st.cats['User login'] || !st.cats['Public IP']) bad('cats-group-off', 'the box of People turned off a category of another group');
+    if (!/Not masked: .*Person names/.test(st.warn)) bad('cats-group-off', 'no reminder of the categories left visible: ' + JSON.stringify(st.warn));
+    await click('#cats input[data-type="Face photo"]');
+    st = await state();
+    const people = st.groups.find((g) => g.name === 'People');
+    if (!people || people.checked || !people.dash) bad('cats-dash', 'the box of a group partly on shows no dash');
+    await click('#cats input[data-group="Network and devices"]');   // all on: off
+    await click('#cats input[data-group="Network and devices"]');   // and on again
+    st = await state();
+    if (st.cats['Private IP']) bad('cats-option', 'the box of a group turned private IPs on');
+    await click('#catall');
+    st = await state();
+    if (Object.entries(st.cats).some(([t, on]) => t !== 'Private IP' && !on)) bad('cats-all', 'All left a category off');
+    if (st.cats['Private IP']) bad('cats-option', 'All turned private IPs on');
+    if (st.groups.some((g) => !g.checked || g.dash)) bad('cats-all', 'a group box is not checked after All');
+    // the choice is kept: a new page shows the same boxes
+    await click('#cats input[data-group="Accounts and records"]');
+    await page.reload();
+    st = await state();
+    const acc = st.groups.find((g) => g.name === 'Accounts and records');
+    if (!acc || acc.checked || acc.dash) bad('cats-saved', 'the box of a group turned off is not remembered');
+  } catch (e) { bad('cats-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
+  return { problems };
+}
+
 // ---------- Run ----------
 const results = [];
 const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port;
@@ -346,6 +390,13 @@ try {
         results.push({ browser: bname, id: it.id, error: String(e && e.stack || e) });
         console.log('ERROR     ' + (bname + ' ' + it.id).padEnd(56) + ' ' + (e && e.message || e));
       } finally { await tool.ctx.close(); }
+    }
+    if (!ONLY || ONLY === 'cats-ui') {
+      const t0 = Date.now(), r = await checkCatsUi(browser, base);
+      failed += r.problems.length;
+      results.push({ browser: bname, id: 'cats-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
+      console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' cats-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+      r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
     }
     if (!ONLY || ONLY === 'faces-ui') {
       const t0 = Date.now(), r = await checkFaceUi(browser, base);

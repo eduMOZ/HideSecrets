@@ -18,6 +18,8 @@ The two German demo screenshots of [`examples/demo/screenshots/`](../../examples
 
 Once per browser, the run also checks the face areas in the page itself (`faces-ui`): the committed screenshot [`../faces/slack-faces-1x.png`](../faces/slack-faces-1x.png) gets one "Face photo" row with a checked checkbox for each face; a face that is unchecked stays readable in the download while the others are masked; at "Secrets only" there is no face row and no mask, and the status line says how many faces were found; back at "Secrets and sensitive data" the faces and the choice made for each are back.
 
+Once per browser too, the list of categories (`cats-ui`): three group boxes, all checked at first, private IPs off; the box of People unchecks its four categories and nothing else, and the red "Not masked" reminder names them; one of them checked again gives the group box a dash; neither a group box nor **All** turns the private IPs on; a group turned off is still off after a reload.
+
 ## Running them
 
 ```bash
