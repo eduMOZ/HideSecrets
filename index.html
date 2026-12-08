@@ -148,7 +148,10 @@
   #cats .chead b { font-size:13.5px; }
   #cats .cbtns { margin-left:auto; display:flex; gap:6px; }
   #cats .cgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px 24px; }
-  #cats .cgroup .ghead { margin:0 0 2px; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  /* A group's name, darker and bolder; its categories below it, set in under it, on a line that starts at the group's box,
+     their boxes in line with the group's name */
+  #cats .cgroup .ghead { margin:0; font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--ink); }
+  #cats .citems { margin:2px 0 0 9px; padding-left:13px; border-left:2px solid var(--line); }
   #cats .cdetail { color:var(--muted); font-size:12.5px; }
   #cats label { display:flex; gap:8px; align-items:center; cursor:pointer; font-size:13.5px; padding:3px 0; }
   #cats .catwarn { margin-top:10px; }
@@ -2510,7 +2513,7 @@ function makeSampleHar() {
     bar.style.display = LEVEL === 'sensitive' ? '' : 'none';
     if (!bar.dataset.built) {
       bar.dataset.built = '1';
-      var groups = {};
+      var groups = {}, items = {};
       CATS.forEach(function (c) {
         var lab = document.createElement('label'), cb = document.createElement('input'), t = document.createElement('span');
         cb.type = 'checkbox'; cb.dataset.type = c.type;
@@ -2527,9 +2530,10 @@ function makeSampleHar() {
           gcb.type = 'checkbox'; gcb.dataset.group = c.group;
           gcb.onchange = function () { setCats(CATS.filter(function (x) { return x.group === c.group; }), gcb.checked); };
           h.appendChild(gcb); h.appendChild(document.createTextNode(c.group)); g.appendChild(h);
+          items[c.group] = g.appendChild(document.createElement('div')); items[c.group].className = 'citems';
           grid.appendChild(g);
         }
-        g.appendChild(lab);
+        items[c.group].appendChild(lab);
       });
     }
     bar.querySelectorAll('input[data-type]').forEach(function (cb) { cb.checked = !catOff.has(cb.dataset.type); });
