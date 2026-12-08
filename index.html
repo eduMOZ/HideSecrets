@@ -566,7 +566,7 @@ var LANGS = {
     serial: ['serial(?:[ _-]?(?:number|no\\.?))?', 's\\/n', 'service[ _-]?tag', 'asset[ _-]?tag', 'imei', 'udid', 'hardware[ _-]?uuid'],
     cvv: ['cvv2?', 'cvc2?', 'security[ _-]?code', 'card[ _-]?(?:verification|security)[ _-]?(?:code|value)'],
     expiry: ['(?:card[ _-]?)?(?:expiry|expiration|expires?|exp)(?:[ _-]?date)?'],
-    personLabel: ['operator', 'manager', 'requested by', 'requester', 'created by', 'approved by', 'assigned to', 'technician', 'full name is', 'my name is', 'emergency contact', 'name', 'full[ _-]?name', 'display[ _-]?name', 'author', 'owner', 'assignee', 'reporter', 'contact', 'signed in as', 'logged in as', 'account[ ]holder', 'user'],
+    personLabel: ['operator', 'manager', 'requested by', 'requester', 'created by', 'approved by', 'assigned to', 'technician', 'full name is', 'my name is', 'emergency contact', 'name', 'full[ _-]?name', 'display[ _-]?name', 'first[ _-]?name', 'last[ _-]?name', 'given[ _-]?name', 'family[ _-]?name', 'surname', 'author', 'owner', 'assignee', 'reporter', 'contact', 'signed in as', 'logged in as', 'account[ ]holder', 'user'],
     mailHeader: ['from', 'to', 'cc', 'bcc', 'sender', 'recipient'],
     titles: ['Mr', 'Mrs', 'Ms', 'Miss', 'Dr', 'Prof'],
     greeting: ['Hello', 'Hi', 'Hey', 'Dear'],
@@ -2425,7 +2425,8 @@ function splitColumns(lines, depth) {
 // A header row of labels ("Name  Benutzername  E-Mail  Geburtsdatum  IBAN") says what the cells below it hold, as a label
 // says what its value is: every cell of a sensitive column is masked, with the kind its header gives. A header has at
 // least two cells that are labels, and none of its cells ends with ":" (that is a form) or holds a digit. The rows below
-// it are read while their words line up with at least two of its columns.
+// it are read while their words line up with at least two of its columns; a row with no word under a label it knows (a side
+// menu beside the table) is passed over.
 var TABLE_KINDS = [
   ['(?:' + ['secret', 'recovery', 'pin', 'accessCode', 'codeWords'].map(lang).join('|') + '|(?:cl|dl?)ient[ _-]?secret|api[ _-]?key|secret[ _-]?key|token|hash)', 'Password / token / key (table)', true],
   ['(?:' + lang('userLabel') + '|login|benutzer|user|kennung)', 'User login'],
@@ -2440,6 +2441,26 @@ function tableKind(label) {
   var t = label.replace(/[ \t]*\*$/, '').trim();
   for (var i = 0; i < TABLE_KINDS.length; i++) if (TABLE_KINDS[i].re.test(t)) return TABLE_KINDS[i];
   return null;
+}
+// When the columns of a table are far apart, the OCR reads them as blocks, one column after the other ("Username", "admin",
+// "j.doe"… then "Email", …), and joinRows keeps lines far apart from each other. For the tables only, every line on the same
+// row is joined, however far apart, left to right.
+function tableRows(lines) {
+  var box = function (ws) {
+    var y0 = Math.min.apply(null, ws.map(function (w) { return w.bbox.y0; })), y1 = Math.max.apply(null, ws.map(function (w) { return w.bbox.y1; }));
+    return { y0: y0, y1: y1, cy: (y0 + y1) / 2 };
+  };
+  var groups = [];
+  lines.filter(function (ws) { return ws.length; }).map(function (ws) { return { ws: ws, b: box(ws) }; })
+    .sort(function (p, q) { return p.b.cy - q.b.cy; })
+    .forEach(function (l) {
+      // the same row: the line's middle is inside the row, and the row's middle (the mean of its lines') inside the line. A
+      // tall box of OCR junk over two rows holds their middles, but their middle is not inside the rows.
+      var g = groups.filter(function (g) { var m = g.cys / g.n; return l.b.cy >= g.y0 && l.b.cy <= g.y1 && m >= l.b.y0 && m <= l.b.y1; })[0];
+      if (g) { g.ws = g.ws.concat(l.ws); g.y0 = Math.min(g.y0, l.b.y0); g.y1 = Math.max(g.y1, l.b.y1); g.cys += l.b.cy; g.n++; }
+      else groups.push({ ws: l.ws.slice(), y0: l.b.y0, y1: l.b.y1, cys: l.b.cy, n: 1 });
+    });
+  return groups.map(function (g) { return g.ws.sort(function (p, q) { return p.bbox.x0 - q.bbox.x0; }); });
 }
 function tableRegions(lines, opts) {
   var cwOf = function (w) { return (w.bbox.x1 - w.bbox.x0) / Math.max(1, w.text.length); };
@@ -2458,22 +2479,29 @@ function tableRegions(lines, opts) {
     cells.forEach(function (c) { c.kind = tableKind(c.text); });
     if (cells.filter(function (c) { return c.kind; }).length < 2) return;
     // a word belongs to the column whose span holds its middle (columns end half-way between two headers)
-    var colOf = function (w) {
-      var mid = (w.bbox.x0 + w.bbox.x1) / 2;
+    var colAt = function (x) {
       for (var k = 0; k < cells.length; k++) {
         var lo = k ? (cells[k - 1].x1 + cells[k].x0) / 2 : cells[0].x0 - 3 * cells[0].cw;
         var hi = k + 1 < cells.length ? (cells[k].x1 + cells[k + 1].x0) / 2 : cells[k].x1 + 40 * cells[k].cw;
-        if (mid >= lo && mid < hi) return k;
+        if (x >= lo && x < hi) return k;
       }
       return -1;
     };
-    var hy = cyOf(head), hh = hOf(head), prev = hy;
+    var colOf = function (w) { return colAt((w.bbox.x0 + w.bbox.x1) / 2); };
+    var hy = cyOf(head), hh = hOf(head), prev = hy, pitch = 0, first = out.length;
     var rows = lines.filter(function (l) { return l !== head && l.length && cyOf(l) > hy + 0.5 * hh; }).sort(function (a, b) { return cyOf(a) - cyOf(b); });
     for (var r = 0; r < rows.length; r++) {
-      var row = rows[r], cy = cyOf(row);
+      // a box of OCR junk read with no confidence across a column's border ("SL" over two cells and two rows) is not a word
+      var row = rows[r].filter(function (w) { return !(w.conf < 30 && colAt(w.bbox.x0) !== colAt(w.bbox.x1)); });
+      if (!row.length) continue;
+      var cy = cyOf(row);
       var conf = row.filter(function (w) { return typeof w.conf === 'number'; });
       if (!row.some(function (w) { return /[\p{L}\d]{2}/u.test(w.text); }) || (conf.length && conf.reduce(function (a, w) { return a + w.conf; }, 0) / conf.length < 50)) continue;   // a border or an icon read as "|" or "~~ 000000"
-      if (cy - prev > 3.5 * Math.max(hh, hOf(row))) break;   // the table has ended
+      // the table has ended: far below the row before. An admin console's table has tall rows of small text (rows about five
+      // text heights apart), so the first row may be six heights below the header, and the next ones about two row pitches
+      // below the row before (one row the OCR did not read)
+      var h = Math.max(hh, hOf(row));
+      if (cy - prev > (pitch ? Math.max(3.5 * h, 2.2 * pitch) : 6 * h)) break;
       // the row's cells (words apart by a wide gap) each fall in one column: a sentence across columns ends the table
       var rc = [], spans = false;
       row.forEach(function (w) {
@@ -2482,21 +2510,35 @@ function tableRegions(lines, opts) {
       });
       rc.forEach(function (c) { var ks = c.ws.map(colOf).filter(function (k) { return k >= 0; }); if (ks.some(function (k) { return k !== ks[0]; })) spans = true; });
       if (spans) break;
+      // a box, a menu's dots or an icon, read as "=", "[m]", "-" or one letter, is not part of a cell. A row with nothing else
+      // in the columns of a known kind is beside the table: a side menu's item, read on the same line as a row's box, or read
+      // on the header's line, which then gives the table a first column with no kind ("Clients" before "Username")
       var by = {};
-      row.forEach(function (w) { var k = colOf(w); if (k >= 0) (by[k] = by[k] || []).push(w); });
+      row.forEach(function (w) {
+        var k = colOf(w);
+        if (k < 0 || !(/[\p{L}\d]{2}/u.test(w.text) || /^[\p{L}\d]$/u.test(w.text) && w.conf >= 80)) return;
+        (by[k] = by[k] || []).push(w);
+      });
+      if (!Object.keys(by).some(function (k) { return cells[k].kind; })) continue;   // beside the table
       if (Object.keys(by).length < 2) break;
+      if (!pitch) pitch = cy - prev;
       prev = cy;
       Object.keys(by).forEach(function (k) {
         var kind = cells[k].kind, ws = by[k], text = ws.map(function (w) { return w.text; }).join(' ').trim();
         if (!kind || (!kind.secret && !(opts && opts.sensitive))) return;
         if (text.length < 2 || /^[-–—*.·|_]+$/.test(text) || IGNORE.test(text) || /^(?:n\/a|none|keine|leer|null|ja|nein|yes|no|oui|non)$/i.test(text)) return;
-        if (kind.type === 'User login' && GENERIC_USERS.has(text.toLowerCase())) return;
+        if ((kind.type === 'User login' || kind.type === 'Person name') && GENERIC_USERS.has(text.toLowerCase())) return;   // admin
         var x0 = Math.min.apply(null, ws.map(function (w) { return w.bbox.x0; })), x1 = Math.max.apply(null, ws.map(function (w) { return w.bbox.x1; }));
         var y0 = Math.min.apply(null, ws.map(function (w) { return w.bbox.y0; })), y1 = Math.max.apply(null, ws.map(function (w) { return w.bbox.y1; }));
         var pad = Math.max(2, (y1 - y0) * 0.15), px = Math.max(pad, cwOf(ws[0]));
-        out.push({ x: x0 - px, y: y0 - pad, w: x1 - x0 + 2 * px, h: y1 - y0 + 2 * pad, type: kind.type, value: text, key: kind.secret ? normKey(text) : normKey(text).toLowerCase(), checked: true, sens: !kind.secret });
+        out.push({ x: x0 - px, y: y0 - pad, w: x1 - x0 + 2 * px, h: y1 - y0 + 2 * pad, type: kind.type, value: text, key: kind.secret ? normKey(text) : normKey(text).toLowerCase(), checked: true, sens: !kind.secret, col: +k });
       });
     }
+    // The masks of a column are as wide as its widest one: the OCR's box of a word can stop short of its letters ("hugo.per"
+    // read for "hugo.perrin"), and the cells of a column start and end within the same band
+    var mine = out.slice(first), cols = {};
+    mine.forEach(function (r) { var c = cols[r.col] || (cols[r.col] = { x0: r.x, x1: r.x + r.w }); c.x0 = Math.min(c.x0, r.x); c.x1 = Math.max(c.x1, r.x + r.w); });
+    mine.forEach(function (r) { var c = cols[r.col]; r.x = c.x0; r.w = c.x1 - c.x0; delete r.col; });
   });
   return out;
 }
@@ -2526,7 +2568,7 @@ function regionsFromOcr(lines, opts) {
   lines = lines.filter(function (ws) {
     return !(ws.every(function (w) { return typeof w.conf === 'number' && w.conf < 70 && w.text.length <= 2; }) && ws.reduce(function (n, w) { return n + w.text.length; }, 0) <= 4);
   });
-  var rows = joinRows(lines);   // whole rows: a table is read across its columns
+  var rows = joinRows(lines), lines0 = lines;   // whole rows: a table is read across its columns
   lines = joinRows(splitColumns(lines));
   // Two readings of the same words. The first glues the words whose boxes almost touch, as OCR often cuts a token in two;
   // the second keeps them apart, as the boxes of two real words can touch too ("Benutzername" "lautet" -> "Benutzernamelautet").
@@ -2582,7 +2624,7 @@ function regionsFromOcr(lines, opts) {
   });
   // Cells of a table under a sensitive header (only what the readings did not already cover)
   var covered = function (r) { return out.some(function (q) { return q.x <= r.x + 1 && q.x + q.w >= r.x + r.w - 1 && q.y <= r.y + 1 && q.y + q.h >= r.y + r.h - 1; }); };
-  tableRegions(rows, opts).forEach(function (r) { if (!covered(r)) { r.line = -1; out.push(r); } });
+  tableRegions(rows, opts).concat(tableRegions(tableRows(lines0), opts)).forEach(function (r) { if (!covered(r)) { r.line = -1; out.push(r); } });
   // Two masks on a line with nothing read between them: the OCR's box of a word can stop short of its letters
   // ("Personalbogen_Jörg_" boxed 40 px too short, the rest of the name left between two masks). The gap is masked too,
   // when it is shorter than a few characters.

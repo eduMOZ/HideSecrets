@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Users (identity admin console)</title>
+<link rel="stylesheet" href="base.css"><script src="template.js"></script>
+<style>
+  /* The user list of an identity server's admin console: a dark side menu, a toolbar, then a table with a box before each
+     row, the login as a link, small text in tall rows, and a menu (⋮) at the end of each row */
+  #shot { width: 1240px; --bg: #ffffff; --fg: #151515; --muted: #6a6e73; --line: #d2d2d2; --link: #0066cc; --side: #212427; --sidefg: #e0e0e0; --bar: #151515; --warn: #f0ab00; }
+  [data-theme=dark] #shot { --bg: #1b1d21; --fg: #e0e0e0; --muted: #a3a3a3; --line: #444548; --link: #73bcf7; --side: #151515; --sidefg: #e0e0e0; --bar: #0f1011; --warn: #c58c00; }
+  #shot { background: var(--bg); color: var(--fg); font-size: calc(var(--size) * .87); }
+  .warn { background: var(--warn); color: #151515; padding: 4px 16px; font-size: .85em; }
+  .top { background: var(--bar); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; }
+  .top b { letter-spacing: .08em; } .top span { border: 1px solid #555; padding: 2px 10px; }
+  .main { display: grid; grid-template-columns: 210px 1fr; }
+  .side { background: var(--side); color: var(--sidefg); padding: 8px 0 40px; }
+  .side div { padding: 7px 16px; } .side .h { font-size: .85em; margin-top: 18px; } .side .on { background: #4f5255; }
+  .page { padding: 18px 16px; }
+  h1 { font-size: 1.35em; font-weight: 400; margin: 0 0 4px; } .sub { color: var(--muted); margin-bottom: 18px; } .sub a { color: var(--link); text-decoration: none; }
+  .tools { display: flex; gap: 16px; align-items: center; border-top: 1px solid var(--line); padding: 10px 0; }
+  .tools .f { border: 1px solid var(--line); padding: 4px 10px; color: var(--muted); }
+  .tools .b { background: var(--link); color: #fff; padding: 5px 12px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 14px 10px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 700; font-size: .92em; }
+  td a { color: var(--link); text-decoration: none; }
+  input[type=checkbox] { width: 14px; height: 14px; margin: 0; }
+  .k { color: var(--muted); }
+</style></head><body>
+<div id="shot">
+  <div class="warn">⚠ You are logged in as a temporary admin user. To harden security, create a permanent admin account and delete the temporary one.</div>
+  <div class="top"><b>IDENTITY CONSOLE</b><span>admin ▾</span></div>
+  <div class="main">
+    <div class="side">
+      <div>demo-realm · Current realm</div>
+      <div>Manage realms</div>
+      <div class="h">Manage</div>
+      <div>Clients</div><div>Client scopes</div><div>Realm roles</div><div class="on">Users</div><div>Groups</div><div>Sessions</div><div>Events</div>
+      <div class="h">Configure</div>
+      <div>Realm settings</div><div>Authentication</div><div>Identity providers</div><div>User federation</div>
+    </div>
+    <div class="page">
+      <h1>Users</h1>
+      <div class="sub">Users are the users in the current realm. <a>Learn more</a></div>
+      <div class="tools"><span class="f">Default search ▾</span><span class="f">Search user</span><span class="b">Add user</span><span class="k">⋮</span><span>Refresh</span></div>
+      <table>
+        <tr><th><input type="checkbox"></th><th>Username</th><th>Email</th><th>Last name</th><th>First name</th><th></th></tr>
+        <tr><td><input type="checkbox"></td><td><a data-k>admin</a></td><td data-s="email">admin@example.org</td><td>admin</td><td>IT</td><td class="k">⋮</td></tr>
+        <tr><td><input type="checkbox"></td><td><a data-s="login">lucie.marchand</a></td><td data-s="email">lucie.marchand@example.org</td><td data-s="name">Marchand</td><td data-s="name">Lucie</td><td class="k">⋮</td></tr>
+        <tr><td><input type="checkbox"></td><td><a data-s="login">hugo.perrin</a></td><td data-s="email">hugo.perrin@example.org</td><td data-s="name">Perrin</td><td data-s="name">Hugo</td><td class="k">⋮</td></tr>
+        <tr><td><input type="checkbox"></td><td><a data-s="login">ines.garnier</a></td><td data-s="email">ines.garnier@example.org</td><td data-s="name">Garnier</td><td data-s="name">Inès</td><td class="k">⋮</td></tr>
+        <tr><td><input type="checkbox"></td><td><a data-s="login">theo.roussel</a></td><td data-s="email">theo.roussel@example.org</td><td data-s="name">Roussel</td><td data-s="name">Théo</td><td class="k">⋮</td></tr>
+        <tr><td><input type="checkbox"></td><td><a data-s="login">maelys.vasseur</a></td><td data-s="email">maelys.vasseur@example.org</td><td data-s="name">Vasseur</td><td data-s="name">Maëlys</td><td class="k">⋮</td></tr>
+        <tr><td><input type="checkbox"></td><td><a data-s="login">ysolde.fabre</a></td><td data-s="email">ysolde.fabre@example.org</td><td data-s="name">Fabre</td><td data-s="name">Ysolde</td><td class="k">⋮</td></tr>
+        <tr><td><input type="checkbox"></td><td><a data-s="login">yann.leroux</a></td><td data-s="email">yann.leroux@example.org</td><td>–</td><td>–</td><td class="k">⋮</td></tr>
+      </table>
+      <div style="margin-top:14px" class="k"><span data-k>1 - 8</span></div>
+    </div>
+  </div>
+</div>
+</body></html>

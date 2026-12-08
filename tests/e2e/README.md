@@ -13,6 +13,7 @@ For each screenshot:
    - reading the download again finds no piece of a secret where it was;
    - no text marked to stay visible is masked.
    - a face photo (an `<img data-face="name">`, with the face's place in that photo in [`../faces/avatars.json`](../faces/avatars.json)) is a secret like the others: the face detector must give an area over it, and an area over no face is a false alarm. Three templates hold face photos, `slack-faces`, `slack-handles` and `whatsapp-faces`; every other screenshot has none. `slack-handles` also writes the senders as Slack handles (`rbernard 10:14 AM`, `tnguyen 1 hour ago`), with a bot and look-alikes (`standup 10:30`, `created 5 minutes ago`) that must stay visible.
+   - `admin-users` is the user list of an identity admin console: a dark side menu, a box before each row, and the columns `Username`, `Email`, `Last name` and `First name` far apart in tall rows of small text. Every login, address and name must be masked; the generic `admin` account stays visible.
 
 The two German demo screenshots of [`examples/demo/screenshots/`](../../examples/demo/screenshots/) are checked the same way. Their truth is the list of values to find in what the OCR read, in [`templates.mjs`](templates.mjs).
 
