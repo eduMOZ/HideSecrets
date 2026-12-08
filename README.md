@@ -342,7 +342,7 @@ The `faces/` folder contains the [YuNet](https://github.com/ShiqiYu/libfacedetec
 
 ## The page icon
 
-The header has no logo. The icon shown in the browser tab (`assets/favicon.svg`, `assets/favicon-48.png`, `assets/apple-touch-icon.png`) is a plain violet padlock. Replace these files to change it.
+The header has no logo: the name is real text, filled with a gradient from orange to violet (`#FF6600`, `#FB2872`, `#7543E3`). That gradient is used for the name and the tab icon only; buttons, links and selections stay violet. The icon shown in the browser tab (`assets/favicon.svg`, `assets/favicon-48.png`, `assets/apple-touch-icon.png`) is a white padlock on the same gradient. To change it, replace these files and raise the `?v=` number of their links in `index.html`: browsers keep an icon by its address, and would otherwise go on showing the old one.
 
 ## License
 
