@@ -6,6 +6,18 @@
 
 ![A screenshot under review: masked values on the image, detections listed on the right](docs/screenshot-image.webp)
 
+## What it looks like
+
+Before and after, on the same invented screenshot: the original on the left, the version to share on the right.
+
+![The same invented screenshot before and after masking](docs/screenshot-before-after.webp)
+
+A log file: each detected value is replaced in the text by the placeholder it becomes, and listed on the right by kind, where you can uncheck it.
+
+![A log file under review: detected values highlighted in the text and listed on the right](docs/screenshot-text.webp)
+
+All the screenshots use invented data.
+
 ## Why
 
 When an installation goes wrong, people send logs, console output, HAR files and screenshots so that someone can see what is blocking. These often contain passwords, tokens, keys, email addresses or names, and nobody notices.
