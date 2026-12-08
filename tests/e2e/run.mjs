@@ -298,22 +298,26 @@ async function checkFaceUi(browser, base) {
   return { problems, faces: expected };
 }
 
-// Once per browser, the categories of sensitive data: the box of a group turns its categories on or off and shows a dash when only
-// part of it is on; All and the box of a group leave the optional private IPs as they are
+// Once per browser, the categories of sensitive data: the box of a group turns all its categories on or off, the optional
+// private IPs included, and shows a dash when only part of the group is on (so Network and devices by default)
 async function checkCatsUi(browser, base) {
   const problems = [], bad = (id, what) => problems.push({ id, what });
   const tool = await openTool(browser, base), { page } = tool;
   try {
     const state = () => page.evaluate(() => ({
-      groups: [...document.querySelectorAll('#cats input[data-group]')].map((g) => ({ name: g.dataset.group, checked: g.checked, dash: g.indeterminate })),
+      groups: Object.fromEntries([...document.querySelectorAll('#cats input[data-group]')].map((g) => [g.dataset.group, g.indeterminate ? 'dash' : g.checked ? 'on' : 'off'])),
       cats: Object.fromEntries([...document.querySelectorAll('#cats input[data-type]')].map((c) => [c.dataset.type, c.checked])),
+      inNetwork: !!document.querySelector('#cats input[data-type="Private IP"]').closest('.cgroup').querySelector('input[data-group="Network and devices"]'),
+      count: document.getElementById('catcount').textContent,
       warn: document.getElementById('catwarn').textContent
     }));
     const click = (sel) => page.evaluate((sel) => document.querySelector(sel).click(), sel);
+    const NET = '#cats input[data-group="Network and devices"]';
     let st = await state();
-    if (st.groups.length !== 3) bad('cats-groups', st.groups.length + ' group boxes, 3 expected');
-    if (st.groups.some((g) => !g.checked || g.dash)) bad('cats-groups', 'a group box is not checked at first');
+    if (JSON.stringify(st.groups) !== JSON.stringify({ People: 'on', 'Accounts and records': 'on', 'Network and devices': 'dash' })) bad('cats-groups', 'at first: ' + JSON.stringify(st.groups) + ', expected People and Accounts checked, a dash on Network (private IPs off)');
     if (st.cats['Private IP'] !== false) bad('cats-option', 'private IPs are on by default');
+    if (!st.inNetwork) bad('cats-option', 'private IPs are not in the group Network and devices');
+    if (st.warn) bad('cats-option', 'a reminder at first, private IPs off are no oversight: ' + JSON.stringify(st.warn));
     await click('#cats input[data-group="People"]');
     st = await state();
     if (['Person name', 'Face photo', 'Email address', 'Phone number'].some((t) => st.cats[t])) bad('cats-group-off', 'the box of People left a category of the group on');
@@ -321,23 +325,27 @@ async function checkCatsUi(browser, base) {
     if (!/Not masked: .*Person names/.test(st.warn)) bad('cats-group-off', 'no reminder of the categories left visible: ' + JSON.stringify(st.warn));
     await click('#cats input[data-type="Face photo"]');
     st = await state();
-    const people = st.groups.find((g) => g.name === 'People');
-    if (!people || people.checked || !people.dash) bad('cats-dash', 'the box of a group partly on shows no dash');
-    await click('#cats input[data-group="Network and devices"]');   // all on: off
-    await click('#cats input[data-group="Network and devices"]');   // and on again
+    if (st.groups.People !== 'dash') bad('cats-dash', 'the box of a group partly on shows no dash');
+    await click(NET);   // a dash: the whole group, private IPs included
     st = await state();
-    if (st.cats['Private IP']) bad('cats-option', 'the box of a group turned private IPs on');
+    if (st.groups['Network and devices'] !== 'on' || !st.cats['Private IP']) bad('cats-option', 'the box of Network and devices did not turn private IPs on: ' + JSON.stringify(st.groups));
+    if (!/\+ private IPs/.test(st.count)) bad('cats-option', 'the count does not say private IPs are masked: ' + JSON.stringify(st.count));
+    await click(NET);
+    st = await state();
+    if (['Public IP', 'Customer domain', 'Other domain', 'Device or location', 'Private IP'].some((t) => st.cats[t])) bad('cats-group-off', 'the box of Network and devices left a category on');
     await click('#catall');
     st = await state();
-    if (Object.entries(st.cats).some(([t, on]) => t !== 'Private IP' && !on)) bad('cats-all', 'All left a category off');
-    if (st.cats['Private IP']) bad('cats-option', 'All turned private IPs on');
-    if (st.groups.some((g) => !g.checked || g.dash)) bad('cats-all', 'a group box is not checked after All');
+    if (Object.values(st.cats).some((on) => !on)) bad('cats-all', 'All left a category off');
+    if (Object.values(st.groups).some((g) => g !== 'on')) bad('cats-all', 'a group box is not checked after All');
+    await click('#catnone');
+    st = await state();
+    if (Object.values(st.cats).some((on) => on)) bad('cats-none', 'None left a category on');
     // the choice is kept: a new page shows the same boxes
+    await click('#catall');
     await click('#cats input[data-group="Accounts and records"]');
     await page.reload();
     st = await state();
-    const acc = st.groups.find((g) => g.name === 'Accounts and records');
-    if (!acc || acc.checked || acc.dash) bad('cats-saved', 'the box of a group turned off is not remembered');
+    if (st.groups['Accounts and records'] !== 'off' || st.groups['Network and devices'] !== 'on' || !st.cats['Private IP']) bad('cats-saved', 'the boxes are not remembered: ' + JSON.stringify(st.groups));
   } catch (e) { bad('cats-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
   return { problems };
 }
