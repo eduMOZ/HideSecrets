@@ -2,7 +2,7 @@
 
 HideSecrets looks for face photos in images (avatars next to chat messages, a profile photo at the top of a chat) with a small neural network that runs in the browser. Nothing is downloaded when the page runs: the model and the program that runs it are the files below, served with the page.
 
-The files below are not part of HideSecrets itself. They are redistributed unchanged, under their own license.
+The files below are not part of HideSecrets itself. They are redistributed unchanged, under their own license. `detect.mjs` (finding faces in an image with the model: scales, tiles, decoding, one box per face) and `worker.mjs` (the worker the page starts) are HideSecrets' own code.
 
 | Files | Component | Version | Size | License |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Three candidates were measured on 11 public-domain portraits framed as avatars o
 
 | | Model + runtime to bundle | Whole screenshot in one pass | False positives on the negatives |
 |---|---|---|---|
-| **YuNet + ONNX Runtime Web** (MIT + MIT) | 230 KB + 15 MB | any size; faces of 18 px found in 11/11 avatars at 36 px, x2 upscaling 20 px, x3 16 px (10/11); 28-60 ms per image (x1), 100-300 ms (x2, x3) | none |
+| **YuNet + ONNX Runtime Web** (MIT + MIT) | 230 KB + 15 MB | any size; 11/11 avatars found from 36 px (face of 18 px) in one pass at x1, 10-11/11 at 20-24 px with x2 enlargement, 10/11 at 16 px with x3; 28-60 ms per image (x1), 100-300 ms (x2, x3) | none |
 | BlazeFace short range, MediaPipe Tasks (Apache-2.0 + Apache-2.0) | 230 KB + 15.6 MB | no: it looks at 128 x 128 px, found 0/11; tiled it is 10 times slower and invents faces on drawings and text | up to 26 per image |
 | TinyFaceDetector, face-api.js (MIT) | 193 KB + 1.3 MB | found 0/11 with the default settings | none |
 
