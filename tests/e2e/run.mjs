@@ -408,6 +408,55 @@ async function checkPatternsUi(browser, base) {
   return { problems };
 }
 
+// Once per browser, the bar under the review: its one button follows the boxes of the file list only, never the file open in
+// the middle (a ZIP of the checked files from two on, the clean copy alone for one, nothing for none); an unchecked file is
+// marked Excluded and is not left to review; the icon of a row downloads that file alone, the boxes unchanged
+async function checkDownloadUi(browser, base) {
+  const problems = [], bad = (id, what) => problems.push({ id, what });
+  const tool = await openTool(browser, base), { page } = tool;
+  try {
+    const st = () => page.evaluate(() => ({
+      sel: document.getElementById('selcount').textContent, label: document.getElementById('dl').textContent, off: document.getElementById('dl').disabled,
+      help: document.getElementById('dlhelp').textContent, unrev: document.getElementById('unrev').hidden ? '' : document.getElementById('unrevt').textContent,
+      rows: [...document.querySelectorAll('.frow')].map((r) => r.querySelector('.fn').textContent + ': ' + r.querySelector('.st').textContent)
+    }));
+    const save = async (click) => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), click()]); return d.suggestedFilename(); };
+    const demo = path.join(root, 'examples', 'demo');
+    await page.setInputFiles('#file', ['lab-session.log', 'app-startup.env', 'backup-job.conf'].map((n) => path.join(demo, n)));
+    await page.waitForFunction(() => document.querySelectorAll('.frow').length === 3 && !document.querySelector('.frow[data-state=busy]'), null, { timeout: 30000 });
+    let s = await st();
+    const first = s.rows[0].replace(/:.*/, '');   // the file shown first; the two others are not reviewed yet
+    if (s.sel !== '3 of 3 files selected' || s.label !== 'Download all (ZIP, 3 files)' || s.off) bad('download-zip', 'three files checked: ' + JSON.stringify(s));
+    if (s.unrev !== '2 files not reviewed yet') bad('download-review', 'two files not shown yet, the note says ' + JSON.stringify(s.unrev));
+    let name = await save(() => page.click('#dl'));
+    if (!/\.zip$/.test(name)) bad('download-zip', 'three files checked, the button gave ' + name);
+    // the two files not shown unchecked: one file checked, downloaded alone; nothing left to review
+    await page.click('.frow >> nth=1 >> .fx');
+    await page.click('.frow >> nth=2 >> .fx');
+    s = await st();
+    if (s.sel !== '1 of 3 files selected' || s.label !== 'Download clean copy' || s.off) bad('download-one', 'one file checked: ' + JSON.stringify(s));
+    if (s.unrev || !/: Excluded$/.test(s.rows[1]) || !/: Excluded$/.test(s.rows[2])) bad('download-review', 'unchecked files are still left to review: ' + JSON.stringify(s));
+    // another file open in the middle changes nothing: the button still gives the checked file
+    await page.click('.frow >> nth=2 >> .fsel');
+    name = await save(() => page.click('#dl'));
+    if (/\.zip$/.test(name) || name.indexOf(first.replace(/\.[^.]*$/, '') + '-clean') !== 0) bad('download-one', 'one file checked (' + first + '), the button gave ' + name);
+    // the icon of a row: that file alone, the boxes as they were
+    const other = s.rows[1].replace(/:.*/, '');
+    await page.hover('.frow >> nth=1');
+    name = await save(() => page.click('.frow >> nth=1 >> .fdl'));
+    if (name.indexOf(other.replace(/\.[^.]*$/, '') + '-clean') !== 0) bad('download-icon', 'the icon of ' + other + ' gave ' + name);
+    if ((await st()).sel !== '1 of 3 files selected') bad('download-icon', 'the icon of a row changed the boxes');
+    // none checked: no download; all checked again: the ZIP of three
+    await page.click('#zexc');
+    s = await st();
+    if (!s.off || s.help !== 'Select at least one file') bad('download-none', 'no file checked: ' + JSON.stringify(s));
+    await page.click('#zinc');
+    s = await st();
+    if (s.label !== 'Download all (ZIP, 3 files)' || s.off) bad('download-zip', 'all files checked again: ' + JSON.stringify(s));
+  } catch (e) { bad('download-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
+  return { problems };
+}
+
 // Once per browser, the card "What gets masked": under the drop zone (the action comes before the settings); at Secrets only no
 // Customize and no panel, the summary saying "Secrets only"; at the level with sensitive data Customize opens and closes its
 // panel (aria-expanded), whose three rule boxes sit side by side; the words typed are kept after a reload, the panel closed again
@@ -522,6 +571,13 @@ try {
       failed += r.problems.length;
       results.push({ browser: bname, id: 'cats-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
       console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' cats-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+      r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
+    }
+    if (!ONLY || ONLY === 'download-ui') {
+      const t0 = Date.now(), r = await checkDownloadUi(browser, base);
+      failed += r.problems.length;
+      results.push({ browser: bname, id: 'download-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
+      console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' download-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
       r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
     }
     if (!ONLY || ONLY === 'faces-ui') {

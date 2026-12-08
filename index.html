@@ -114,7 +114,7 @@
   .rhead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; }
   .rhead h2 { margin:0; font-size:24px; font-weight:800; letter-spacing:-.015em; }
   #rsub { font-size:15px; color:var(--muted2); }
-  #work { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,360px); gap:16px; height:calc(100vh - 148px); min-height:560px; }
+  #work { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,360px); gap:16px; height:calc(100vh - 240px); min-height:500px; }
   #work.many { grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(300px,360px); }
   #work:not(.many) > #side { display:none; }
   .panel { display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
@@ -133,8 +133,8 @@
   .meter { display:block; height:6px; border-radius:3px; background:var(--line2); overflow:hidden; }
   .meter > span { display:block; height:100%; width:0; border-radius:3px; background:var(--accent); }
   #side .phead .link { align-self:flex-start; }
-  /* Files: the search, what goes in the ZIP, then one row per file: its box (in the ZIP or not), its name, where its review
-     stands, and how many items were found in it */
+  /* Files: the search, then one row per file: its box (downloaded or not), its name, where its review stands, how many items
+     were found in it, and a button to download it alone */
   .pblock { display:flex; flex-direction:column; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line2); }
   #fsearch { display:flex; gap:8px; align-items:center; }
   #fqw { position:relative; flex:1; min-width:0; display:flex; }
@@ -145,8 +145,6 @@
   #fqx:hover { background:color-mix(in srgb, currentColor 15%, transparent); }
   #fqw.has #fqx { display:block; }
   #fqn { white-space:nowrap; }
-  #fzip { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; font-size:14px; color:var(--soft-ink); }
-  #fzip strong { color:var(--ink); }
   .zbtns { display:flex; gap:4px; }
   .zbtns .link { padding:0 10px; }
   #flist { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:4px; padding:8px; }
@@ -166,6 +164,20 @@
   .frow.cur .fcnt { background:var(--card); }
   .frow.bad .fcnt { background:var(--bad-bg); color:var(--bad); }
   .frow.off .fn { text-decoration:line-through; opacity:.6; }
+  /* Download this file alone, without touching the boxes. With a mouse it shows over the count when the row is pointed at or
+     has the focus; on a touch screen it is always there */
+  .fdl { flex:none; display:grid; place-items:center; width:36px; height:36px; padding:0; border:0; border-radius:18px; background:transparent; color:var(--accent-ink); opacity:0; }
+  .fdl svg { width:18px; height:18px; }
+  .fdl:disabled { color:var(--muted); cursor:not-allowed; }
+  .frow:is(:hover, :focus-within) .fdl { opacity:1; }
+  .frow.bad .fdl { display:none; }
+  @media (hover: hover) {
+    .frow { position:relative; }
+    .fdl { position:absolute; right:8px; top:50%; transform:translateY(-50%); background:var(--field); }
+    .frow.cur .fdl { background:var(--seg); }
+    .fdl:hover:not(:disabled) { box-shadow:inset 0 0 0 1px var(--line3); }
+  }
+  @media (hover: none) { .fdl { opacity:1; } }
   .frow.match { box-shadow:inset 4px 0 0 #f5c400; }
   .frow.nomatch { opacity:.45; }
   .pfoot { padding:12px 16px; border-top:1px solid var(--line2); font-size:12px; line-height:1.4; color:var(--muted); }
@@ -276,16 +288,25 @@
   .skel i { display:block; height:44px; border-radius:12px; background:var(--skel); }
   .skel i.h { width:60%; height:18px; border-radius:9px; background:var(--skel2); }
   .skel i.h ~ i.h { width:45%; margin-top:6px; }
-  /* What to do next: a reminder of the files not reviewed yet, then the downloads */
-  #dlbox { display:flex; flex-direction:column; gap:10px; padding:14px 16px; border-top:1px solid var(--line2); }
+  /* Under the three panels: which files are downloaded, the files to share not reviewed yet, and the one download button. The
+     button follows the boxes of the file list only, never the file open in the middle */
+  #actions { flex:none; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:12px 16px; padding:12px 16px; background:var(--card); border:1px solid var(--line); border-radius:16px; }
+  .asel { grid-column:1; justify-self:start; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; font-size:14px; color:var(--soft-ink); }
+  #selcount { font-weight:600; color:var(--ink); }
+  #unrev { grid-column:2; }
+  .adl { grid-column:3; justify-self:end; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px 16px; }
+  #dlhelp { font-size:13px; color:var(--soft-ink); }
+  #dl { min-width:260px; padding:0 28px; }
+  @media (max-width: 960px) {
+    #actions { grid-template-columns:minmax(0,1fr); }
+    .asel, #unrev, .adl { grid-column:1; }
+    .adl { justify-self:stretch; }
+    #dl { flex:1; }
+  }
   .unrev { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border:1px solid var(--warn-line); border-radius:12px; background:var(--warn-bg); color:var(--warn-ink); font-size:13px; line-height:1.4; }
   .unrev button { flex:none; min-height:36px; padding:0 12px; border:1px solid var(--warn-btn); border-radius:18px; background:var(--card); color:var(--warn-ink); font-size:13px; font-weight:600; }
-  #curfile { font-size:13px; color:var(--soft-ink); overflow-wrap:anywhere; }
   .big { min-height:48px; border-radius:24px; font-size:16px; font-weight:600; }
-  #dlzip { border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font-size:15px; }
-  #dlzip:hover:not(:disabled) { background:var(--seg); }
   #dl:disabled { border-color:var(--off-btn); background:var(--off-btn); color:var(--muted2); opacity:1; cursor:not-allowed; }
-  #dlzip:disabled { border-color:var(--field-line); color:var(--muted); opacity:1; cursor:not-allowed; }
   /* Removing all files asks first: the review would be lost */
   #dlg { width:min(440px, calc(100% - 48px)); padding:24px; border:0; border-radius:16px; background:var(--card); color:var(--ink); box-shadow:0 16px 48px rgb(36 18 63 / .25); }
   #dlg::backdrop { background:rgb(36 18 63 / .45); }
@@ -452,8 +473,6 @@
         <div class="pblock">
           <div id="fsearch"><span id="fqw"><input type="search" id="fq" placeholder="Search a file name…" aria-label="Search a file name"><button type="button" id="fqx" aria-label="Clear the search" title="Clear the search">×</button></span>
             <span class="small" id="fqn"></span></div>
-          <div id="fzip"><span>In the ZIP: <strong id="zcount"></strong></span>
-            <span class="zbtns"><button type="button" class="link" id="zinc">Include all</button><button type="button" class="link" id="zexc">Exclude all</button></span></div>
         </div>
         <div id="flist"></div>
         <div class="pfoot" id="sidefoot">
@@ -491,13 +510,12 @@
         <div class="phead"><div class="ptitle" id="count"></div><div class="psub" id="countsub"></div></div>
         <div class="catwarn" id="catwarn2"></div>
         <div id="list"></div>
-        <div id="dlbox">
-          <div class="unrev" id="unrev" hidden><span id="unrevt"></span><button type="button" id="gounrev">Review it</button></div>
-          <div id="curfile"></div>
-          <button type="button" class="primary big" id="dl">Download clean copy</button>
-          <button type="button" class="big" id="dlzip" hidden>Download all (ZIP)</button>
-        </div>
       </section>
+    </div>
+    <div id="actions" role="group" aria-label="Download">
+      <div class="asel"><span id="selcount"></span><span class="zbtns" id="zbtns"><button type="button" class="link" id="zinc">Include all</button><button type="button" class="link" id="zexc">Exclude all</button></span></div>
+      <div class="unrev" id="unrev" hidden><span id="unrevt"></span><button type="button" id="gounrev">Review it</button></div>
+      <div class="adl"><span id="dlhelp"></span><button type="button" class="primary big" id="dl" aria-describedby="dlhelp">Download clean copy</button></div>
     </div>
   </section>
   </div>
@@ -2698,7 +2716,6 @@ function makeSampleHar() {
     // A new customer domain: look for it again in the files already read
     if (fresh && !relearn) relearn = setTimeout(function () { relearn = null; applyLevel(); }, 0);
   }
-  function dlLabel() { return F && F.pasted ? 'Copy clean text' : 'Download clean copy'; }
 
   function items() { return F ? (F.kind === 'image' ? F.regions : F.dets) : []; }
   function renumber(f) { (f.kind === 'image' ? f.regions : f.dets).forEach(function (d, i) { d.id = i; }); }
@@ -3454,20 +3471,22 @@ function makeSampleHar() {
     select(files.indexOf(next));
   });
 
-  // ---------- Choosing what goes in the ZIP ----------
-  // Every file is in the ZIP unless it is unchecked in the list (f.excluded). Pasted text is copied, never zipped; a file that
-  // could not be read has nothing to put in it.
-  function zipFiles() { return files.filter(function (f) { return !f.pasted && f.status !== 'unreadable'; }); }
+  // ---------- Choosing what is downloaded ----------
+  // Every file is downloaded unless it is unchecked in the list (f.excluded); pasted text too, as a .txt file. A file that could
+  // not be read has nothing to download: its box is off and it is never counted. The file open in the middle plays no part.
+  function selectable(f) { return f.status !== 'unreadable'; }
+  function zipFiles() { return files.filter(selectable); }
   function inZip() { return zipFiles().filter(function (f) { return !f.excluded; }); }
   // "Include all" / "Exclude all" act on the files that match the search while one is active
-  function zipTargets() { return (query ? matches() : files).filter(function (f) { return !f.pasted && f.status !== 'unreadable'; }); }
+  function zipTargets() { return (query ? matches() : files).filter(selectable); }
   function setIncluded(list, on) { list.forEach(function (f) { f.excluded = !on; }); renderFiles(); }
   $('zinc').onclick = function () { setIncluded(zipTargets(), true); };
   $('zexc').onclick = function () { setIncluded(zipTargets(), false); };
-  // The files still to review: the ones that will be shared (in the ZIP, or pasted), finished, not shown yet
-  function toReview(f) { return f.status !== 'unreadable' && (f.pasted || !f.excluded) && !f.seen && !isReading(f); }
+  // The files still to review: the checked ones, finished, not shown yet. An unchecked file needs no review.
+  function toReview(f) { return selectable(f) && !f.excluded && !f.seen && !isReading(f); }
   $('gounrev').onclick = function () {
-    for (var k = 1; k <= files.length; k++) { var g = files[(cur + k) % files.length]; if (toReview(g)) { select(files.indexOf(g)); return; } }
+    var g = files.filter(toReview)[0];   // the first one in the list
+    if (g) select(files.indexOf(g));
   };
   // How many values a file holds, and how many of them are masked (a value found several times counts once)
   function counts(f) {
@@ -3482,6 +3501,7 @@ function makeSampleHar() {
     if (f.status === 'reading') return f.ocrAt === undefined ? { t: paused ? 'Paused' : 'Waiting to be read' }
       : { t: 'Reading the text in the image… ' + Math.round(f.ocrAt * 100) + '%', p: f.ocrAt };
     if (f.faceState === 'pending') return { t: 'Looking for faces…' };
+    if (f.excluded) return { t: 'Excluded' };
     if (f.status === 'error') return { t: 'Text not read: mask it by hand', c: 'todo' };
     if (f.seen) return { t: '✓ Reviewed' + (n ? '' : ' · nothing found'), c: 'ok' };
     return batchBusy ? { t: '✓ Done', c: 'ok' } : { t: 'Not reviewed yet', c: 'todo' };
@@ -3491,30 +3511,35 @@ function makeSampleHar() {
   function renderFiles() {
     schedulePatterns();   // the count of values found for each pattern to always mask
     var many = files.length > 1, list = $('flist'), found = 0, done = 0, shared = 0, seen = 0;
-    var batchBusy = files.some(isReading), zippable = zipFiles();
+    var batchBusy = files.some(isReading);
+    if (!many && files[0]) files[0].excluded = false;   // a single file, without its list, is always the one downloaded
+    // The progress at the top counts the checked files only: an unchecked file is not downloaded, so it needs no review
+    var selBusy = inZip().some(isReading);
     $('work').classList.toggle('many', many);
     $('nav').hidden = !many;
     files.forEach(function (f, i) {
       if (!f.row) {
         f.row = document.createElement('div');
         f.row.className = 'frow'; f.row.title = f.path;
-        f.row.innerHTML = '<input type="checkbox" class="fx"><button type="button" class="fsel"><span class="fn"></span><span class="st"></span><span class="meter"><span></span></span></button><span class="fcnt"></span>';
-        f.cb = f.row.children[0]; f.sel = f.row.children[1]; f.cnt = f.row.children[2];
+        f.row.innerHTML = '<input type="checkbox" class="fx"><button type="button" class="fsel"><span class="fn"></span><span class="st"></span><span class="meter"><span></span></span></button><span class="fcnt"></span><button type="button" class="fdl"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg></button>';
+        f.cb = f.row.children[0]; f.sel = f.row.children[1]; f.cnt = f.row.children[2]; f.dlb = f.row.children[3];
         f.st = f.sel.children[1]; f.bar = f.sel.children[2];
         f.sel.firstChild.textContent = f.label || f.name;   // with its extension; the full path in the tooltip
-        if (f.pasted) { f.cb.style.visibility = 'hidden'; f.cb.tabIndex = -1; }   // pasted text is copied, not zipped
-        f.cb.title = 'Include this file in the ZIP';
-        f.cb.setAttribute('aria-label', 'Include ' + f.path + ' in the ZIP');
+        f.cb.title = 'Download this file';
+        f.cb.setAttribute('aria-label', 'Download ' + (f.label || f.path));
         f.cb.onclick = function (e) { e.stopPropagation(); };   // ticking the box does not open the file
         f.cb.onchange = function () { f.excluded = !f.cb.checked; renderFiles(); };
+        f.dlb.title = 'Download the clean copy of this file only';
+        f.dlb.setAttribute('aria-label', 'Download clean copy of ' + (f.label || f.name));
+        f.dlb.onclick = function (e) { e.stopPropagation(); downloadOne(f); };   // the boxes stay as they are
         f.row.onclick = function () { select(files.indexOf(f)); };
         list.appendChild(f.row);
       }
-      var bad = f.status === 'unreadable', busy = isReading(f), c = counts(f), st = fileState(f, batchBusy, c.n);
+      var bad = f.status === 'unreadable', busy = isReading(f), c = counts(f), st = fileState(f, selBusy, c.n);
       found += c.n;
-      if (!busy) done++;
-      if (!bad && (f.pasted || !f.excluded)) { shared++; if (f.seen) seen++; }
+      if (!bad && !f.excluded) { shared++; if (f.seen) seen++; if (!busy) done++; }
       f.cb.checked = !f.excluded && !bad; f.cb.disabled = bad;
+      f.dlb.disabled = busy;
       var hit = query && f.path.toLowerCase().indexOf(query) >= 0;
       f.row.className = 'frow' + (i === cur ? ' cur' : '') + (f.excluded && !bad ? ' off' : '') + (bad ? ' bad' : '') + (query ? (hit ? ' match' : ' nomatch') : '');
       f.row.dataset.state = busy ? 'busy' : bad ? 'bad' : 'done';
@@ -3524,16 +3549,13 @@ function makeSampleHar() {
       if (st.p !== undefined) f.bar.firstChild.style.width = Math.round(st.p * 100) + '%';
       f.cnt.textContent = bad ? '!' : busy ? '…' : c.n;
     });
-    var n = files.length, part = batchBusy ? done / n : shared ? seen / shared : 1;
-    $('rtitle').textContent = batchBusy ? 'Analyzing your file' + (n > 1 ? 's' : '') : 'Review what was found';
-    $('rsub').textContent = batchBusy ? 'This stays on your device.' : 'Uncheck what can stay readable.';
+    var n = files.length, part = shared ? (selBusy ? done : seen) / shared : 0;
+    $('rtitle').textContent = selBusy ? 'Analyzing your file' + (n > 1 ? 's' : '') : 'Review what was found';
+    $('rsub').textContent = selBusy ? 'This stays on your device.' : 'Uncheck what can stay readable.';
     $('fcount').textContent = n + ' file' + (n > 1 ? 's' : '') + ' · ' + (batchBusy ? 'analyzing…' : found + ' item' + (found === 1 ? '' : 's') + ' found');
-    $('revlabel').textContent = batchBusy ? done + ' of ' + n + ' done' : seen + ' of ' + shared + ' reviewed' + (shared === n ? '' : ' · ' + (n - shared) + ' left out');
-    $('revlabel').title = shared === n ? '' : 'Files left out of the ZIP, and files that could not be read, are not counted.';
+    $('revlabel').textContent = !shared ? 'No file selected' : selBusy ? done + ' of ' + shared + ' done' : seen + ' of ' + shared + ' reviewed';
+    $('revlabel').title = shared === n ? '' : 'Only the checked files count: an unchecked file is not downloaded, so it needs no review.';
     $('revbar').style.width = Math.round(part * 100) + '%';
-    var nIn = inZip().length;
-    $('fzip').hidden = zippable.length < 2;
-    $('zcount').textContent = nIn + ' of ' + zippable.length;
     $('zinc').textContent = query ? 'Include matches' : 'Include all';
     $('zexc').textContent = query ? 'Exclude matches' : 'Exclude all';
     $('zinc').disabled = $('zexc').disabled = !zipTargets().length;
@@ -3552,23 +3574,18 @@ function makeSampleHar() {
     updateButtons();
   }
 
+  // The bar under the panels: the one download button follows the boxes of the file list. One file checked: its clean copy;
+  // two or more: a ZIP of their clean copies. Only the checked files matter: one left out never holds the download back.
   function updateButtons() {
-    if (!F) return;
-    var busy = isReading(F), bad = F.status === 'unreadable';
-    $('dl').textContent = dlLabel();
-    $('dl').disabled = busy || bad;
-    // Only the files that go in the ZIP matter: a file left out never has to be finished
-    var inc = inZip(), total = zipFiles().length, imgs = inc.filter(function (f) { return f.kind === 'image'; }), left = imgs.filter(isReading).length;
-    $('dlzip').hidden = total < 2;
-    $('dlzip').disabled = busy || !inc.length || inc.some(isReading);
-    $('dlzip').textContent = left ? 'Download all (ZIP): reading images, ' + (imgs.length - left) + ' of ' + imgs.length + ' done'
-      : inc.length < total ? 'Download ' + inc.length + ' of ' + total + ' files (ZIP)'
-      : 'Download all (ZIP, ' + total + ' files)';
-    $('curfile').textContent = busy ? 'Available once the analysis is done.' : 'Current file: ' + (F.label || F.name);
+    var sel = inZip(), total = zipFiles().length, many = files.length > 1, busy = sel.some(isReading);
+    $('selcount').textContent = many ? sel.length + ' of ' + total + ' file' + (total === 1 ? '' : 's') + ' selected' : '1 file';
+    $('zbtns').hidden = !many;
+    $('dl').textContent = sel.length > 1 ? 'Download all (ZIP, ' + sel.length + ' files)' : 'Download clean copy';
+    $('dl').disabled = !sel.length || busy;
+    $('dlhelp').textContent = !total ? 'No file could be read.' : !sel.length ? 'Select at least one file' : busy ? 'Available once the analysis is done.' : '';
     var todo = files.filter(toReview).length;
-    $('unrev').hidden = !todo || files.some(isReading);
+    $('unrev').hidden = !todo || busy;
     $('unrevt').textContent = todo + ' file' + (todo > 1 ? 's' : '') + ' not reviewed yet';
-    $('gounrev').textContent = todo > 1 ? 'Review the next' : 'Review it';
   }
 
   function render() {
@@ -3628,7 +3645,7 @@ function makeSampleHar() {
   function hideValue(v) { var s = String(v).replace(/\s+/g, ' ').trim(); return s.length <= 8 ? '•'.repeat(s.length) : s.slice(0, 2) + '••••••' + s.slice(-2); }
   // The placeholder of each value of a text file, as in its clean copy: the numbering of the batch (see output)
   function placeholders(f) {
-    var sh = f.pasted ? { nums: {}, counts: {} } : batchState(), out = {};
+    var sh = batchState(), out = {};
     f.dets.forEach(function (d) {
       if (!d.checked) return;
       var p = d.prefix || 'SECRET', k = p + '|' + d.key;
@@ -4095,16 +4112,17 @@ function makeSampleHar() {
     return name.replace(/\.[^./]*$/, '') + ext;
   }
   // { blob, single: name for a single download, zip: path inside the archive }
-  // The text files of a batch share one numbering ([SECRET_1] is the same value in every file); pasted text has its own.
-  // A file left out of the ZIP is not part of the batch: it must not leave gaps in the numbers of the others.
+  // The text files of a batch share one numbering ([SECRET_1] is the same value in every file), pasted text included.
+  // A file left out of the download is not part of the batch: it must not leave gaps in the numbers of the others.
   function batchState() {
-    return batchNumbering(files.filter(function (x) { return x.kind === 'text' && !x.pasted && !x.excluded && x.status !== 'unreadable'; }).map(function (x) { return x.dets; }));
+    return batchNumbering(files.filter(function (x) { return x.kind === 'text' && !x.excluded && x.status !== 'unreadable'; }).map(function (x) { return x.dets; }));
   }
   function output(f, shared) {
     if (f.kind === 'text') {
       if (f.status === 'unreadable') return Promise.resolve(null);
-      var blob = new Blob([sanitize(f.text, f.dets, f.pasted ? null : (shared || batchState()))], { type: 'text/plain;charset=utf-8' });
+      var blob = new Blob([sanitize(f.text, f.dets, shared || batchState())], { type: 'text/plain;charset=utf-8' });
       var cut = f.path.indexOf('/');
+      if (f.pasted) return Promise.resolve({ blob: blob, single: f.file, zip: f.file });   // pasted-text-1-clean.txt
       return Promise.resolve({ blob: blob, single: cleanName(f.name), zip: (f.fromArchive || f.fromFolder) && cut > 0 ? f.path.slice(0, cut) + '-clean' + f.path.slice(cut) : cleanName(f.path) });
     }
     if (!f.img) return Promise.resolve(null);
@@ -4114,32 +4132,23 @@ function makeSampleHar() {
       return { blob: b, single: cleanName(withExt(f.name, b.type)), zip: cut > 0 ? p.slice(0, cut) + '-clean' + p.slice(cut) : 'masked-screenshots/' + p };
     });
   }
-  // Pasted text: copy the result. Dropped files: download them.
-  function copyText(t, btn) {
-    function done(ok) {
-      btn.textContent = ok ? 'Copied ✓' : 'Copy failed: select the text by hand';
-      setTimeout(function () { btn.textContent = dlLabel(); }, 2000);
-    }
-    function fallback() {
-      var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* refused by the browser */ }
-      ta.remove(); done(ok);
-    }
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function () { done(true); }, fallback);
-    else fallback();
-  }
   // An image the OCR could not read, with no area masked by hand, would be exported as an unmasked copy
   function unprotected(f) {
     return f.kind === 'image' && f.status === 'error' && !f.confirmed && !f.regions.some(function (r) { return r.checked && !r.face; });   // a face mask does not stand for the text left unread
   }
-  $('dl').onclick = function () {
-    if (F.pasted) { copyText(sanitize(F.text, F.dets), $('dl')); return; }
-    if (unprotected(F)) {
+  // One file: its clean copy, with its own extension, no ZIP
+  function downloadOne(f) {
+    if (isReading(f) || !selectable(f)) return;
+    if (unprotected(f)) {
       if (!confirm('The text in this image could not be read and no area is masked: the file you download is an unmasked copy.\n\nDownload it anyway?')) return;
-      F.confirmed = true;
+      f.confirmed = true;
     }
-    output(F).then(function (o) { if (o) saveBlob(o.blob, o.single); });
+    output(f).then(function (o) { if (o) saveBlob(o.blob, o.single); });
+  }
+  $('dl').onclick = function () {
+    var sel = inZip();
+    if (sel.length === 1) downloadOne(sel[0]);
+    else if (sel.length > 1) downloadZip(sel);
   };
 
   // Minimal ZIP (no compression), to download everything at once
@@ -4173,9 +4182,8 @@ function makeSampleHar() {
     for (var k = 0; k < Math.min(n, items.length); k++) ps.push(run());
     return Promise.all(ps).then(function () { return res; });
   }
-  $('dlzip').onclick = function () {
-    var inc = inZip();   // the files unchecked in the list stay out
-    if (!inc.length) return;
+  function downloadZip(inc) {   // the files checked in the list; the others stay out
+    if (!inc.length || inc.some(isReading)) return;
     var shared = batchState();
     var left = inc.filter(unprotected);
     if (left.length && !confirm(left.length + ' image' + (left.length > 1 ? 's' : '') + ' could not be read and ' + (left.length > 1 ? 'have' : 'has') + ' no masked area:\n\n' +
@@ -4201,7 +4209,7 @@ function makeSampleHar() {
       var t = Object.keys(tops);
       saveBlob(makeZip(entries), t.length === 1 && t[0] ? t[0] + '-clean.zip' : 'hidesecrets.zip');
     });
-  };
+  }
 
   // ---------- Buttons and drop zone ----------
   $('pick').onclick = function () { $('file').click(); };
@@ -4218,6 +4226,7 @@ function makeSampleHar() {
   function addPasted(t) {
     if (!t || !t.trim()) return;
     var f = addText(t, 'Pasted text ' + (++pastedSeq)); f.pasted = true;
+    f.file = 'pasted-text-' + pastedSeq + '-clean.txt';   // its clean copy, alone or in the ZIP
     select(files.length - 1);
   }
   $('paste').addEventListener('paste', function (e) {

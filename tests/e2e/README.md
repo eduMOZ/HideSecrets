@@ -22,6 +22,8 @@ Once per browser too, the list of categories (`cats-ui`), in the panel that **Cu
 
 Once per browser too, the patterns to always mask (`patterns-ui`): the panel is closed at first and lists the pattern of the product settings (`NIM-######` in `config.example.js`); `#####` is refused as too broad and `/(a+)+$/` as too slow; a pasted text gets its `TCK-…`, `CUST-…` and `NIM-…` values masked and not its process number, and each pattern counts one value; at **Secrets only** the patterns mask nothing; after a reload the panel is closed again and the patterns are back.
 
+Once per browser too, the bar under the review (`download-ui`): three text files dropped at once give "3 of 3 files selected", "Download all (ZIP, 3 files)", a ZIP, and "2 files not reviewed yet"; with the two files not shown unchecked, they read **Excluded**, nothing is left to review, and the button says "Download clean copy" and gives the checked file alone, even while another file is open in the middle; the download icon of a row gives that file alone and leaves the boxes as they were; with no box checked the button is off ("Select at least one file").
+
 Once per browser too, the card **What gets masked** (`options-ui`): it comes after the drop zone; at **Secrets only** there is no **Customize** and no panel, and the card says "Secrets only"; at the level with sensitive data **Customize** is shown with its panel closed, opens it (`aria-expanded`) on the three rule boxes side by side, and closes it; the words typed are kept after a reload, the panel closed again.
 
 ## Running them
