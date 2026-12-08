@@ -158,6 +158,13 @@
   #cats .cdetail { color:var(--muted); font-size:12.5px; }
   #cats label { display:flex; gap:8px; align-items:center; cursor:pointer; font-size:13.5px; padding:3px 0; }
   #cats .catwarn { margin-top:10px; }
+  .foot { max-width:1440px; margin:0 auto; padding:0 16px 32px; color:var(--muted); font-size:13px; }
+  .foot > a { display:inline-flex; align-items:center; gap:8px; margin-top:18px; padding-top:18px; color:var(--accent); font-weight:700; font-size:14.5px; text-decoration:none; }
+  .foot > a:hover { text-decoration:underline; }
+  .foot > a svg { width:18px; height:18px; }
+  .foot p { margin:6px 0 0; }
+  .foot p a { color:inherit; }
+  .foot::before { content:''; display:block; border-top:1px solid var(--line); }
   /* Patterns to always mask: closed until the user has some; one line of status per pattern */
   #pats { margin:-4px 0 14px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
   #pats summary { cursor:pointer; font-size:13.5px; }
@@ -286,6 +293,11 @@
     </div>
   </div>
 </main>
+<!-- Where the code comes from and under which licenses; the links open in a new tab, so the files open here are kept -->
+<footer class="foot">
+  <a href="https://github.com/eduMOZ/HideSecrets" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a>
+  <p>Mozilla Public License 2.0. Includes <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">Tesseract.js</a> (Apache-2.0) to read screenshots, and <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">YuNet and ONNX Runtime Web</a> (MIT) to find faces.</p>
+</footer>
 
 <!-- Optional product settings, kept out of the repository (see config.example.js) -->
 <script src="config.local.js"></script>

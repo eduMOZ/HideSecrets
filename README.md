@@ -225,6 +225,7 @@ HideSecrets works without any settings. To make it recognize the product you ins
 - The page contains no code that sends your files or text anywhere. As a safety net, a browser security rule (Content-Security-Policy) blocks requests, images and forms to other sites. It is not a complete guarantee: the page may still contact its own address (used to load the OCR engine from the `ocr/` folder and the face detector from the `faces/` folder), and the rule does not stop a navigation to another address. That is why the check below matters, and why a local copy is the way to be sure of the exact code that runs.
 - No file is sent and no data is stored. Only the masking level, the categories, the two lists of words (to always mask, to never mask) and the patterns to always mask are remembered, in your browser.
 - Exported images are re-encoded, which strips their metadata (EXIF).
+- The links at the bottom of the page (the source code and the third-party components, on GitHub) open in a new tab, and only when you click them.
 
 You can check this yourself: open the browser's developer tools, go to the Network tab, and see that no request leaves for the outside.
 
