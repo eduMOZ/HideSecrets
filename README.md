@@ -83,7 +83,6 @@ The tool helps you review; it does not guarantee that nothing is left. **Always 
 - **No clue, no mask**: a value with nothing around it to recognize it (an unusual name with no label, an address without a label) stays visible.
 - **Face photos**: only photos are found, not initials, drawn avatars or logos.
 - **Documents** (PDF, Word, Excel, PowerPoint), Outlook `.msg` files and video are not read. Do not share them through this tool.
-- **A computer is needed**: the page expects a mouse and a keyboard.
 
 All of them: [Known limitations](docs/limitations.md).
 
@@ -92,7 +91,6 @@ All of them: [Known limitations](docs/limitations.md).
 These will come in a later version:
 
 - PDF files
-- A design made for phones and tablets
 - A REST API
 
 ## Documentation
