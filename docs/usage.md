@@ -6,6 +6,7 @@
 - [What it looks like](#what-it-looks-like)
 - [How to use it](#how-to-use-it)
 - [Choosing what to mask](#choosing-what-to-mask)
+- [Language of the page](#language-of-the-page)
 - [Reviewing many files](#reviewing-many-files)
 - [Accepted files](#accepted-files)
 - [A folder](#a-folder)
@@ -61,9 +62,15 @@ Both are in the card **What gets masked**, under the drop zone. At the second le
 - a change applies to every file of the batch, including those already reviewed, and replaces the boxes you clicked earlier for that category. A box you click afterwards stays as an exception;
 - while a category is unchecked, a red "Not masked: …" reminder stays on screen, and its values stay listed, unchecked, so you can still mask a single one. The optional box is the exception: while it is off, private addresses are neither detected nor listed, and there is no reminder.
 
-The level and the categories are remembered in your browser, and going to **Secrets only** and back keeps the categories as you left them. The panel opened by **Customize** is closed again at each visit.
+The level and the categories are remembered in your browser, and going to **Secrets only** and back keeps the categories as you left them. The panel opened by **Customize** is closed again at each visit. On a phone, the second level reads **+ Sensitive data** (what it adds to the first); screen readers still hear its full name.
 
 ![The card What gets masked with Customize open: the categories in three groups, then your own rules](screenshot-customize.webp)
+
+## Language of the page
+
+The page speaks English, French or German. It follows the first language of your browser's list that it knows (English otherwise). The button at the top right, a globe and the two letters of the current language, opens the list of languages, each written in its own language; your choice applies at once, files already open included, and is remembered in this browser.
+
+What does not change with the language: the detection reads English, French and German whatever the page speaks, the placeholders of the clean copies stay `[SECRET_1]`, `[EMAIL_2]`…, and the names of the downloaded files stay in English (`pasted-text-1-clean.txt`, `hidesecrets.zip`).
 
 **Customize** also holds your own rules: [Words to always mask](custom-rules.md#words-to-always-mask), [Patterns to always mask](custom-rules.md#patterns-to-always-mask) and [Words to never mask](custom-rules.md#words-to-never-mask). Every kind of value, with its placeholder, is in [What gets masked](what-gets-masked.md).
 
@@ -75,7 +82,7 @@ The level and the categories are remembered in your browser, and going to **Secr
 - **Search**: type part of a file name above the list. Matching files are highlighted; Enter opens the next one, Shift+Enter the previous one, Escape clears the search.
 - **Zoom**: the − + buttons, the `+` `-` keys, or a trackpad pinch (⌘ + scroll). Each image opens in "Fit" (`0`), which shows the whole image without enlarging a small one. The percentage between − and + is the current zoom: click it (or press `1`) to see the image at the size it had on screen.
 - **Moving a zoomed image**: hold space and drag (the cursor becomes a hand), or swipe with two fingers on a trackpad. Without space, a drag draws a rectangle.
-- **With a finger** (a phone, a tablet): a short tap turns an area on or off; a finger that moves scrolls the page or the zoomed image; two fingers zoom the image around them and move it. To add an area, tap **Draw** (beside **Fit**), then drag on the image: the rectangle is added and **Draw** turns itself off (tap it again, or press Escape, to cancel).
+- **With a finger** (a phone, a tablet): a short tap turns an area on or off; a finger that moves scrolls the page or the zoomed image; two fingers zoom the image around them and move it. To add an area, tap **Draw** (at the right end of the zoom bar; on a phone, **Fit** is the icon with four corners before it), then drag on the image: the rectangle is added and **Draw** turns itself off (tap it again, or press Escape, to cancel).
 - **Progress**: each row shows how far the reading of its image is, and the bar above the list how many checked files are done. The download button waits until the checked files are analyzed ("Available once the analysis is done."). The images you left out are read last. To read images faster or more quietly, see [Reading speed](screenshots.md#reading-speed).
 - **An image that could not be read** (the text reader failed, or the page was opened by double-clicking the file) has nothing masked unless you draw a rectangle. Such an image is left out of the ZIP, after a confirmation that lists it, and downloading it alone asks first, so that an unmasked copy is never exported by mistake.
 

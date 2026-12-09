@@ -41,7 +41,7 @@ HideSecrets finds these values, replaces them with readable placeholders (`[SECR
 3. **Review**: every value found is masked and listed on the right. Uncheck what should stay readable; on an image, draw a rectangle over anything that was missed.
 4. **Download** the clean copy, or a ZIP for several files. The originals are never changed.
 
-The "a fake .log", "a fake .har" and "a fake screenshot" buttons let you try it with invented data. All the details: [Using HideSecrets](docs/usage.md).
+The "a fake .log", "a fake .har" and "a fake screenshot" buttons let you try it with invented data. The page speaks English, French or German, following your browser; the menu at the top right changes it. All the details: [Using HideSecrets](docs/usage.md).
 
 ## What gets masked
 
@@ -54,7 +54,7 @@ It reads English, French and German. Every kind of value: [What gets masked](doc
 ## Privacy
 
 - The page contains no code that sends your files or text anywhere. As a safety net, a browser security rule (Content-Security-Policy) blocks requests, images and forms to other sites. It is not a complete guarantee: the page may still contact its own address (used to load the OCR engine from the `ocr/` folder and the face detector from the `faces/` folder), and the rule does not stop a navigation to another address. That is why the check below matters, and why a local copy is the way to be sure of the exact code that runs.
-- No file is sent and no data is stored. Only the masking level, the categories, the two lists of words (to always mask, to never mask) and the patterns to always mask are remembered, in your browser.
+- No file is sent and no data is stored. Only your settings are remembered, in your browser: the masking level, the categories, the two lists of words (to always mask, to never mask), the patterns to always mask, the reading speed, the language of the page if you chose one, and the number of pastes (for the tips).
 - Exported images are re-encoded, which strips their metadata (EXIF).
 - The links at the bottom of the page (the source code and the third-party components, on GitHub) open in a new tab, and only when you click them.
 
