@@ -1374,6 +1374,40 @@ var PERSON_CHAT_ONE_RE = new RegExp('^[ \\t]*(' + NAME_WORD + ')' + CHAT_BADGES 
 // is surely a sender ("Departure 10:20 AM" in a travel plan is no person).
 var PERSON_HANDLE_RE = new RegExp('^[ \\t]*(?:(?:[^\\s\\p{Ll}]{1,3}|\\p{L}{1,2})[ \\t]+)?([A-Za-z][a-z0-9]+(?:[._-][a-z0-9]+)*)' + CHAT_BADGES + CHAT_AT + '(?:(' + CHAT_AMPM + ')|(?:' + CHAT_OTHER + '))' + CHAT_END, 'gmu');
 var CHAT_SHARED_RE = /^\r?\n[ \t]*(?:Thread[ \t]*in|Replied to a thread|Message in|Also sent to)\b/;   // "Threadin": the OCR may glue the words
+// A list of chats, as a phone or a chat app shows it: on each row the name of the chat and the time or day of its last message,
+// alone on a line ("Martine Voisin 19/11/2026", "Renaud Yesterday", "Nicolas 16:08"), then that message on the line under it.
+// The rows of such a list name people whatever their words look like ("Éric RiCo", a first name missing from the lists, a group
+// named after an address), so every name of the list is masked, once three rows are found and at least two of them are followed by
+// a line that is no row (their message). A column of times alone (a timetable, an agenda: "Lyon Part-Dieu 10:42" on each line) has
+// no message between its rows and stays readable, and so does a row that reads as a label ("Last login 04/12/2026", "report.pdf 10:31").
+var CHAT_WHEN = '(?:\\d{1,2}[:h]\\d{2}(?:[ \\t]*[AaPp]\\.?[Mm]\\.?)?|\\d{1,2}[/.]\\d{1,2}[/.](?:\\d{4}|\\d{2})|\\p{L}+\\.?)';
+var CHAT_ROW_RE = new RegExp('^[ \\t]*([\\p{L}\\d+(][^\\n]{0,46}?)[ \\t]+(' + CHAT_WHEN + ')[ \\t]*$', 'gmu');
+var CHAT_DAYS = new Set(('yesterday today monday tuesday wednesday thursday friday saturday sunday mon tue wed thu fri sat sun ' +
+  'hier aujourd\'hui lundi mardi mercredi jeudi vendredi samedi dimanche ' +
+  'gestern heute montag dienstag mittwoch donnerstag freitag samstag sonntag ' +
+  'ayer hoy lunes martes miercoles jueves viernes sabado domingo ieri oggi lunedi martedi mercoledi giovedi venerdi sabato domenica').split(' '));
+// Words of a label, a file list or a log, not of the name of a chat
+var CHAT_ROW_STOP = new Set(('date time created updated modified edited last login logged expires expiry expiration valid until since due start end started ended ' +
+  'issued released release version build backup scheduled next previous uptime total invoice order delivery delivered payment birth born size ' +
+  'sent received read seen status error warning info debug ' +
+  'créé créée modifié modifiée dernière dernier connexion échéance expire début fin version envoyé reçu lu ' +
+  'erstellt geändert letzte letzter gültig gesendet empfangen gelesen').split(' '));
+// The chats of the app itself
+var CHAT_APP = new Set('whatsapp slackbot signal telegram messenger meta ai'.split(' '));
+// The sender of the last message of a group, in the line under its name: "Véronique: Merci, la box remarche !" (in such a list only)
+var CHAT_SENDER_RE = new RegExp('^[ \\t]*(' + NAME_WORD + '(?:[ \\t]+' + NAME_WORD + ')?)[ \\t]?:[ \\t]+\\S', 'u');
+var CHAT_SENDER_STOP = new Set('vous you moi me toi tu ich du sie wir yo io note info tip astuce hinweis'.split(' '));
+// The direct messages of a team chat (Slack's list, on a phone or a computer): under the title "Direct messages", each row is a
+// handle in lower case, or the handles of a group separated by commas, after its photo or the number of people in it
+// ("2 tnguyen, kbrandt"); one's own handle is followed by "(you)". No time follows them, so the title of the list is what tells
+// them. The list ends at the next title (Channels, Apps). A row in capitals ("Release Agent AGENT", a bot) is no handle; a full
+// name is a person when a known first name opens it.
+var DM_HEAD_RE = /^[ \t]*(?:Direct messages|Messages directs|Direktnachrichten|Mensajes directos|Messaggi diretti)\b/i;
+var DM_END_RE = /^[ \t]*(?:Channels|Apps|Canaux|Applications|Kanäle|Canales|Canali|Starred|Favoris|Favoriten)\b/i;
+var DM_ROW_RE = /^[ \t]*(?:\S{1,4}[ \t]+){0,2}?([a-z][a-z0-9._-]{1,30}(?:,[ \t]*[a-z][a-z0-9._-]{1,30})*)(?:[ \t]+\((?:you|vous|du|Sie|tú|tu)\))?[ \t]*$/;
+var DM_NAME_RE = new RegExp('^[ \\t]*(?:\\S{1,4}[ \\t]+){0,2}?(' + NAME_SEQ + ')(?:[ \\t]+\\((?:you|vous|du|Sie|tú|tu)\\))?[ \\t]*$', 'u');
+// One's own handle or name, wherever the app writes it: "rbernard (you)", "Jane Doe (you)"
+var ME_HANDLE_RE = /(?<![\p{L}\d_.@-])([a-z][a-z0-9._-]{2,30})[ \t]+\((?:you|vous)\)/gu;
 // Words of a date are no family name: "Michael Wednesday at 2:17 PM" is Michael. English and German only, where they take a capital
 // (French writes "mercredi"; "Lundi" may be the OCR's reading of "Lund i"); the months that are names too, such as May, are left out.
 var DATE_WORDS = new Set(('monday tuesday wednesday thursday friday saturday sunday today yesterday tomorrow january february september october november december ' +
@@ -1491,6 +1525,62 @@ var PERSON_TITLE_RE = new RegExp('(?<![\\p{L}\\d_])(?:' + lang('titles') + ')[ \
 var PERSON_GREET_RE = new RegExp('(?<![\\p{L}\\d_])(?:' + lang('greeting') + ')[ \\t]+(' + NAME_WORD + ')(?=[ \\t]*[,!.:]|[ \\t]*$)', 'gmu');
 // The name signing a message: on the line after "Mit freundlichen Grüßen", "Cordialement", "Best regards"
 var PERSON_SIGN_RE = new RegExp('(?:' + lang('closing') + ')[ \\t]*[,.!]?[ \\t]*\\r?\\n(?:[ \\t]*\\r?\\n)?[ \\t]*(' + NAME_WORD + '(?:' + PERSON_SEP + NAME_WORD + '){0,3})[ \\t]*(?:\\r?\\n|$)', 'gu');
+// The rows of a list of chats (see CHAT_ROW_RE), and the senders written in the lines under them
+function chatListPass(text, out) {
+  var rows = [], m, prev = null;
+  CHAT_ROW_RE.lastIndex = 0;
+  while ((m = CHAT_ROW_RE.exec(text))) {
+    var title = m[1].replace(/[ \t]+$/, ''), when = m[2];
+    if (/^\p{L}/u.test(when) && !CHAT_DAYS.has(plain(when).replace(/\.$/, ''))) continue;   // a word that is no day: "Release Notes"
+    if (/[=<>{}[\]|\\/#@_:;*"]|\.[\p{L}\d]|\d{1,2}[:/.]\d{2}/u.test(title) || /^[\d\s]+$/.test(title) || title.length < 2) continue;
+    var tw = title.split(/[ \t]+/);
+    // the day belongs to the time: "Florence Wednesday at 2:17 PM" is Florence
+    var cut = tw.findIndex(function (w) { var p = plain(w); return DATE_WORDS.has(p) || CHAT_DAYS.has(p) || p === 'at' || p === 'um'; });
+    if (cut === 0) continue;
+    if (cut > 0) { tw = tw.slice(0, cut); title = title.slice(0, title.indexOf(tw[tw.length - 1]) + tw[tw.length - 1].length); }
+    if (tw.some(function (w) { return /bot$/i.test(w); })) continue;   // a bot ("status-bot 9:52 AM") is no person
+    if (tw.length > 6 || tw.some(function (w) { var p = plain(w); return CHAT_ROW_STOP.has(p) || HANDLE_STOP.has(p) || CAPS_STOP.has(w.toUpperCase()) && w.length > 1 && w === w.toUpperCase(); })) continue;
+    // the line under it: a message, or the next row (the end of the row's line is where the next line starts)
+    var nl = text.indexOf('\n', m.index + m[0].length + 1), next = text.slice(m.index + m[0].length + 1, nl < 0 ? text.length : nl);
+    rows.push({ s: m.index + m[0].indexOf(title), title: title, end: m.index + m[0].length, next: next });
+  }
+  if (rows.length < 3) return;
+  var isRow = function (line) { return rows.some(function (r) { return text.slice(r.s, r.end).indexOf(line.trim()) === 0 && line.trim().length; }); };
+  var withMsg = rows.filter(function (r) { return r.next.trim() && !isRow(r.next); });
+  if (withMsg.length < 2) return;
+  rows.forEach(function (r) {
+    if (CHAT_APP.has(plain(r.title)) || /^[+(]?[\d\s().-]+$/.test(r.title)) return;   // the app's own chat; a number is a phone number (another rule)
+    var detail = /\d/.test(r.title);   // a group named after an address, a place
+    out.push({ start: r.s, end: r.s + r.title.length, type: detail ? 'Personal detail' : 'Person name', prefix: detail ? 'PERSONAL' : 'PERSON', sens: true });
+    var sm = CHAT_SENDER_RE.exec(r.next);
+    if (sm && !CHAT_SENDER_STOP.has(plain(sm[1])) && !CAPS_STOP.has(sm[1].toUpperCase())) {
+      var ss = r.end + 1 + r.next.indexOf(sm[1]);
+      out.push({ start: ss, end: ss + sm[1].length, type: 'Person name', prefix: 'PERSON', sens: true });
+    }
+  });
+}
+// The handles of the direct messages of a team chat (see DM_ROW_RE) and one's own ("(you)"); the full names of that list are masked here
+function dmHandles(text, out) {
+  var found = [], m, add = function (h) { var k = h.toLowerCase(); if (k.length >= 3 && !HANDLE_STOP.has(k) && !/bot$/.test(k) && found.indexOf(k) < 0) found.push(k); };
+  ME_HANDLE_RE.lastIndex = 0;
+  while ((m = ME_HANDLE_RE.exec(text))) add(m[1]);
+  var lines = text.split('\n'), at = 0, inDm = -1;
+  lines.forEach(function (line, i) {
+    var s0 = at;
+    at += line.length + 1;
+    if (DM_HEAD_RE.test(line)) { inDm = i; return; }
+    if (inDm < 0) return;
+    if (DM_END_RE.test(line) || i - inDm > 60) { inDm = -1; return; }
+    var r = DM_ROW_RE.exec(line);
+    if (r) { r[1].split(/,[ \t]*/).forEach(add); return; }
+    var n = DM_NAME_RE.exec(line);
+    if (n && isFirstName(n[1].split(/[ \t]+/)[0]) && !n[1].split(/[ \t]+/).some(function (w) { return CAPS_STOP.has(w.toUpperCase()); })) {
+      var ns = s0 + line.indexOf(n[1]);
+      out.push({ start: ns, end: ns + n[1].length, type: 'Person name', prefix: 'PERSON', sens: true });
+    }
+  });
+  return found;
+}
 function personPass(text, out) {
   var m, before = out.length;
   PERSON_TITLE_RE.lastIndex = 0;
@@ -1572,6 +1662,7 @@ function personPass(text, out) {
     var c1 = m.index + m[0].indexOf(m[1]);
     out.push({ start: c1, end: c1 + m[1].length, type: 'Person name', prefix: 'PERSON', sens: true });
   }
+  chatListPass(text, out);
   // Handles of the senders (see PERSON_HANDLE_RE), then every place where such a handle is written
   var hcount = {}, hsure = {}, hcap = {};
   PERSON_HANDLE_RE.lastIndex = 0;
@@ -1582,6 +1673,7 @@ function personPass(text, out) {
     if (m[1] !== hk) hcap[hk] = true;
     else if (m[2] || CHAT_SHARED_RE.test(text.slice(m.index + m[0].length, m.index + m[0].length + 40))) hsure[hk] = true;
   }
+  dmHandles(text, out).forEach(function (k) { hcount[k] = (hcount[k] || 0) + 1; hsure[k] = true; });
   var inChat = Object.keys(hsure).length > 0;
   Object.keys(hcount).filter(function (k) { return hcap[k] && !hsure[k] ? inChat : hsure[k] || hcount[k] >= 2; }).forEach(function (k) {
     var hre = new RegExp('(?<![\\p{L}\\d_.-])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\d_@-]|\\.[\\p{L}\\d])', 'giu'), hm;

@@ -19,7 +19,9 @@ export const TEMPLATES = [
   { name: 'slack-faces' },               // a team chat with a 36 px photo beside each message (and two initials avatars, which are no face)
   { name: 'whatsapp-faces' },            // a phone chat with a round profile photo of 40 px at the top
   { name: 'slack-handles' },             // senders as Slack handles (rbernard 10:14 AM, 1 hour ago), 36 and 28 px photos, a bot and look-alikes (standup 10:30)
-  { name: 'admin-users' }                // the user list of an identity admin console: Username, Email, Last name, First name in tall rows of small text
+  { name: 'admin-users' },               // the user list of an identity admin console: Username, Email, Last name, First name in tall rows of small text
+  { name: 'whatsapp-list', phone: true }, // a phone's list of chats, in French: a name and a date on each row (a first name, a full name, an address, a number), 48 px photos
+  { name: 'slack-dms', phone: true }      // the direct messages of a team chat on a phone: handles alone or in groups, "(you)", 24 px photos, a bot
 ];
 
 // Screenshots made by hand (examples/demo/screenshots): their truth is the text to find in what the OCR read
@@ -45,12 +47,14 @@ function rng(seed) {   // small seeded generator: the same variants on every run
 }
 const nameOf = (v) => `x${v.scale}-${v.theme}-${v.size}px-${v.format}`;
 
+// A phone screenshot: the page is drawn at a phone's display scale (about 3, or 2 to 3 for the variants)
+const PHONE_SCALES = [2, 2.625, 3];
 // smoke: the base rendering of each template; full: four more, drawn from the axes
 export function variants(t, full, extra = 4) {
-  const base = { scale: 1, theme: t.theme || 'light', size: 15, format: t.format || 'png' };
-  const list = [base], seen = new Set([nameOf(base)]), r = rng(t.name);
+  const base = { scale: t.phone ? 3 : 1, theme: t.theme || 'light', size: 15, format: t.format || 'png' };
+  const list = [base], seen = new Set([nameOf(base)]), r = rng(t.name), axes = t.phone ? { ...AXES, scale: PHONE_SCALES } : AXES;
   for (let tries = 0; full && list.length < 1 + extra && tries < 100; tries++) {
-    const v = Object.fromEntries(Object.entries(AXES).map(([k, vals]) => [k, vals[Math.floor(r() * vals.length)]]));
+    const v = Object.fromEntries(Object.entries(axes).map(([k, vals]) => [k, vals[Math.floor(r() * vals.length)]]));
     if (t.name === 'scan') v.theme = 'light';
     if (!seen.has(nameOf(v))) { seen.add(nameOf(v)); list.push(v); }
   }

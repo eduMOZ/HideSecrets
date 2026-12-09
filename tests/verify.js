@@ -180,6 +180,24 @@ async function archiveTests() {
     ];
     cases.forEach(([t, want]) => eq('chat handle: ' + t.split('\n')[0].slice(0, 24), ctx.sanitize(t, ctx.detect(t, 'x.txt', { sensitive: true })), want));
   }
+  {   // a list of chats on a phone: each row a name and the time or day of its last message, the message under it; a timetable, a file list or labels are no chats
+    const cases = [
+      ['Nicolas 16:08\nÀ demain !\n12 bis rue des Lilas 04/12/2026\nVéronique: Merci !\nÉric RiCo 13/11/2026\nOn se voit lundi ?\nWhatsApp 18/11/2026\nProtégez vos discussions',
+        '[PERSON_1] 16:08\nÀ demain !\n[PERSONAL_1] 04/12/2026\n[PERSON_2]: Merci !\n[PERSON_3] 13/11/2026\nOn se voit lundi ?\nWhatsApp 18/11/2026\nProtégez vos discussions'],
+      ['Gwenaëlle Tanguy hier\nSuper\nRenaud lundi\nPhoto\nYsolde Brun 01/11/26\nVous : à jeudi', '[PERSON_1] hier\nSuper\n[PERSON_2] lundi\nPhoto\n[PERSON_3] 01/11/26\nVous : à jeudi'],
+      ['Lyon 10:42\nMâcon 11:20\nDijon 12:05\nParis 13:38', 'Lyon 10:42\nMâcon 11:20\nDijon 12:05\nParis 13:38'],
+      ['report.pdf 04/12/2026\n12 KB\nnotes.txt 03/12/2026\n3 KB\nbackup.zip 02/12/2026\n1 MB', 'report.pdf 04/12/2026\n12 KB\nnotes.txt 03/12/2026\n3 KB\nbackup.zip 02/12/2026\n1 MB'],
+      ['Last login 04/12/2026\nfrom the office\nCreated 03/12/2026\nby the admin\nExpires 02/12/2027\nin a year', 'Last login 04/12/2026\nfrom the office\nCreated 03/12/2026\nby the admin\nExpires 02/12/2027\nin a year'],
+      ['Coffee 3.50\nlarge\nCroissant 2.10\nbutter\nJuice 4.20\norange', 'Coffee 3.50\nlarge\nCroissant 2.10\nbutter\nJuice 4.20\norange']
+    ];
+    cases.forEach(([t, want]) => eq('chat list: ' + t.split('\n')[0].slice(0, 24), ctx.sanitize(t, ctx.detect(t, 'x.txt', { sensitive: true })), want));
+  }
+  {   // the direct messages of a team chat: handles under "Direct messages", alone or in groups, and one's own "(you)"; a bot and the channels stay visible
+    const t = 'Direct messages >\nrbernard (you)\n2 tnguyen, kbrandt\n[1x | ikane\n(ra | Release Agent AGENT\nJulie Moreau\nChannels >\n# support-escalations\ngeneral';
+    eq('direct messages: handles', ctx.sanitize(t, ctx.detect(t, 'x.txt', { sensitive: true })),
+      'Direct messages >\n[PERSON_1] (you)\n2 [PERSON_2], [PERSON_3]\n[1x | [PERSON_4]\n(ra | Release Agent AGENT\n[PERSON_5]\nChannels >\n# support-escalations\ngeneral');
+    eq('direct messages: no list, no handle', ctx.sanitize('tnguyen\nkbrandt', ctx.detect('tnguyen\nkbrandt', 'x.txt', { sensitive: true })), 'tnguyen\nkbrandt');
+  }
   {   // the sharp s, misread by the OCR as B or R, is restored for the detection
     eq('ocr: sharp s', ['WeiB', 'GroR', 'StraBe', 'GrüBen', 'heiBt', 'Bob', 'demoBxyz', 'WEB'].map(ctx.fixSharpS), ['Wei\u00df', 'Gro\u00df', 'Stra\u00dfe', 'Grü\u00dfen', 'hei\u00dft', 'Bob', 'demoBxyz', 'WEB']);
   }

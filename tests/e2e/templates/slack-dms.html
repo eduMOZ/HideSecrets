@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Team chat on a phone: direct messages</title>
+<link rel="stylesheet" href="base.css"><script src="template.js"></script>
+<style>
+  /* The home of a team chat on a phone, 360 px wide, rendered at three times its size: the list of direct messages, each row a
+     handle (lower case, no time) or several, after a photo, initials, or the number of people of a group */
+  #shot { width: 360px; --bg: #ffffff; --fg: #1d1c1d; --muted: #616061; --line: #e8e8e8; --top: #3f0e40; --chip: #f2f2f2; }
+  [data-theme=dark] #shot { --bg: #1a1d21; --fg: #d1d2d3; --muted: #ababad; --line: #2c2d30; --top: #2a0b2b; --chip: #2c2d30; }
+  #shot { background: var(--bg); color: var(--fg); }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--top); color: #fff; font-size: 1.3em; font-weight: 700; }
+  .me { width: 30px; height: 30px; border-radius: 6px; object-fit: cover; display: block; }
+  .sec { display: flex; justify-content: space-between; padding: 14px 16px 6px; font-weight: 700; font-size: .95em; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 7px 16px; }
+  .av { flex: none; width: 24px; height: 24px; border-radius: 5px; object-fit: cover; display: block; }
+  .n { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: var(--chip); color: var(--muted); font-size: .85em; }
+  .ini { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; color: #fff; font-size: 11px; font-weight: 700; }
+  .tag { margin-left: 6px; padding: 0 5px; border-radius: 4px; background: var(--chip); color: var(--muted); font-size: .7em; font-weight: 700; }
+  .nav { display: flex; justify-content: space-around; padding: 10px 0 14px; border-top: 1px solid var(--line); font-size: .78em; margin-top: 10px; }
+</style></head><body>
+<div id="shot">
+  <div class="top"><span>Northwind</span><img class="me" data-face="hines" src="../../faces/avatars/hines.jpg" alt=""></div>
+  <div class="sec"><span>Direct messages ›</span><span>+</span></div>
+  <div class="row"><img class="av" data-face="dominick" src="../../faces/avatars/dominick.jpg" alt=""><span><span data-s="name">rbernard</span> (you)</span></div>
+  <div class="row"><span class="n">2</span><span><span data-s="name">tnguyen</span>, <span data-s="name">kbrandt</span></span></div>
+  <div class="row"><span class="n">3</span><span><span data-s="name">alopez</span>, <span data-s="name">ikane</span>, <span data-s="name">toby</span></span></div>
+  <div class="row"><img class="av" data-face="kim" src="../../faces/avatars/kim.jpg" alt=""><span data-s="name">tnguyen</span></div>
+  <div class="row"><img class="av" data-face="watkins" src="../../faces/avatars/watkins.jpg" alt=""><span data-s="name">kbrandt</span></div>
+  <div class="row"><span class="n">4</span><span><span data-s="name">kbrandt</span>, <span data-s="name">mdiallo</span>, <span data-s="name">ikane</span>, <span data-s="name">toby</span></span></div>
+  <div class="row"><img class="av" data-face="lindgren" src="../../faces/avatars/lindgren.jpg" alt=""><span data-s="name">mdiallo</span></div>
+  <div class="row"><span class="ini" style="background:#e8912d">IK</span><span data-s="name">ikane</span></div>
+  <div class="row"><span class="ini" style="background:#4a154b">RA</span><span><span data-k>Release Agent</span><span class="tag">AGENT</span></span></div>
+  <div class="row"><img class="av" data-face="moghbeli" src="../../faces/avatars/moghbeli.jpg" alt=""><span data-s="name">jvasquez</span></div>
+  <div class="sec"><span data-k>Channels ›</span><span>+</span></div>
+  <div class="row"><span class="n">#</span><span data-k>support-escalations</span></div>
+  <div class="nav"><span>Home</span><span>DMs</span><span>Activity</span><span>Search</span></div>
+</div>
+</body></html>

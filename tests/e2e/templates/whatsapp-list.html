@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Phone chat list (French)</title>
+<link rel="stylesheet" href="base.css"><script src="template.js"></script>
+<style>
+  /* A phone's list of chats, 360 px wide, rendered at three times its size as a phone does: each row a round photo (a face, an
+     icon, or initials), the name of the chat and the date of the last message on one line, the message under it */
+  #shot { width: 360px; --bg: #ffffff; --fg: #111b21; --muted: #667781; --line: #e9edef; --green: #1daa61; --field: #f0f2f5; }
+  [data-theme=dark] #shot { --bg: #0b141a; --fg: #e9edef; --muted: #8696a0; --line: #1f2c33; --green: #21c063; --field: #202c33; }
+  #shot { background: var(--bg); color: var(--fg); }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 10px; font-size: 1.45em; font-weight: 700; }
+  .bar span { font-size: .6em; color: var(--muted); font-weight: 400; }
+  .search { margin: 0 14px 6px; padding: 9px 16px; border-radius: 22px; background: var(--field); color: var(--muted); font-size: .95em; }
+  .row { display: flex; gap: 12px; align-items: center; padding: 9px 16px; }
+  .pp { flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; display: block; }
+  .ico { display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 17px; }
+  .txt { flex: 1; min-width: 0; padding-bottom: 2px; }
+  .l1 { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .l1 b { font-weight: 400; font-size: 1.07em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d { flex: none; font-size: .8em; color: var(--muted); } .d.new { color: var(--green); }
+  .l2 { color: var(--muted); font-size: .93em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav { display: flex; justify-content: space-around; padding: 10px 0 14px; border-top: 1px solid var(--line); font-size: .8em; font-weight: 700; margin-top: 6px; }
+</style></head><body>
+<div id="shot">
+  <div class="bar">WhatsApp <span>⋮</span></div>
+  <div class="search">Rechercher</div>
+  <div class="row"><div class="pp ico" style="background:#7e57c2">✿</div>
+    <div class="txt"><div class="l1"><b data-s="name">Nicolas</b><span class="d new">16:08</span></div><div class="l2">À demain alors !</div></div></div>
+  <div class="row"><div class="pp ico" style="background:#00897b">LB</div>
+    <div class="txt"><div class="l1"><b data-s="address">12 bis rue des Lilas</b><span class="d">04/12/2026</span></div>
+    <div class="l2"><span data-s="name">Véronique</span>: Merci, la box remarche !</div></div></div>
+  <div class="row"><img class="pp" data-face="kim" src="../../faces/avatars/kim.jpg" alt="">
+    <div class="txt"><div class="l1"><b data-s="name">Renaud</b><span class="d">03/12/2026</span></div><div class="l2">Photo</div></div></div>
+  <div class="row"><img class="pp" data-face="moghbeli" src="../../faces/avatars/moghbeli.jpg" alt="">
+    <div class="txt"><div class="l1"><b data-s="name">Martine Voisin</b><span class="d">19/11/2026</span></div><div class="l2">Vous : Le code est 4471, à jeudi</div></div></div>
+  <div class="row"><div class="pp ico" style="background:#1daa61">✆</div>
+    <div class="txt"><div class="l1"><b data-k>WhatsApp</b><span class="d">18/11/2026</span></div><div class="l2" data-k>Protégez les sauvegardes de vos discussions</div></div></div>
+  <div class="row"><img class="pp" data-face="lindgren" src="../../faces/avatars/lindgren.jpg" alt="">
+    <div class="txt"><div class="l1"><b data-s="name">Éric RiCo</b><span class="d">13/11/2026</span></div><div class="l2">On se voit lundi ?</div></div></div>
+  <div class="row"><div class="pp ico" style="background:#90a4ae">?</div>
+    <div class="txt"><div class="l1"><b data-s="phone">+33 6 12 48 90 27</b><span class="d">11/11/2026</span></div><div class="l2">Bonjour, c'est pour le colis</div></div></div>
+  <div class="row"><img class="pp" data-face="watkins" src="../../faces/avatars/watkins.jpg" alt="">
+    <div class="txt"><div class="l1"><b data-s="name">Gwenaëlle Tanguy</b><span class="d">01/11/2026</span></div><div class="l2">Super, merci beaucoup</div></div></div>
+  <div class="nav"><span>Discussions</span><span>Actus</span><span>Communautés</span><span>Appels</span></div>
+</div>
+</body></html>
