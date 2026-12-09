@@ -491,7 +491,11 @@
   .rtitle { font-size:16px; font-weight:700; }
   .rsub { font-size:14px; line-height:1.4; color:var(--muted2); }
   .rgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:16px 24px; }
+  /* Side by side, the three rules share their rows (a subgrid): their titles, their help, their fields and the status of the
+     patterns each on one line, so the fields stay aligned when one help takes a line more (German, French). On a phone, one
+     under the other, each is a simple column (a subgrid would put 26 px between them, not 16) */
   .rule { display:flex; flex-direction:column; gap:4px; min-width:0; }
+  @media (min-width: 601px) { .rule { display:grid; grid-row:span 4; grid-template-rows:subgrid; row-gap:4px; align-content:start; } }
   .rule label { font-size:14px; font-weight:700; }
   .rhelp { font-size:13px; line-height:1.4; color:var(--muted); }
   .rhelp code, .plist code { font:12.5px ui-monospace, Menlo, Consolas, monospace; }
