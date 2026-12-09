@@ -90,7 +90,6 @@ All of them: [Known limitations](docs/limitations.md).
 These will come in a later version:
 
 - PDF files
-- Better usability
 - A design made for phones and tablets
 - A REST API
 
