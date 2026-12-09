@@ -58,7 +58,11 @@
   .lede { margin:0; font-size:17px; line-height:1.5; color:var(--muted2); text-wrap:pretty; }
   .lede span { display:inline-block; text-wrap:balance; }
   .steps { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap:16px 32px; font-size:15px; line-height:1.4; color:var(--soft-ink); }
-  .steps li { display:flex; flex-direction:column; gap:2px; }
+  /* Each step: its number in a round badge (white, a card in dark mode), its title and line beside it. The list gives the order
+     to screen readers, so the badge's digit is not read a second time */
+  .steps li { display:flex; align-items:center; gap:12px; }
+  .steps .num { flex:none; display:grid; place-items:center; width:32px; height:32px; border:1px solid var(--line3); border-radius:50%; background:var(--card); color:var(--accent-ink); font-size:15px; font-weight:700; line-height:1; }
+  .steps .stxt { display:flex; flex-direction:column; gap:2px; }
   .steps b { color:var(--ink); }
   @media (max-width: 600px) {
     .wrap { padding:0 16px; }
@@ -455,9 +459,9 @@
       <p class="lede"><span>Sanitize logs, network captures, screenshots and support bundles:</span> <span>mask secrets and personal data before you share them.</span></p>
     </section>
     <ol class="steps">
-      <li><b>1. Drop or paste</b><span>logs, configs, archives, screenshots</span></li>
-      <li><b>2. Review what was found</b><span>uncheck what can stay readable</span></li>
-      <li><b>3. Download the clean copy</b><span>the original is never changed</span></li>
+      <li><span class="num" aria-hidden="true">1</span><span class="stxt"><b>Drop or paste</b><span>logs, configs, archives, screenshots</span></span></li>
+      <li><span class="num" aria-hidden="true">2</span><span class="stxt"><b>Review what was found</b><span>uncheck what can stay readable</span></span></li>
+      <li><span class="num" aria-hidden="true">3</span><span class="stxt"><b>Download the clean copy</b><span>the original is never changed</span></span></li>
     </ol>
     <section id="drop" aria-label="Add files">
       <svg class="dropico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
