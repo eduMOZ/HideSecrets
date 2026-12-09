@@ -40,7 +40,7 @@
   .wrap.wide { max-width:1440px; padding:0 16px; }
   /* Header: the name, and the promise in a small pill that does not compete with the drop zone */
   header { padding-top:24px; }
-  .hbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .hbar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
   /* The name, in real text, on every screen: a gradient from orange to violet used for the name and the tab icon only (actions
      stay violet and warnings amber); one plain color where text cannot be filled with a gradient, the system's text color in forced colors.
      It stays smaller than the title */
@@ -52,6 +52,23 @@
      the page (the color of the cards there, greyer and darker, made it read as a hole). The lock in the accent color */
   .pill { display:flex; align-items:center; gap:8px; margin:0; padding:8px 16px; border-radius:24px; background:var(--pill); border:1px solid var(--pill-line); font-size:14px; color:var(--soft-ink); }
   .pill svg { width:16px; height:16px; flex:none; color:var(--accent-ink); }
+  /* The language of the interface: one small button at the right end of the header, after the promise, with the two letters of
+     the current language; it opens the list of the others, each written in its own language. On a phone on the line of the
+     name, the promise under it. No flags: a language is not a country, and Windows shows no flag emoji */
+  .pill { order:1; margin-left:auto; }
+  .lang { order:2; position:relative; }
+  #langbtn { display:flex; align-items:center; gap:6px; min-height:36px; padding:0 10px 0 12px; border:1px solid var(--pill-line); border-radius:18px; background:var(--pill); color:var(--soft-ink); font-size:13px; font-weight:700; letter-spacing:.02em; }
+  #langbtn:hover { background:var(--seg); }
+  #langbtn svg { width:16px; height:16px; flex:none; color:var(--accent-ink); }
+  #langbtn .chev { width:12px; height:12px; transition:transform .15s; }
+  #langbtn[aria-expanded=true] .chev { transform:rotate(180deg); }
+  #langmenu { position:absolute; top:calc(100% + 6px); right:0; z-index:30; min-width:168px; margin:0; padding:4px; list-style:none; border:1px solid var(--line); border-radius:14px; background:var(--card); box-shadow:0 12px 40px rgb(36 18 63 / .18); }
+  #langmenu button { display:flex; align-items:center; gap:10px; width:100%; min-height:40px; padding:0 12px; border:0; border-radius:10px; background:transparent; color:var(--ink); font-size:15px; text-align:left; }
+  #langmenu button:hover { background:var(--seg); }
+  #langmenu svg { width:16px; height:16px; flex:none; color:var(--accent-ink); visibility:hidden; }
+  #langmenu button[aria-current=true] { font-weight:700; }
+  #langmenu button[aria-current=true] svg { visibility:visible; }
+  @media (max-width: 600px) { .lang { order:1; margin-left:auto; } .pill { order:2; margin-left:0; } }
   /* What the tool does, the three steps, the drop zone (the main action), then the settings, folded */
   .home { display:flex; flex-direction:column; gap:32px; padding-top:32px; }
   .intro { display:flex; flex-direction:column; gap:12px; }
@@ -167,11 +184,14 @@
   button.primary:hover:not(:disabled) { background:var(--accent-hover); border-color:var(--accent-hover); }
   button:disabled { opacity:.4; cursor:default; }
   .home button.primary { min-height:48px; padding:0 24px; border-radius:24px; font-size:16px; }
+  .home button.primary .sm { display:none; }
   /* On a phone the two buttons hold on one line, on the home page and in the bar above the review (15 px, still 44 px high,
      without their ellipsis) */
   @media (max-width: 600px) {
     .home button.primary { min-height:44px; padding:0 14px; font-size:15px; white-space:nowrap; }
     .home button.primary .ell { display:none; }
+    .home button.primary .lg { display:none; }   /* a language whose full labels do not hold on one line gives short ones too */
+    .home button.primary .sm { display:inline; }
     .dbtns { gap:8px; }
     body.working #drop { gap:8px 12px; padding:10px 12px; }
     body.working #drop .dbtns button { padding:0 14px; }
@@ -496,44 +516,50 @@
 <header>
   <div class="wrap hbar">
     <div class="brand">HideSecrets</div>
-    <p class="pill" role="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span>Your data never leaves your browser</span></p>
+    <div class="lang" id="lang"><button type="button" id="langbtn" aria-expanded="false" aria-controls="langmenu" aria-label="Language: English" title="Language" data-ta="title"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c-3.4 3.6-3.4 8.9 0 12.5M8 1.75c3.4 3.6 3.4 8.9 0 12.5"/></svg><span id="langcode">EN</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+      <ul id="langmenu" hidden>
+        <li><button type="button" data-lang="en" lang="en"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3 3 7-7"/></svg>English</button></li>
+        <li><button type="button" data-lang="fr" lang="fr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3 3 7-7"/></svg>Français</button></li>
+        <li><button type="button" data-lang="de" lang="de"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3 3 7-7"/></svg>Deutsch</button></li>
+      </ul></div>
+    <p class="pill" role="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span data-t>Your data never leaves your browser</span></p>
   </div>
 </header>
 <main>
   <div class="wrap home">
     <section class="intro">
-      <h1>Keep private what should be private</h1>
-      <p class="lede"><span>Sanitize logs, network captures, screenshots and support bundles:</span> <span>mask secrets and personal data before you share them.</span></p>
+      <h1 data-t>Keep private what should be private</h1>
+      <p class="lede"><span data-t>Sanitize logs, network captures, screenshots and support bundles:</span> <span data-t>mask secrets and personal data before you share them.</span></p>
     </section>
     <ol class="steps">
-      <li><span class="num" aria-hidden="true">1</span><span class="stxt"><b>Drop or paste</b><span>logs, configs, archives, screenshots</span></span></li>
-      <li><span class="num" aria-hidden="true">2</span><span class="stxt"><b>Review what was found</b><span>uncheck what can stay readable</span></span></li>
-      <li><span class="num" aria-hidden="true">3</span><span class="stxt"><b>Download the clean copy</b><span>the original is never changed</span></span></li>
+      <li><span class="num" aria-hidden="true">1</span><span class="stxt"><b data-t>Drop or paste</b><span data-t>logs, configs, archives, screenshots</span></span></li>
+      <li><span class="num" aria-hidden="true">2</span><span class="stxt"><b data-t>Review what was found</b><span data-t>uncheck what can stay readable</span></span></li>
+      <li><span class="num" aria-hidden="true">3</span><span class="stxt"><b data-t>Download the clean copy</b><span data-t>the original is never changed</span></span></li>
     </ol>
-    <section id="drop" aria-label="Add files">
+    <section id="drop" aria-label="Add files" data-ta="aria-label">
       <svg class="dropico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
-      <p class="dropmsg"><span class="dm-drop">Drop logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots or a folder here</span><span class="dm-pick">Logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>) or screenshots</span></p>
+      <p class="dropmsg"><span class="dm-drop" data-t>Drop logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots or a folder here</span><span class="dm-pick" data-t>Logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>) or screenshots</span></p>
       <div class="dropmini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
-        <span><b>Add more files.</b> Drop them here, or press <kbd class="key pk">Ctrl V</kbd> anywhere on this page to paste text or a screenshot.</span></div>
+        <span data-t><b>Add more files.</b> Drop them here, or press <kbd class="key pk">Ctrl V</kbd> anywhere on this page to paste text or a screenshot.</span></div>
       <div class="dropover" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="dropn"></span></div>
       <div class="dbtns">
-        <button type="button" class="primary" id="pick">Choose files<span class="ell">…</span></button>
-        <button type="button" class="primary" id="pickdir">Choose a folder<span class="ell">…</span></button>
+        <button type="button" class="primary" id="pick" data-t>Choose files<span class="ell">…</span></button>
+        <button type="button" class="primary" id="pickdir" data-t>Choose a folder<span class="ell">…</span></button>
       </div>
-      <p class="orkey">Or just press <kbd class="key key-lg pk">Ctrl V</kbd> anywhere to paste text or a screenshot</p>
-      <div class="tries"><span class="tlead"><span class="wide">Not sure yet? Try with</span><span class="narrow">Not sure yet? Try a fake file:</span></span>
-        <button type="button" class="chip" id="s-log" aria-label="a fake .log"><span class="wide">a fake </span>.log</button><button type="button" class="chip" id="s-har" aria-label="a fake .har"><span class="wide">a fake </span>.har</button><button type="button" class="chip" id="s-img" aria-label="a fake screenshot"><span class="wide">a fake </span>screenshot</button></div>
+      <p class="orkey" data-t>Or just press <kbd class="key key-lg pk">Ctrl V</kbd> anywhere to paste text or a screenshot</p>
+      <div class="tries"><span class="tlead"><span class="wide" data-t>Not sure yet? Try with</span><span class="narrow" data-t>Not sure yet? Try a fake file:</span></span>
+        <button type="button" class="chip" id="s-log" aria-label="a fake .log" data-ta="aria-label" data-t><span class="wide">a fake </span>.log</button><button type="button" class="chip" id="s-har" aria-label="a fake .har" data-ta="aria-label" data-t><span class="wide">a fake </span>.har</button><button type="button" class="chip" id="s-img" aria-label="a fake screenshot" data-ta="aria-label" data-t><span class="wide">a fake </span>screenshot</button></div>
       <div class="pastebox">
-        <textarea id="paste" rows="3" placeholder="Click here or press Ctrl V anywhere. Text and screenshots are analyzed right away." aria-label="Paste text or a screenshot"></textarea>
-        <button type="button" class="ghost" id="gopaste" hidden>Analyze typed text</button>
+        <textarea id="paste" rows="3" placeholder="Click here or press Ctrl V anywhere. Text and screenshots are analyzed right away." aria-label="Paste text or a screenshot" data-ta="aria-label"></textarea>
+        <button type="button" class="ghost" id="gopaste" hidden data-t>Analyze typed text</button>
         <div class="shotwrap">
-          <button type="button" class="textlink" id="shotbtn" aria-haspopup="dialog" aria-controls="shothelp" aria-expanded="false">How to copy a screenshot</button>
+          <button type="button" class="textlink" id="shotbtn" aria-haspopup="dialog" aria-controls="shothelp" aria-expanded="false" data-t>How to copy a screenshot</button>
           <dialog id="shothelp" aria-labelledby="shott" tabindex="-1">
-            <h3 id="shott">Copy a screenshot without saving it</h3>
-            <div class="shotos" data-os="mac"><b>macOS</b><p><kbd class="key"><span aria-hidden="true">⌃</span><span class="sr">Control</span></kbd> <kbd class="key"><span aria-hidden="true">⌘</span><span class="sr">Command</span></kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Shift</span></kbd> <kbd class="key">4</kbd> and select an area, then press <kbd class="key"><span aria-hidden="true">⌘ V</span><span class="sr">Command V</span></kbd> on this page.</p></div>
-            <div class="shotos" data-os="win"><b>Windows</b><p><kbd class="key">Win</kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Shift</span></kbd> <kbd class="key">S</kbd> and select an area, then press <kbd class="key">Ctrl V</kbd> on this page.</p></div>
-            <p class="shotnote">On a Mac, the screenshot goes to your clipboard only: nothing is saved on your disk. On Windows 11, the Snipping Tool may also save a copy in Pictures › Screenshots, unless that is turned off in its settings.</p>
-            <div class="shotbtns"><button type="button" id="shotclose">Close</button></div>
+            <h3 id="shott" data-t>Copy a screenshot without saving it</h3>
+            <div class="shotos" data-os="mac"><b>macOS</b><p data-t><kbd class="key"><span aria-hidden="true">⌃</span><span class="sr">Control</span></kbd> <kbd class="key"><span aria-hidden="true">⌘</span><span class="sr">Command</span></kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Shift</span></kbd> <kbd class="key">4</kbd> and select an area, then press <kbd class="key"><span aria-hidden="true">⌘ V</span><span class="sr">Command V</span></kbd> on this page.</p></div>
+            <div class="shotos" data-os="win"><b>Windows</b><p data-t><kbd class="key">Win</kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Shift</span></kbd> <kbd class="key">S</kbd> and select an area, then press <kbd class="key">Ctrl V</kbd> on this page.</p></div>
+            <p class="shotnote" data-t>On a Mac, the screenshot goes to your clipboard only: nothing is saved on your disk. On Windows 11, the Snipping Tool may also save a copy in Pictures › Screenshots, unless that is turned off in its settings.</p>
+            <div class="shotbtns"><button type="button" id="shotclose" data-t>Close</button></div>
           </dialog>
         </div>
       </div>
@@ -541,39 +567,39 @@
       <input type="file" id="file" multiple hidden>
       <input type="file" id="dir" webkitdirectory multiple hidden>
     </section>
-    <section id="opts" aria-label="Masking options">
+    <section id="opts" aria-label="Masking options" data-ta="aria-label">
       <div class="ohead">
         <div class="osum">
-          <div class="otitle">What gets masked</div>
-          <div class="oline"><b id="catcount"></b> · passwords, tokens, keys and session cookies are always masked</div>
+          <div class="otitle" data-t>What gets masked</div>
+          <div class="oline"><b id="catcount"></b> <span data-t>· passwords, tokens, keys and session cookies are always masked</span></div>
           <div class="catwarn" id="catwarn"></div>
         </div>
         <div class="octl">
-          <div id="level" class="seg" role="radiogroup" aria-label="Masking level">
-            <label><input type="radio" name="lv" value="secret" checked>Secrets only</label>
-            <label><input type="radio" name="lv" value="sensitive" aria-label="Secrets &amp; sensitive data"><span class="lg">Secrets &amp; sensitive data</span><span class="sm">+ Sensitive data</span></label>
+          <div id="level" class="seg" role="radiogroup" aria-label="Masking level" data-ta="aria-label">
+            <label><input type="radio" name="lv" value="secret" checked><span data-t>Secrets only</span></label>
+            <label><input type="radio" name="lv" value="sensitive" aria-label="Secrets &amp; sensitive data" data-ta="aria-label"><span class="lg" data-t>Secrets &amp; sensitive data</span><span class="sm" data-t>+ Sensitive data</span></label>
           </div>
-          <button type="button" class="ghost" id="custom" aria-expanded="false" aria-controls="cats">Customize<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+          <button type="button" class="ghost" id="custom" aria-expanded="false" aria-controls="cats"><span data-t>Customize</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
         </div>
       </div>
-      <div id="cats" hidden aria-label="Sensitive data to mask">
+      <div id="cats" hidden aria-label="Sensitive data to mask" data-ta="aria-label">
         <div class="cgrid" id="cgrid"></div>
         <div id="lists">
-          <div><div class="rtitle">Your own rules</div><div class="rsub">On top of the types above, remembered in this browser. One entry per line.</div></div>
+          <div><div class="rtitle" data-t>Your own rules</div><div class="rsub" data-t>On top of the types above, remembered in this browser. One entry per line.</div></div>
           <div class="rgrid">
             <div class="rule" id="termsbox">
-              <label for="terms">Words to always mask</label>
-              <span class="rhelp" id="termshelp">Names nothing else can guess: a project, customer or site</span>
+              <label for="terms" data-t>Words to always mask</label>
+              <span class="rhelp" id="termshelp" data-t>Names nothing else can guess: a project, customer or site</span>
               <textarea id="terms" rows="3" placeholder="Orion&#10;project-aurora" spellcheck="false" autocomplete="off" aria-describedby="termshelp"></textarea>
             </div>
             <div class="rule" id="keepbox">
-              <label for="keep">Words to never mask</label>
-              <span class="rhelp" id="keephelp">A public domain or a name that identifies nobody; secrets stay masked</span>
+              <label for="keep" data-t>Words to never mask</label>
+              <span class="rhelp" id="keephelp" data-t>A public domain or a name that identifies nobody; secrets stay masked</span>
               <textarea id="keep" rows="3" placeholder="docs.example.org&#10;Max Mustermann" spellcheck="false" autocomplete="off" aria-describedby="keephelp"></textarea>
             </div>
             <div class="rule" id="pats">
-              <label for="patterns">Patterns to always mask</label>
-              <span class="rhelp" id="pathelp">Your own IDs: <code>#</code> is a digit, <code>*</code> any text up to a space, or a <code>/regular expression/</code></span>
+              <label for="patterns" data-t>Patterns to always mask</label>
+              <span class="rhelp" id="pathelp" data-t>Your own IDs: <code>#</code> is a digit, <code>*</code> any text up to a space, or a <code>/regular expression/</code></span>
               <textarea id="patterns" rows="3" placeholder="CUST-######&#10;TCK-*" spellcheck="false" autocomplete="off" aria-describedby="pathelp"></textarea>
               <ul class="plist" id="patlist"></ul>
             </div>
@@ -586,28 +612,28 @@
   <div class="wrap wide">
   <section id="review" aria-labelledby="rtitle">
     <div class="rhead"><h2 id="rtitle">Review what was found</h2><span id="rsub">Uncheck what can stay readable.</span>
-      <div class="pmsg" id="pmsg1"><span class="pmt" role="status"></span><button type="button" class="pmx" aria-label="Close" title="Close" hidden>×</button></div></div>
+      <div class="pmsg" id="pmsg1"><span class="pmt" role="status"></span><button type="button" class="pmx" aria-label="Close" title="Close" data-ta="aria-label title" hidden>×</button></div></div>
     <div id="work">
-      <section class="panel" id="side" aria-label="Files">
+      <section class="panel" id="side" aria-label="Files" data-ta="aria-label">
         <div class="phead">
           <div class="ptitle" id="fcount"></div>
           <div class="prog"><span id="revlabel"></span><span class="meter"><span id="revbar"></span></span></div>
-          <button type="button" class="link" id="clear">Remove all files</button>
+          <button type="button" class="link" id="clear" data-t>Remove all files</button>
         </div>
         <div class="pblock">
-          <div id="fsearch"><span id="fqw"><input type="search" id="fq" placeholder="Search a file name…" aria-label="Search a file name"><button type="button" id="fqx" aria-label="Clear the search" title="Clear the search">×</button></span>
+          <div id="fsearch"><span id="fqw"><input type="search" id="fq" placeholder="Search a file name…" aria-label="Search a file name" data-ta="placeholder aria-label"><button type="button" id="fqx" aria-label="Clear the search" title="Clear the search" data-ta="aria-label title">×</button></span>
             <span class="small" id="fqn"></span></div>
         </div>
         <div id="flist"></div>
-        <div class="pmsg" id="pmsg"><span class="pmt" role="status"></span><button type="button" class="pmx" aria-label="Close" title="Close" hidden>×</button></div>
+        <div class="pmsg" id="pmsg"><span class="pmt" role="status"></span><button type="button" class="pmx" aria-label="Close" title="Close" data-ta="aria-label title" hidden>×</button></div>
         <div class="pfoot" id="sidefoot">
           <div id="ocrbar" hidden>
-            <label for="speed">Reading speed</label>
+            <label for="speed" data-t>Reading speed</label>
             <div class="orow">
               <select id="speed">
-                <option value="auto">Automatic</option>
-                <option value="quiet">Quiet</option>
-                <option value="max">Maximum</option>
+                <option value="auto" data-t>Automatic</option>
+                <option value="quiet" data-t>Quiet</option>
+                <option value="max" data-t>Maximum</option>
               </select>
               <button type="button" id="pause">Pause</button>
             </div>
@@ -616,46 +642,46 @@
           <div id="perf"></div>
         </div>
       </section>
-      <section class="panel" id="center" aria-label="Preview">
+      <section class="panel" id="center" aria-label="Preview" data-ta="aria-label">
         <div class="chead">
           <div class="ftitle"><span id="fname"></span><span id="kind"></span></div>
-          <div id="nav"><button type="button" class="round" id="prev" aria-label="Previous file" title="Previous file (←)">←</button><span id="pos"></span><button type="button" class="round" id="next" aria-label="Next file" title="Next file (→)">→</button></div>
+          <div id="nav"><button type="button" class="round" id="prev" aria-label="Previous file" title="Previous file (←)" data-ta="aria-label title">←</button><span id="pos"></span><button type="button" class="round" id="next" aria-label="Next file" title="Next file (→)" data-ta="aria-label title">→</button></div>
         </div>
         <div class="helpbar" id="helpbar"><span id="hint"></span>
-          <span class="legend" id="legend"><span><i class="lg-on"></i>Will be masked</span><span><i class="lg-off"></i>Left readable</span></span></div>
-        <div id="zoombar"><button type="button" class="round" id="zout" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" id="zlabel" title="Show at actual size (1)"></button><button type="button" class="round" id="zin" aria-label="Zoom in" title="Zoom in (+)">+</button>
-          <button type="button" class="pillbtn" id="zfit" aria-label="Fit the image" title="Fit the image (0)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span>Fit</span></button><span>Pinch or ⌘/Ctrl + scroll to zoom · hold space and drag to move</span>
-          <button type="button" class="pillbtn" id="zdraw" aria-pressed="false" aria-label="Draw an area" title="Draw an area to mask" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/></svg>Draw</button></div>
+          <span class="legend" id="legend"><span><i class="lg-on"></i><span data-t>Will be masked</span></span><span><i class="lg-off"></i><span data-t>Left readable</span></span></span></div>
+        <div id="zoombar"><button type="button" class="round" id="zout" aria-label="Zoom out" title="Zoom out (−)" data-ta="aria-label title">−</button><button type="button" id="zlabel" title="Show at actual size (1)" data-ta="title"></button><button type="button" class="round" id="zin" aria-label="Zoom in" title="Zoom in (+)" data-ta="aria-label title">+</button>
+          <button type="button" class="pillbtn" id="zfit" aria-label="Fit the image" title="Fit the image (0)" data-ta="aria-label title"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span data-t>Fit</span></button><span data-t>Pinch or ⌘/Ctrl + scroll to zoom · hold space and drag to move</span>
+          <button type="button" class="pillbtn" id="zdraw" aria-pressed="false" aria-label="Draw an area" title="Draw an area to mask" data-ta="aria-label title" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/></svg><span data-t>Draw</span></button></div>
         <div id="imgstatus"></div>
         <div class="state" id="busy" role="status" hidden><span class="spin" aria-hidden="true"></span><b id="busyt"></b><p id="busyp"></p></div>
-        <div class="state" id="failed" role="alert" hidden><span class="bang" aria-hidden="true">!</span><b id="failt"></b><p id="failp"></p><button type="button" class="ghost" id="rmfile">Remove this file</button></div>
+        <div class="state" id="failed" role="alert" hidden><span class="bang" aria-hidden="true">!</span><b id="failt"></b><p id="failp"></p><button type="button" class="ghost" id="rmfile" data-t>Remove this file</button></div>
         <pre id="text"></pre>
         <div id="imgwrap"><div id="cvbox"><canvas id="cv" width="0" height="0"></canvas><div id="cvbtns"></div></div></div>
       </section>
-      <section class="panel" id="items" aria-label="Items found">
+      <section class="panel" id="items" aria-label="Items found" data-ta="aria-label">
         <div class="phead"><div class="ptitle" id="count"></div><div class="psub" id="countsub"></div></div>
         <div class="catwarn" id="catwarn2"></div>
         <div id="list"></div>
       </section>
     </div>
-    <div id="actions" role="group" aria-label="Download">
+    <div id="actions" role="group" aria-label="Download" data-ta="aria-label">
       <div class="asel"><span id="selcount"></span><span class="zbtns" id="zbtns"><button type="button" class="link" id="zinc">Include all</button><button type="button" class="link" id="zexc">Exclude all</button></span></div>
-      <div class="unrev" id="unrev" hidden><span id="unrevt"></span><button type="button" id="gounrev">Review it</button></div>
+      <div class="unrev" id="unrev" hidden><span id="unrevt"></span><button type="button" id="gounrev" data-t>Review it</button></div>
       <div class="adl"><span id="dlhelp"></span><button type="button" class="primary big" id="dl" aria-describedby="dlhelp">Download clean copy</button></div>
     </div>
   </section>
   </div>
   <dialog id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgt" aria-describedby="dlgd">
-    <h2 id="dlgt">Remove all files?</h2>
+    <h2 id="dlgt" data-t>Remove all files?</h2>
     <p id="dlgd"></p>
-    <div class="dlgbtns"><button type="button" id="dlgno" autofocus>Cancel</button><button type="button" class="primary" id="dlgyes">Remove all files</button></div>
+    <div class="dlgbtns"><button type="button" id="dlgno" autofocus data-t>Cancel</button><button type="button" class="primary" id="dlgyes" data-t>Remove all files</button></div>
   </dialog>
 </main>
 <!-- Where the code comes from and under which licenses; the links open in a new tab, so the files open here are kept -->
 <footer class="foot">
   <div class="wrap"><div class="fin">
-    <a class="src" href="https://github.com/eduMOZ/HideSecrets" target="_blank" rel="noopener noreferrer">Source code on GitHub</a>
-    <p>Mozilla Public License 2.0. Includes <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">Tesseract.js</a> (Apache-2.0) to read screenshots, and <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">YuNet and ONNX Runtime Web</a> (MIT) to find faces.</p>
+    <a class="src" href="https://github.com/eduMOZ/HideSecrets" target="_blank" rel="noopener noreferrer" data-t>Source code on GitHub</a>
+    <p data-t>Mozilla Public License 2.0. Includes <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">Tesseract.js</a> (Apache-2.0) to read screenshots, and <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">YuNet and ONNX Runtime Web</a> (MIT) to find faces.</p>
   </div></div>
 </footer>
 
@@ -2995,9 +3021,820 @@ function makeSampleHar() {
 }
 </script>
 
+<script id="i18n">
+// ---------- Languages of the interface ----------
+// The interface speaks English (the texts written in the code, which are also the keys), French or German. It takes the first
+// language of the browser's list that it knows, unless the visitor chose one in the menu of the header (kept in this browser).
+// What does not change with the language: the detection (it reads every language), the placeholders of the clean copies
+// ([SECRET_1]) and the names of the downloaded files.
+// T('text', { name: … }) gives a text in the current language, {name} replaced; Tn(n, 'one', 'other') the singular or the
+// plural (the key is the English plural, its value one text or [singular, plural]; French keeps the singular for 0 and 1,
+// English and German for 1 only); TK('text') only marks a key shown later with T. In French, a space before : ; ? ! and
+// inside « » is a no-break one; in French and German, the space before %. To add a language: copy the block of one, translate
+// its values, add it to UI_LANGS and to the menu of the header (tests/i18n.js checks that no text is missing).
+var UI_LANGS = { en: 'English', fr: 'Français', de: 'Deutsch' };
+var I18N = { fr: {
+  // The page itself (the HTML of an element marked data-t, the attributes listed in data-ta)
+  'Your data never leaves your browser': 'Vos données restent dans votre navigateur',
+  'Keep private what should be private': 'Gardez privé ce qui doit le rester',
+  'Sanitize logs, network captures, screenshots and support bundles:': 'Nettoyez journaux, captures réseau, captures d’écran et archives de support :',
+  'mask secrets and personal data before you share them.': 'masquez secrets et données personnelles avant de les partager.',
+  'Drop or paste': 'Déposez ou collez',
+  'logs, configs, archives, screenshots': 'journaux, configs, archives, captures',
+  'Review what was found': 'Vérifiez ce qui a été trouvé',
+  'uncheck what can stay readable': 'décochez ce qui peut rester lisible',
+  'Download the clean copy': 'Téléchargez la copie nettoyée',
+  'the original is never changed': 'l’original n’est jamais modifié',
+  'Add files': 'Ajouter des fichiers',
+  'Drop logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots or a folder here': 'Déposez ici des journaux, des <b>.har</b>, des fichiers de configuration, des archives (<b>.zip</b>, <b>.tar.gz</b>), des captures d’écran ou un dossier',
+  'Logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>) or screenshots': 'Journaux, <b>.har</b>, configurations, archives (<b>.zip</b>, <b>.tar.gz</b>) ou captures d’écran',
+  '<b>Add more files.</b> Drop them here, or press <kbd class="key pk">Ctrl V</kbd> anywhere on this page to paste text or a screenshot.': '<b>Ajouter des fichiers.</b> Déposez-les ici, ou appuyez sur <kbd class="key pk">Ctrl V</kbd> n’importe où sur cette page pour coller du texte ou une capture d’écran.',
+  'Choose files<span class="ell">…</span>': '<span class="lg">Choisir des fichiers</span><span class="sm">Fichiers</span><span class="ell">…</span>',
+  'Choose a folder<span class="ell">…</span>': '<span class="lg">Choisir un dossier</span><span class="sm">Dossier</span><span class="ell">…</span>',
+  'Or just press <kbd class="key key-lg pk">Ctrl V</kbd> anywhere to paste text or a screenshot': 'Ou appuyez simplement sur <kbd class="key key-lg pk">Ctrl V</kbd> n’importe où pour coller du texte ou une capture d’écran',
+  'Not sure yet? Try with': 'Essayez d’abord avec',
+  'Not sure yet? Try a fake file:': 'Essayez d’abord avec un faux fichier :',
+  'a fake .log': 'un faux .log',
+  'a fake .har': 'un faux .har',
+  'a fake screenshot': 'une fausse capture d’écran',
+  '<span class="wide">a fake </span>.log': '<span class="wide">un faux </span>.log',
+  '<span class="wide">a fake </span>.har': '<span class="wide">un faux </span>.har',
+  '<span class="wide">a fake </span>screenshot': '<span class="wide">une fausse </span>capture',
+  'Paste text or a screenshot': 'Coller du texte ou une capture d’écran',
+  'Analyze typed text': 'Analyser le texte saisi',
+  'How to copy a screenshot': 'Comment copier une capture d’écran',
+  'Copy a screenshot without saving it': 'Copier une capture d’écran sans l’enregistrer',
+  '<kbd class="key"><span aria-hidden="true">⌃</span><span class="sr">Control</span></kbd> <kbd class="key"><span aria-hidden="true">⌘</span><span class="sr">Command</span></kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Shift</span></kbd> <kbd class="key">4</kbd> and select an area, then press <kbd class="key"><span aria-hidden="true">⌘ V</span><span class="sr">Command V</span></kbd> on this page.':
+    '<kbd class="key"><span aria-hidden="true">⌃</span><span class="sr">Contrôle</span></kbd> <kbd class="key"><span aria-hidden="true">⌘</span><span class="sr">Commande</span></kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Maj</span></kbd> <kbd class="key">4</kbd> et sélectionnez une zone, puis appuyez sur <kbd class="key"><span aria-hidden="true">⌘ V</span><span class="sr">Commande V</span></kbd> sur cette page.',
+  '<kbd class="key">Win</kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Shift</span></kbd> <kbd class="key">S</kbd> and select an area, then press <kbd class="key">Ctrl V</kbd> on this page.':
+    '<kbd class="key">Win</kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Maj</span></kbd> <kbd class="key">S</kbd> et sélectionnez une zone, puis appuyez sur <kbd class="key">Ctrl V</kbd> sur cette page.',
+  'On a Mac, the screenshot goes to your clipboard only: nothing is saved on your disk. On Windows 11, the Snipping Tool may also save a copy in Pictures › Screenshots, unless that is turned off in its settings.':
+    'Sur un Mac, la capture va seulement dans le presse-papiers : rien n’est enregistré sur votre disque. Sous Windows 11, l’Outil Capture peut aussi en enregistrer une copie dans Images › Captures d’écran, sauf si c’est désactivé dans ses paramètres.',
+  'Close': 'Fermer',
+  'Masking options': 'Options de masquage',
+  'What gets masked': 'Ce qui est masqué',
+  '· passwords, tokens, keys and session cookies are always masked': '· mots de passe, jetons, clés et cookies de session sont toujours masqués',
+  'Masking level': 'Niveau de masquage',
+  'Secrets only': 'Secrets seulement',
+  'Secrets &amp; sensitive data': 'Secrets &amp; données sensibles',
+  'Secrets & sensitive data': 'Secrets & données sensibles',
+  '+ Sensitive data': '+ Données sensibles',
+  'Customize': 'Personnaliser',
+  'Sensitive data to mask': 'Données sensibles à masquer',
+  'Your own rules': 'Vos propres règles',
+  'On top of the types above, remembered in this browser. One entry per line.': 'En plus des types ci-dessus, gardées dans ce navigateur. Une entrée par ligne.',
+  'Words to always mask': 'Mots à toujours masquer',
+  'Names nothing else can guess: a project, customer or site': 'Des noms que rien d’autre ne peut deviner : un projet, un client, un site',
+  'Words to never mask': 'Mots à ne jamais masquer',
+  'A public domain or a name that identifies nobody; secrets stay masked': 'Un domaine public ou un nom qui n’identifie personne ; les secrets restent masqués',
+  'Patterns to always mask': 'Modèles à toujours masquer',
+  'Your own IDs: <code>#</code> is a digit, <code>*</code> any text up to a space, or a <code>/regular expression/</code>': 'Vos propres identifiants : <code>#</code> est un chiffre, <code>*</code> tout texte jusqu’à une espace, ou une <code>/expression régulière/</code>',
+  'Files': 'Fichiers',
+  'Remove all files': 'Retirer tous les fichiers',
+  'Search a file name…': 'Chercher un nom de fichier…',
+  'Search a file name': 'Chercher un nom de fichier',
+  'Clear the search': 'Effacer la recherche',
+  'Reading speed': 'Vitesse de lecture',
+  'Automatic': 'Automatique',
+  'Quiet': 'Discrète',
+  'Maximum': 'Maximale',
+  'Preview': 'Aperçu',
+  'Previous file': 'Fichier précédent',
+  'Previous file (←)': 'Fichier précédent (←)',
+  'Next file': 'Fichier suivant',
+  'Next file (→)': 'Fichier suivant (→)',
+  'Will be masked': 'Sera masqué',
+  'Left readable': 'Laissé lisible',
+  'Zoom out': 'Zoom arrière',
+  'Zoom out (−)': 'Zoom arrière (−)',
+  'Show at actual size (1)': 'Taille réelle (1)',
+  'Zoom in': 'Zoom avant',
+  'Zoom in (+)': 'Zoom avant (+)',
+  'Fit the image (0)': 'Ajuster l’image (0)',
+  'Fit': 'Ajuster',
+  'Fit the image': 'Ajuster l’image',
+  'Pinch or ⌘/Ctrl + scroll to zoom · hold space and drag to move': 'Pincez ou ⌘/Ctrl + molette pour zoomer · maintenez Espace et faites glisser pour déplacer',
+  'Draw an area': 'Tracer une zone',
+  'Draw an area to mask': 'Tracer une zone à masquer',
+  'Draw': 'Tracer',
+  'Remove this file': 'Retirer ce fichier',
+  'Items found': 'Éléments trouvés',
+  'Download': 'Téléchargement',
+  'Review it': 'Le vérifier',
+  'Remove all files?': 'Retirer tous les fichiers ?',
+  'Cancel': 'Annuler',
+  'Source code on GitHub': 'Code source sur GitHub',
+  'Mozilla Public License 2.0. Includes <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">Tesseract.js</a> (Apache-2.0) to read screenshots, and <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">YuNet and ONNX Runtime Web</a> (MIT) to find faces.':
+    'Mozilla Public License 2.0. Inclut <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">Tesseract.js</a> (Apache-2.0) pour lire les captures d’écran, et <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">YuNet et ONNX Runtime Web</a> (MIT) pour trouver les visages.',
+  'Language': 'Langue',
+  'Language: {name}': 'Langue : {name}',
+
+  // What gets masked, and the categories
+  'Person names': 'Noms de personnes',
+  'People': 'Personnes',
+  'Face photos': 'Photos de visages',
+  'avatars, profile pictures': 'avatars, photos de profil',
+  'Email addresses': 'Adresses e-mail',
+  'Phone numbers': 'Numéros de téléphone',
+  'Logins': 'Identifiants',
+  'name@machine, DOMAIN\\name': 'nom@machine, DOMAINE\\nom',
+  'Accounts and records': 'Comptes et dossiers',
+  'User names in paths': 'Noms d’utilisateur dans les chemins',
+  'Labeled details': 'Données annoncées',
+  'birth date, address, ID, account, booking': 'date de naissance, adresse, identifiant, compte, réservation',
+  'IBAN and card numbers': 'IBAN et numéros de carte',
+  'Private IP addresses': 'Adresses IP privées',
+  '10.x, 192.168.x… · off by default': '10.x, 192.168.x… · désactivé par défaut',
+  'Network and devices': 'Réseau et appareils',
+  'Public IP addresses': 'Adresses IP publiques',
+  'Customer domain and listed terms': 'Domaine du client et termes listés',
+  'Other domains': 'Autres domaines',
+  'Devices and locations': 'Appareils et lieux',
+  'MAC, serial, GPS': 'MAC, n° de série, GPS',
+  'words you listed to never mask ({n})': 'mots listés à ne jamais masquer ({n})',
+  'Not masked: {list}': 'Non masqué : {list}',
+  'Mask or leave visible the whole group': 'Masquer ou laisser visible tout le groupe',
+  '{on} of {all}': '{on} sur {all}',
+  '{on} of {all} types masked': '{on} types sur {all} masqués',
+  'too slow on some texts, it could freeze the page on a large log': 'trop lent sur certains textes, il pourrait figer la page sur un gros journal',
+  'checking…': 'vérification…',
+  '{n} found': ['{n} trouvé', '{n} trouvés'],
+  'ready': 'prêt',
+  ': not used, ': ' : non utilisé, ',
+  ' (product settings)': ' (réglages du produit)',
+
+  // Adding files
+  'This file is not plain text: it may be a document or an archive with a text extension. It cannot be cleaned here, so it stays out of the ZIP.':
+    'Ce fichier n’est pas du texte brut : c’est peut-être un document ou une archive avec une extension de texte. Il ne peut pas être nettoyé ici : il reste donc hors du ZIP.',
+  'The image could not be opened: it may be damaged, or in a format this browser cannot show. It stays out of the ZIP.':
+    'L’image n’a pas pu être ouverte : elle est peut-être abîmée, ou dans un format que ce navigateur ne sait pas afficher. Elle reste hors du ZIP.',
+  'Nothing to read in this folder: no image, text file or archive.': 'Rien à lire dans ce dossier : aucune image, aucun fichier texte, aucune archive.',
+  '{n} files left out (unsupported format): {list}.': ['{n} fichier laissé de côté (format non pris en charge) : {list}.', '{n} fichiers laissés de côté (format non pris en charge) : {list}.'],
+  'They are NOT in the cleaned ZIP.': 'Ils ne sont PAS dans le ZIP nettoyé.',
+  ' and {n} more': ' et {n} autres',
+  'opening…': 'ouverture…',
+  '{n} files opened': ['{n} fichier ouvert', '{n} fichiers ouverts'],
+  '{n} left out (not text or image, or unreadable): {list}.': ['{n} laissé de côté (ni texte ni image, ou illisible) : {list}.', '{n} laissés de côté (ni texte ni image, ou illisibles) : {list}.'],
+  'The archive is protected by a password. Remove it from the list, then add a copy without a password.': 'L’archive est protégée par un mot de passe. Retirez-la de la liste, puis ajoutez une copie sans mot de passe.',
+  'Nothing in it is a text file or an image that this page can read.': 'Elle ne contient aucun fichier texte ni aucune image que cette page sait lire.',
+  'Remove it from the list.': 'Retirez-la de la liste.',
+  'text reader not found': 'lecteur de texte introuvable',
+  'Reading the images took {took} for {n} images.': ['La lecture de {n} image a pris {took}.', 'La lecture des {n} images a pris {took}.'],
+  'open the page through its web address instead of double-clicking the file': 'ouvrez la page par son adresse web au lieu de double-cliquer sur le fichier',
+  'this browser cannot start it': 'ce navigateur ne peut pas le lancer',
+  'the detector could not start': 'le détecteur n’a pas pu démarrer',
+  // Messages of the engine (archives, patterns), shown through whyText
+  'the archive is too large (limit: {1} files, {2} MB)': 'l’archive est trop grande (limite : {1} fichiers, {2} Mo)',
+  'compression method {1}': 'méthode de compression {1}',
+  'not a valid regular expression ({1})': 'expression régulière non valide ({1})',
+  'too broad: it also matches "{1}" in an ordinary log': 'trop large : il trouve aussi « {1} » dans un journal ordinaire',
+  'only the flag i is allowed after the last slash': 'seul le drapeau i est permis après la dernière barre oblique',
+  'it can match an empty text': 'il peut trouver un texte vide',
+  'password-protected': 'protégé par un mot de passe',
+  'cannot be unpacked': 'impossible à décompresser',
+  'damaged': 'abîmé',
+  'link or special file': 'lien ou fichier spécial',
+  'ZIP64 archives are not supported': 'les archives ZIP64 ne sont pas prises en charge',
+  'damaged tar archive': 'archive tar abîmée',
+  'not a zip file': 'pas un fichier zip',
+  'tar entry too large': 'entrée tar trop grande',
+  'the archive is too large once unpacked': 'l’archive est trop grande une fois décompressée',
+  'unsupported archive': 'archive non prise en charge',
+
+  // The review: the list of files
+  'The {n} files are removed from this page and your review is lost. Your original files are not changed.':
+    ['Le fichier est retiré de cette page et votre vérification est perdue. Vos fichiers d’origine ne sont pas modifiés.', 'Les {n} fichiers sont retirés de cette page et votre vérification est perdue. Vos fichiers d’origine ne sont pas modifiés.'],
+  '{n} matches': ['{n} résultat', '{n} résultats'],
+  'no match': 'aucun résultat',
+  'Couldn’t read this file': 'Impossible de lire ce fichier',
+  'Opening…': 'Ouverture…',
+  'Paused': 'En pause',
+  'Waiting to be read': 'En attente de lecture',
+  'Reading the text in the image… {p}%': 'Lecture du texte de l’image… {p} %',
+  'Looking for faces…': 'Recherche de visages…',
+  'Excluded': 'Exclu',
+  'Text not read: mask it by hand': 'Texte non lu : masquez à la main',
+  'Reviewed': 'Vérifié',
+  'Reviewed · nothing found': 'Vérifié · rien trouvé',
+  'Done': 'Terminé',
+  'Not reviewed yet': 'Pas encore vérifié',
+  'Download this file': 'Télécharger ce fichier',
+  'Download {name}': 'Télécharger {name}',
+  'Download the clean copy of this file only': 'Télécharger la copie nettoyée de ce fichier seulement',
+  'Download clean copy of {name}': 'Télécharger la copie nettoyée de {name}',
+  'Analyzing your files': ['Analyse de votre fichier', 'Analyse de vos fichiers'],
+  'This stays on your device.': 'Tout reste sur votre appareil.',
+  'Uncheck what can stay readable.': 'Décochez ce qui peut rester lisible.',
+  '{n} files': ['{n} fichier', '{n} fichiers'],
+  'analyzing…': 'analyse…',
+  '{n} items found': ['{n} élément trouvé', '{n} éléments trouvés'],
+  'No file selected': 'Aucun fichier sélectionné',
+  '{n} of {all} done': ['{n} sur {all} terminé', '{n} sur {all} terminés'],
+  '{n} of {all} reviewed': ['{n} sur {all} vérifié', '{n} sur {all} vérifiés'],
+  'Only the checked files count: an unchecked file is not downloaded, so it needs no review.': 'Seuls les fichiers cochés comptent : un fichier décoché n’est pas téléchargé, il n’a donc pas besoin d’être vérifié.',
+  'Include matches': 'Inclure les résultats',
+  'Include all': 'Tout inclure',
+  'Exclude matches': 'Exclure les résultats',
+  'Exclude all': 'Tout exclure',
+  'Resume': 'Reprendre',
+  'Pause': 'Pause',
+  'Paused: the images already being read will finish first.': 'En pause : les images déjà en lecture se terminent d’abord.',
+  'Reads {n} images at a time: slower, but the computer stays calm.': ['Lit {n} image à la fois : plus lent, mais l’ordinateur reste calme.', 'Lit {n} images à la fois : plus lent, mais l’ordinateur reste calme.'],
+  'Reads {n} images at a time: fastest, but the computer will get warm.': ['Lit {n} image à la fois : le plus rapide, mais l’ordinateur va chauffer.', 'Lit {n} images à la fois : le plus rapide, mais l’ordinateur va chauffer.'],
+  'Reads {n} images at a time. Choose Quiet if the computer gets hot or slow.': ['Lit {n} image à la fois. Choisissez Discrète si l’ordinateur chauffe ou ralentit.', 'Lit {n} images à la fois. Choisissez Discrète si l’ordinateur chauffe ou ralentit.'],
+  // The bar under the panels
+  '{sel} of {n} files selected': 'Sélection : {sel} sur {n}',
+  '1 file': '1 fichier',
+  'Download all (ZIP, {n} files)': 'Tout télécharger (ZIP, {n} fichiers)',
+  'Download clean copy': 'Télécharger la copie nettoyée',
+  'No file could be read.': 'Aucun fichier n’a pu être lu.',
+  'Select at least one file': 'Sélectionnez au moins un fichier',
+  'Available once the analysis is done.': 'Disponible une fois l’analyse terminée.',
+  '{n} files not reviewed yet': ['{n} fichier pas encore vérifié', '{n} fichiers pas encore vérifiés'],
+  // The preview
+  'Pasted text': 'Texte collé',
+  'Pasted image': 'Image collée',
+  'Image': 'Image',
+  'Archive': 'Archive',
+  'Text file': 'Fichier texte',
+  'Analyzing {name}…': 'Analyse de {name}…',
+  'Reading the text in an image can take a few seconds. Everything stays in your browser.': 'Lire le texte d’une image peut prendre quelques secondes. Tout reste dans votre navigateur.',
+  'Everything stays in your browser.': 'Tout reste dans votre navigateur.',
+  'We couldn’t read {name}': 'Impossible de lire {name}',
+  'It stays out of the ZIP.': 'Il reste hors du ZIP.',
+  'Click an area to turn it on or off. Draw a rectangle to add one.': 'Cliquez sur une zone pour l’activer ou la désactiver. Tracez un rectangle pour en ajouter une.',
+  'Nothing to mask in this file.': 'Rien à masquer dans ce fichier.',
+  'Tap a highlight to turn it on or off.': 'Touchez un passage surligné pour l’activer ou le désactiver.',
+  'Click a highlight to turn it on or off.': 'Cliquez sur un passage surligné pour l’activer ou le désactiver.',
+  'Drag on the image to add an area.': 'Faites glisser sur l’image pour ajouter une zone.',
+  'Tap an area to turn it on or off. Pinch to zoom.': 'Touchez une zone pour l’activer ou la désactiver. Pincez pour zoomer.',
+  'Loading image…': 'Chargement de l’image…',
+  'Reading the text in the image…': 'Lecture du texte de l’image…',
+  'Automatic reading failed ({e}). Mask areas by hand: until one is masked, this image is left out of the ZIP and its download asks for a confirmation.':
+    'La lecture automatique a échoué ({e}). Masquez des zones à la main : tant qu’aucune n’est masquée, cette image reste hors du ZIP et son téléchargement demande une confirmation.',
+  'Looking for face photos…': 'Recherche de photos de visages…',
+  'The search for face photos failed ({e}). Draw a rectangle over a face to mask it.': 'La recherche de photos de visages a échoué ({e}). Tracez un rectangle sur un visage pour le masquer.',
+  '{n} face photos found, not masked at this level. Choose “Secrets & sensitive data” to mask them.':
+    ['{n} photo de visage trouvée, non masquée à ce niveau. Choisissez « Secrets & données sensibles » pour la masquer.', '{n} photos de visages trouvées, non masquées à ce niveau. Choisissez « Secrets & données sensibles » pour les masquer.'],
+  // The panel of items
+  'Faces and photos': 'Visages et photos',
+  'Passwords, tokens and keys': 'Mots de passe, jetons et clés',
+  'People and accounts': 'Personnes et comptes',
+  'Network': 'Réseau',
+  'Areas you drew': 'Zones tracées',
+  'Looking for items…': 'Recherche d’éléments…',
+  'Not analyzed': 'Non analysé',
+  '{n} items': ['{n} élément', '{n} éléments'],
+  '{n} masked': ['{n} masqué', '{n} masqués'],
+  'Items appear here as soon as they are found.': 'Les éléments apparaissent ici dès qu’ils sont trouvés.',
+  'Values stay hidden. Hover a row to see it.': 'Les valeurs restent cachées. Survolez une ligne pour la voir.',
+  'Values stay hidden. Tap a row to see it.': 'Les valeurs restent cachées. Touchez une ligne pour la voir.',
+  'Left out of the download': 'Hors du téléchargement',
+  'This file could not be read, so nothing from it goes into a clean copy or the ZIP.': 'Ce fichier n’a pas pu être lu : rien de son contenu ne va dans une copie nettoyée ni dans le ZIP.',
+  'No items found': 'Aucun élément trouvé',
+  'The text in this image could not be read. Draw a rectangle over anything that must not be seen.': 'Le texte de cette image n’a pas pu être lu. Tracez un rectangle sur tout ce qui ne doit pas être vu.',
+  'Nothing in this image looked sensitive. Take a quick look before you share it: draw a rectangle over anything that must not be seen.':
+    'Rien dans cette image ne semblait sensible. Jetez-y un œil avant de la partager : tracez un rectangle sur tout ce qui ne doit pas être vu.',
+  'Nothing in this file looked sensitive. Take a quick look before you share it. To hide a specific word, add it to “Words to always mask” in Customize.':
+    'Rien dans ce fichier ne semblait sensible. Jetez-y un œil avant de le partager. Pour cacher un mot précis, ajoutez-le à « Mots à toujours masquer » dans Personnaliser.',
+  'Nothing in this file looked sensitive. Take a quick look before you share it. To hide a specific word, choose “Secrets & sensitive data”, then add it to “Words to always mask” in Customize.':
+    'Rien dans ce fichier ne semblait sensible. Jetez-y un œil avant de le partager. Pour cacher un mot précis, choisissez « Secrets & données sensibles », puis ajoutez-le à « Mots à toujours masquer » dans Personnaliser.',
+  '{n} of {all} masked': ['{n} sur {all} masqué', '{n} sur {all} masqués'],
+  'All faces, avatars and thumbnails found in the image are masked together. Tap one in the image to leave it readable.': 'Les visages, avatars et vignettes trouvés dans l’image sont masqués ensemble. Touchez l’un d’eux dans l’image pour le laisser lisible.',
+  'All faces, avatars and thumbnails found in the image are masked together. Click one in the image to leave it readable.': 'Les visages, avatars et vignettes trouvés dans l’image sont masqués ensemble. Cliquez sur l’un d’eux dans l’image pour le laisser lisible.',
+  'Show or hide the items: {g}': 'Afficher ou replier les éléments : {g}',
+  'Found {n} times: one box for all of them': 'Trouvé {n} fois : une seule case pour toutes',
+  'Kept readable: “{w}” is in your words to never mask.': 'Laissé lisible : « {w} » fait partie de vos mots à ne jamais masquer.',
+  'Remove from list': 'Retirer de la liste',
+  'Never mask': 'Ne jamais masquer',
+  'Take “{w}” out of the words to never mask': 'Retirer « {w} » des mots à ne jamais masquer',
+  'Add this value to the words to never mask: it stays readable in every file': 'Ajouter cette valeur aux mots à ne jamais masquer : elle reste lisible dans tous les fichiers',
+  'Remove': 'Retirer',
+  'Remove this area': 'Retirer cette zone',
+  // What the items are called (the engine's types, made precise by labelOf)
+  'JWT token': 'Jeton JWT',
+  'Client secret': 'Secret client',
+  'Public IP address': 'Adresse IP publique',
+  'Private IP address': 'Adresse IP privée',
+  'Cookie': 'Cookie',
+  'Area you drew': 'Zone tracée',
+  'AWS access key': 'Clé d’accès AWS',
+  'GitHub token': 'Jeton GitHub',
+  'Slack token': 'Jeton Slack',
+  'API key': 'Clé d’API',
+  'Bearer token': 'Jeton Bearer',
+  'Basic credentials': 'Identifiants Basic',
+  'Authorization token': 'Jeton d’autorisation',
+  'Password': 'Mot de passe',
+  'Access key': 'Clé d’accès',
+  'Token': 'Jeton',
+  'Secret': 'Secret',
+  'Session key': 'Clé de session',
+  'Secret key': 'Clé secrète',
+  'Password, token or key': 'Mot de passe, jeton ou clé',
+  'Access code': 'Code d’accès',
+  'CSV column value': 'Valeur de colonne CSV',
+  'Command-line password': 'Mot de passe en ligne de commande',
+  'Custom pattern': 'Modèle personnalisé',
+  'Customer domain': 'Domaine du client',
+  'Email address': 'Adresse e-mail',
+  'Face photo': 'Photo de visage',
+  'Form field value': 'Valeur de champ de formulaire',
+  'JWK private key': 'Clé privée JWK',
+  'Key file content': 'Contenu de fichier de clé',
+  'Kubernetes Secret value': 'Valeur de Secret Kubernetes',
+  'License key': 'Clé de licence',
+  'Long random string': 'Longue chaîne aléatoire',
+  'Mail body (base64) holding a secret': 'Corps de mail (base64) contenant un secret',
+  'Response body (base64) holding a secret': 'Corps de réponse (base64) contenant un secret',
+  'Cookie "{1}"': 'Cookie « {1} »',
+  'URL parameter "{1}"': 'Paramètre d’URL « {1} »',
+  'Body: "{1}"': 'Corps : « {1} »',
+  '{1} header': 'En-tête {1}',
+  'One-time code': 'Code à usage unique',
+  'Other domain': 'Autre domaine',
+  'PIN code': 'Code PIN',
+  'Password hash': 'Empreinte de mot de passe',
+  'Password in a URL': 'Mot de passe dans une URL',
+  'Password on its own line': 'Mot de passe seul sur sa ligne',
+  'Person name': 'Nom de personne',
+  'Private key': 'Clé privée',
+  'Private key data': 'Données de clé privée',
+  'Recovery codes': 'Codes de récupération',
+  'SAML message': 'Message SAML',
+  'SQL column value': 'Valeur de colonne SQL',
+  'SQL password': 'Mot de passe SQL',
+  'Secret value': 'Valeur secrète',
+  'Security answer': 'Réponse de sécurité',
+  'Terraform sensitive output': 'Sortie sensible Terraform',
+  'Token in a link': 'Jeton dans un lien',
+  'URL parameter': 'Paramètre d’URL',
+  'User login': 'Identifiant',
+  'Personal detail': 'Donnée personnelle',
+  'Phone number': 'Numéro de téléphone',
+  'Device or location': 'Appareil ou lieu',
+  'Bank or card number': 'Numéro bancaire ou de carte',
+  'Username in a path': 'Nom d’utilisateur dans un chemin',
+  // Downloads that ask first
+  'The text in this image could not be read and no area is masked: the file you download is an unmasked copy.': 'Le texte de cette image n’a pas pu être lu et aucune zone n’est masquée : le fichier téléchargé est une copie non masquée.',
+  'Download it anyway?': 'Le télécharger quand même ?',
+  '{n} images could not be read and have no masked area:': ['{n} image n’a pas pu être lue et n’a aucune zone masquée :', '{n} images n’ont pas pu être lues et n’ont aucune zone masquée :'],
+  'They would be exported unmasked, so they are left out of the ZIP. Continue without them? (Cancel: go back and mask by hand.)':
+    ['Elle serait exportée sans masque : elle reste donc hors du ZIP. Continuer sans elle ? (Annuler : revenir et masquer à la main.)', 'Elles seraient exportées sans masque : elles restent donc hors du ZIP. Continuer sans elles ? (Annuler : revenir et masquer à la main.)'],
+  // Pasting, dropping
+  'Command V': 'Commande V',
+  'Ctrl V': 'Ctrl V',
+  'Click here or press {key} anywhere. Text and screenshots are analyzed right away.': 'Cliquez ici ou appuyez sur {key} n’importe où. Le texte et les captures d’écran sont analysés tout de suite.',
+  'Or paste text in the box below': 'Ou collez du texte dans le champ ci\u2011dessous',
+  'Touch and hold here, then Paste.': 'Appuyez longuement ici, puis Coller.',
+  'Add more files': 'Ajouter des fichiers',
+  'Pasted text {n}': 'Texte collé {n}',
+  'Pasted image {n}': 'Image collée {n}',
+  '"{name}"': '« {name} »',
+  'Added {a}.': 'Ajouté : {a}.',
+  'Added {a} and {b}.': 'Ajoutés : {a} et {b}.',
+  'Added {n} files.': '{n} fichiers ajoutés.',
+  'Tip: <kbd class="key pk"></kbd> works anywhere on this page.': 'Astuce : <kbd class="key pk"></kbd> fonctionne n’importe où sur cette page.',
+  'Drop to add to your file': 'Déposez pour ajouter à votre fichier',
+  'Drop to add to your {n} files': 'Déposez pour ajouter à vos {n} fichiers'
+}, de: {
+  // The page itself
+  'Your data never leaves your browser': 'Ihre Daten bleiben in Ihrem Browser',
+  'Keep private what should be private': 'Was privat ist, bleibt privat',
+  'Sanitize logs, network captures, screenshots and support bundles:': 'Bereinigen Sie Logs, Netzwerkmitschnitte, Screenshots und Support-Archive:',
+  'mask secrets and personal data before you share them.': 'Maskieren Sie Secrets und personenbezogene Daten, bevor Sie sie teilen.',
+  'Drop or paste': 'Ablegen oder einfügen',
+  'logs, configs, archives, screenshots': 'Logs, Konfigurationen, Archive, Screenshots',
+  'Review what was found': 'Prüfen, was gefunden wurde',
+  'uncheck what can stay readable': 'abwählen, was lesbar bleiben darf',
+  'Download the clean copy': 'Bereinigte Kopie herunterladen',
+  'the original is never changed': 'das Original bleibt unverändert',
+  'Add files': 'Dateien hinzufügen',
+  'Drop logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots or a folder here': 'Logs, <b>.har</b>, Konfigurationsdateien, Archive (<b>.zip</b>, <b>.tar.gz</b>), Screenshots oder einen Ordner hier ablegen',
+  'Logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>) or screenshots': 'Logs, <b>.har</b>, Konfigurationsdateien, Archive (<b>.zip</b>, <b>.tar.gz</b>) oder Screenshots',
+  '<b>Add more files.</b> Drop them here, or press <kbd class="key pk">Ctrl V</kbd> anywhere on this page to paste text or a screenshot.': '<b>Weitere Dateien hinzufügen.</b> Legen Sie sie hier ab oder drücken Sie irgendwo auf dieser Seite <kbd class="key pk">Ctrl V</kbd>, um Text oder einen Screenshot einzufügen.',
+  'Choose files<span class="ell">…</span>': '<span class="lg">Dateien auswählen</span><span class="sm">Dateien</span><span class="ell">…</span>',
+  'Choose a folder<span class="ell">…</span>': '<span class="lg">Ordner auswählen</span><span class="sm">Ordner</span><span class="ell">…</span>',
+  'Or just press <kbd class="key key-lg pk">Ctrl V</kbd> anywhere to paste text or a screenshot': 'Oder drücken Sie einfach irgendwo <kbd class="key key-lg pk">Ctrl V</kbd>, um Text oder einen Screenshot einzufügen',
+  'Not sure yet? Try with': 'Zum Ausprobieren:',
+  'Not sure yet? Try a fake file:': 'Zum Ausprobieren eine Beispieldatei:',
+  'a fake .log': 'Beispiel-.log',
+  'a fake .har': 'Beispiel-.har',
+  'a fake screenshot': 'Beispiel-Screenshot',
+  '<span class="wide">a fake </span>.log': '<span class="wide">Beispiel-</span>.log',
+  '<span class="wide">a fake </span>.har': '<span class="wide">Beispiel-</span>.har',
+  '<span class="wide">a fake </span>screenshot': '<span class="wide">Beispiel-</span>Screenshot',
+  'Paste text or a screenshot': 'Text oder Screenshot einfügen',
+  'Analyze typed text': 'Eingegebenen Text analysieren',
+  'How to copy a screenshot': 'So kopieren Sie einen Screenshot',
+  'Copy a screenshot without saving it': 'Screenshot kopieren, ohne ihn zu speichern',
+  '<kbd class="key"><span aria-hidden="true">⌃</span><span class="sr">Control</span></kbd> <kbd class="key"><span aria-hidden="true">⌘</span><span class="sr">Command</span></kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Shift</span></kbd> <kbd class="key">4</kbd> and select an area, then press <kbd class="key"><span aria-hidden="true">⌘ V</span><span class="sr">Command V</span></kbd> on this page.':
+    '<kbd class="key"><span aria-hidden="true">⌃</span><span class="sr">Control</span></kbd> <kbd class="key"><span aria-hidden="true">⌘</span><span class="sr">Befehl</span></kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Umschalt</span></kbd> <kbd class="key">4</kbd> drücken und einen Bereich auswählen, dann auf dieser Seite <kbd class="key"><span aria-hidden="true">⌘ V</span><span class="sr">Befehl V</span></kbd> drücken.',
+  '<kbd class="key">Win</kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Shift</span></kbd> <kbd class="key">S</kbd> and select an area, then press <kbd class="key">Ctrl V</kbd> on this page.':
+    '<kbd class="key">Win</kbd> <kbd class="key"><span aria-hidden="true">⇧</span><span class="sr">Umschalt</span></kbd> <kbd class="key">S</kbd> drücken und einen Bereich auswählen, dann auf dieser Seite <kbd class="key">Strg V</kbd> drücken.',
+  'On a Mac, the screenshot goes to your clipboard only: nothing is saved on your disk. On Windows 11, the Snipping Tool may also save a copy in Pictures › Screenshots, unless that is turned off in its settings.':
+    'Auf einem Mac landet der Screenshot nur in der Zwischenablage: Auf Ihrer Festplatte wird nichts gespeichert. Unter Windows 11 kann das Snipping Tool zusätzlich eine Kopie unter Bilder › Screenshots speichern, sofern das in seinen Einstellungen nicht ausgeschaltet ist.',
+  'Close': 'Schließen',
+  'Masking options': 'Maskierungsoptionen',
+  'What gets masked': 'Was maskiert wird',
+  '· passwords, tokens, keys and session cookies are always masked': '· Passwörter, Tokens, Schlüssel und Sitzungscookies werden immer maskiert',
+  'Masking level': 'Maskierungsstufe',
+  'Secrets only': 'Nur Secrets',
+  'Secrets &amp; sensitive data': 'Secrets &amp; sensible Daten',
+  'Secrets & sensitive data': 'Secrets & sensible Daten',
+  '+ Sensitive data': '+ Sensible Daten',
+  'Customize': 'Anpassen',
+  'Sensitive data to mask': 'Zu maskierende sensible Daten',
+  'Your own rules': 'Eigene Regeln',
+  'On top of the types above, remembered in this browser. One entry per line.': 'Zusätzlich zu den Typen oben, in diesem Browser gespeichert. Ein Eintrag pro Zeile.',
+  'Words to always mask': 'Immer zu maskierende Wörter',
+  'Names nothing else can guess: a project, customer or site': 'Namen, die sonst nichts erkennt: ein Projekt, ein Kunde, ein Standort',
+  'Words to never mask': 'Nie zu maskierende Wörter',
+  'A public domain or a name that identifies nobody; secrets stay masked': 'Eine öffentliche Domain oder ein Name, der niemanden identifiziert; Secrets bleiben maskiert',
+  'Patterns to always mask': 'Immer zu maskierende Muster',
+  'Your own IDs: <code>#</code> is a digit, <code>*</code> any text up to a space, or a <code>/regular expression/</code>': 'Eigene Kennungen: <code>#</code> ist eine Ziffer, <code>*</code> beliebiger Text bis zu einem Leerzeichen, oder ein <code>/regulärer Ausdruck/</code>',
+  'Files': 'Dateien',
+  'Remove all files': 'Alle Dateien entfernen',
+  'Search a file name…': 'Dateinamen suchen…',
+  'Search a file name': 'Dateinamen suchen',
+  'Clear the search': 'Suche löschen',
+  'Reading speed': 'Lesetempo',
+  'Automatic': 'Automatisch',
+  'Quiet': 'Leise',
+  'Maximum': 'Maximal',
+  'Preview': 'Vorschau',
+  'Previous file': 'Vorherige Datei',
+  'Previous file (←)': 'Vorherige Datei (←)',
+  'Next file': 'Nächste Datei',
+  'Next file (→)': 'Nächste Datei (→)',
+  'Will be masked': 'Wird maskiert',
+  'Left readable': 'Bleibt lesbar',
+  'Zoom out': 'Verkleinern',
+  'Zoom out (−)': 'Verkleinern (−)',
+  'Show at actual size (1)': 'Originalgröße (1)',
+  'Zoom in': 'Vergrößern',
+  'Zoom in (+)': 'Vergrößern (+)',
+  'Fit the image (0)': 'Bild einpassen (0)',
+  'Fit': 'Einpassen',
+  'Fit the image': 'Bild einpassen',
+  'Pinch or ⌘/Ctrl + scroll to zoom · hold space and drag to move': 'Zoomen mit zwei Fingern oder ⌘/Strg + Mausrad · verschieben mit gedrückter Leertaste und Ziehen',
+  'Draw an area': 'Bereich zeichnen',
+  'Draw an area to mask': 'Zu maskierenden Bereich zeichnen',
+  'Draw': 'Zeichnen',
+  'Remove this file': 'Diese Datei entfernen',
+  'Items found': 'Gefundene Elemente',
+  'Download': 'Download',
+  'Review it': 'Prüfen',
+  'Remove all files?': 'Alle Dateien entfernen?',
+  'Cancel': 'Abbrechen',
+  'Source code on GitHub': 'Quellcode auf GitHub',
+  'Mozilla Public License 2.0. Includes <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">Tesseract.js</a> (Apache-2.0) to read screenshots, and <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">YuNet and ONNX Runtime Web</a> (MIT) to find faces.':
+    'Mozilla Public License 2.0. Enthält <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">Tesseract.js</a> (Apache-2.0) zum Lesen von Screenshots und <a href="https://github.com/eduMOZ/HideSecrets#third-party-components" target="_blank" rel="noopener noreferrer">YuNet und ONNX Runtime Web</a> (MIT) zum Erkennen von Gesichtern.',
+  'Language': 'Sprache',
+  'Language: {name}': 'Sprache: {name}',
+
+  // What gets masked, and the categories
+  'Person names': 'Personennamen',
+  'People': 'Personen',
+  'Face photos': 'Gesichtsfotos',
+  'avatars, profile pictures': 'Avatare, Profilbilder',
+  'Email addresses': 'E-Mail-Adressen',
+  'Phone numbers': 'Telefonnummern',
+  'Logins': 'Anmeldenamen',
+  'name@machine, DOMAIN\\name': 'name@rechner, DOMÄNE\\name',
+  'Accounts and records': 'Konten und Vorgänge',
+  'User names in paths': 'Benutzernamen in Pfaden',
+  'Labeled details': 'Gekennzeichnete Angaben',
+  'birth date, address, ID, account, booking': 'Geburtsdatum, Adresse, Ausweis, Konto, Buchung',
+  'IBAN and card numbers': 'IBAN und Kartennummern',
+  'Private IP addresses': 'Private IP-Adressen',
+  '10.x, 192.168.x… · off by default': '10.x, 192.168.x… · standardmäßig aus',
+  'Network and devices': 'Netzwerk und Geräte',
+  'Public IP addresses': 'Öffentliche IP-Adressen',
+  'Customer domain and listed terms': 'Kundendomain und gelistete Begriffe',
+  'Other domains': 'Andere Domains',
+  'Devices and locations': 'Geräte und Orte',
+  'MAC, serial, GPS': 'MAC, Seriennummer, GPS',
+  'words you listed to never mask ({n})': 'Ihre nie zu maskierenden Wörter ({n})',
+  'Not masked: {list}': 'Nicht maskiert: {list}',
+  'Mask or leave visible the whole group': 'Ganze Gruppe maskieren oder sichtbar lassen',
+  '{on} of {all}': '{on} von {all}',
+  '{on} of {all} types masked': '{on} von {all} Typen maskiert',
+  'too slow on some texts, it could freeze the page on a large log': 'bei manchen Texten zu langsam, es könnte die Seite bei einem großen Log einfrieren',
+  'checking…': 'wird geprüft…',
+  '{n} found': '{n} gefunden',
+  'ready': 'bereit',
+  ': not used, ': ': nicht verwendet, ',
+  ' (product settings)': ' (Produkteinstellungen)',
+
+  // Adding files
+  'This file is not plain text: it may be a document or an archive with a text extension. It cannot be cleaned here, so it stays out of the ZIP.':
+    'Diese Datei ist kein reiner Text: Vielleicht ist es ein Dokument oder ein Archiv mit einer Textendung. Sie kann hier nicht bereinigt werden und bleibt daher außerhalb der ZIP-Datei.',
+  'The image could not be opened: it may be damaged, or in a format this browser cannot show. It stays out of the ZIP.':
+    'Das Bild konnte nicht geöffnet werden: Vielleicht ist es beschädigt oder in einem Format, das dieser Browser nicht anzeigen kann. Es bleibt außerhalb der ZIP-Datei.',
+  'Nothing to read in this folder: no image, text file or archive.': 'In diesem Ordner gibt es nichts zu lesen: kein Bild, keine Textdatei, kein Archiv.',
+  '{n} files left out (unsupported format): {list}.': ['{n} Datei ausgelassen (Format nicht unterstützt): {list}.', '{n} Dateien ausgelassen (Format nicht unterstützt): {list}.'],
+  'They are NOT in the cleaned ZIP.': 'Sie sind NICHT in der bereinigten ZIP-Datei.',
+  ' and {n} more': ' und {n} weitere',
+  'opening…': 'wird geöffnet…',
+  '{n} files opened': ['{n} Datei geöffnet', '{n} Dateien geöffnet'],
+  '{n} left out (not text or image, or unreadable): {list}.': '{n} ausgelassen (weder Text noch Bild, oder unlesbar): {list}.',
+  'The archive is protected by a password. Remove it from the list, then add a copy without a password.': 'Das Archiv ist passwortgeschützt. Entfernen Sie es aus der Liste und fügen Sie dann eine Kopie ohne Passwort hinzu.',
+  'Nothing in it is a text file or an image that this page can read.': 'Es enthält keine Textdatei und kein Bild, die diese Seite lesen kann.',
+  'Remove it from the list.': 'Entfernen Sie es aus der Liste.',
+  'text reader not found': 'Texterkennung nicht gefunden',
+  'Reading the images took {took} for {n} images.': ['Das Lesen von {n} Bild dauerte {took}.', 'Das Lesen der {n} Bilder dauerte {took}.'],
+  'open the page through its web address instead of double-clicking the file': 'öffnen Sie die Seite über ihre Webadresse, statt die Datei doppelt anzuklicken',
+  'this browser cannot start it': 'dieser Browser kann das nicht starten',
+  'the detector could not start': 'der Detektor konnte nicht starten',
+  // Messages of the engine (archives, patterns), shown through whyText
+  'the archive is too large (limit: {1} files, {2} MB)': 'das Archiv ist zu groß (Grenze: {1} Dateien, {2} MB)',
+  'compression method {1}': 'Kompressionsmethode {1}',
+  'not a valid regular expression ({1})': 'kein gültiger regulärer Ausdruck ({1})',
+  'too broad: it also matches "{1}" in an ordinary log': 'zu breit: trifft auch „{1}“ in einem gewöhnlichen Log',
+  'only the flag i is allowed after the last slash': 'nach dem letzten Schrägstrich ist nur das Flag i erlaubt',
+  'it can match an empty text': 'kann einen leeren Text treffen',
+  'password-protected': 'passwortgeschützt',
+  'cannot be unpacked': 'kann nicht entpackt werden',
+  'damaged': 'beschädigt',
+  'link or special file': 'Verknüpfung oder Spezialdatei',
+  'ZIP64 archives are not supported': 'ZIP64-Archive werden nicht unterstützt',
+  'damaged tar archive': 'beschädigtes tar-Archiv',
+  'not a zip file': 'keine ZIP-Datei',
+  'tar entry too large': 'tar-Eintrag zu groß',
+  'the archive is too large once unpacked': 'das Archiv ist entpackt zu groß',
+  'unsupported archive': 'Archiv nicht unterstützt',
+
+  // The review: the list of files
+  'The {n} files are removed from this page and your review is lost. Your original files are not changed.':
+    ['Die Datei wird von dieser Seite entfernt und Ihre Prüfung geht verloren. Ihre Originaldateien bleiben unverändert.', 'Die {n} Dateien werden von dieser Seite entfernt und Ihre Prüfung geht verloren. Ihre Originaldateien bleiben unverändert.'],
+  '{n} matches': '{n} Treffer',
+  'no match': 'kein Treffer',
+  'Couldn’t read this file': 'Datei konnte nicht gelesen werden',
+  'Opening…': 'Wird geöffnet…',
+  'Paused': 'Pausiert',
+  'Waiting to be read': 'Wartet aufs Lesen',
+  'Reading the text in the image… {p}%': 'Text im Bild wird gelesen… {p} %',
+  'Looking for faces…': 'Gesichter werden gesucht…',
+  'Excluded': 'Ausgeschlossen',
+  'Text not read: mask it by hand': 'Text nicht gelesen: von Hand maskieren',
+  'Reviewed': 'Geprüft',
+  'Reviewed · nothing found': 'Geprüft · nichts gefunden',
+  'Done': 'Fertig',
+  'Not reviewed yet': 'Noch nicht geprüft',
+  'Download this file': 'Diese Datei herunterladen',
+  'Download {name}': '{name} herunterladen',
+  'Download the clean copy of this file only': 'Nur die bereinigte Kopie dieser Datei herunterladen',
+  'Download clean copy of {name}': 'Bereinigte Kopie von {name} herunterladen',
+  'Analyzing your files': ['Ihre Datei wird analysiert', 'Ihre Dateien werden analysiert'],
+  'This stays on your device.': 'Alles bleibt auf Ihrem Gerät.',
+  'Uncheck what can stay readable.': 'Wählen Sie ab, was lesbar bleiben darf.',
+  '{n} files': ['{n} Datei', '{n} Dateien'],
+  'analyzing…': 'wird analysiert…',
+  '{n} items found': ['{n} Element gefunden', '{n} Elemente gefunden'],
+  'No file selected': 'Keine Datei ausgewählt',
+  '{n} of {all} done': '{n} von {all} fertig',
+  '{n} of {all} reviewed': '{n} von {all} geprüft',
+  'Only the checked files count: an unchecked file is not downloaded, so it needs no review.': 'Nur die markierten Dateien zählen: Eine nicht markierte Datei wird nicht heruntergeladen und muss daher nicht geprüft werden.',
+  'Include matches': 'Treffer einschließen',
+  'Include all': 'Alle einschließen',
+  'Exclude matches': 'Treffer ausschließen',
+  'Exclude all': 'Alle ausschließen',
+  'Resume': 'Fortsetzen',
+  'Pause': 'Pause',
+  'Paused: the images already being read will finish first.': 'Pausiert: Bilder, die bereits gelesen werden, laufen noch zu Ende.',
+  'Reads {n} images at a time: slower, but the computer stays calm.': ['Liest jeweils {n} Bild: langsamer, aber der Computer bleibt ruhig.', 'Liest {n} Bilder gleichzeitig: langsamer, aber der Computer bleibt ruhig.'],
+  'Reads {n} images at a time: fastest, but the computer will get warm.': ['Liest jeweils {n} Bild: am schnellsten, aber der Computer wird warm.', 'Liest {n} Bilder gleichzeitig: am schnellsten, aber der Computer wird warm.'],
+  'Reads {n} images at a time. Choose Quiet if the computer gets hot or slow.': ['Liest jeweils {n} Bild. Wählen Sie „Leise“, wenn der Computer heiß oder langsam wird.', 'Liest {n} Bilder gleichzeitig. Wählen Sie „Leise“, wenn der Computer heiß oder langsam wird.'],
+  // The bar under the panels
+  '{sel} of {n} files selected': '{sel} von {n} ausgewählt',
+  '1 file': '1 Datei',
+  'Download all (ZIP, {n} files)': 'Alle herunterladen (ZIP, {n} Dateien)',
+  'Download clean copy': 'Bereinigte Kopie herunterladen',
+  'No file could be read.': 'Keine Datei konnte gelesen werden.',
+  'Select at least one file': 'Wählen Sie mindestens eine Datei aus',
+  'Available once the analysis is done.': 'Verfügbar, sobald die Analyse fertig ist.',
+  '{n} files not reviewed yet': ['{n} Datei noch nicht geprüft', '{n} Dateien noch nicht geprüft'],
+  // The preview
+  'Pasted text': 'Eingefügter Text',
+  'Pasted image': 'Eingefügtes Bild',
+  'Image': 'Bild',
+  'Archive': 'Archiv',
+  'Text file': 'Textdatei',
+  'Analyzing {name}…': '{name} wird analysiert…',
+  'Reading the text in an image can take a few seconds. Everything stays in your browser.': 'Das Lesen des Texts in einem Bild kann einige Sekunden dauern. Alles bleibt in Ihrem Browser.',
+  'Everything stays in your browser.': 'Alles bleibt in Ihrem Browser.',
+  'We couldn’t read {name}': '{name} konnte nicht gelesen werden',
+  'It stays out of the ZIP.': 'Sie bleibt außerhalb der ZIP-Datei.',
+  'Click an area to turn it on or off. Draw a rectangle to add one.': 'Klicken Sie auf einen Bereich, um ihn ein- oder auszuschalten. Zeichnen Sie ein Rechteck, um einen hinzuzufügen.',
+  'Nothing to mask in this file.': 'In dieser Datei gibt es nichts zu maskieren.',
+  'Tap a highlight to turn it on or off.': 'Tippen Sie auf eine Markierung, um sie ein- oder auszuschalten.',
+  'Click a highlight to turn it on or off.': 'Klicken Sie auf eine Markierung, um sie ein- oder auszuschalten.',
+  'Drag on the image to add an area.': 'Ziehen Sie auf dem Bild, um einen Bereich hinzuzufügen.',
+  'Tap an area to turn it on or off. Pinch to zoom.': 'Tippen Sie auf einen Bereich, um ihn ein- oder auszuschalten. Zoomen mit zwei Fingern.',
+  'Loading image…': 'Bild wird geladen…',
+  'Reading the text in the image…': 'Text im Bild wird gelesen…',
+  'Automatic reading failed ({e}). Mask areas by hand: until one is masked, this image is left out of the ZIP and its download asks for a confirmation.':
+    'Das automatische Lesen ist fehlgeschlagen ({e}). Maskieren Sie Bereiche von Hand: Solange keiner maskiert ist, bleibt dieses Bild außerhalb der ZIP-Datei und sein Download fragt vorher nach.',
+  'Looking for face photos…': 'Gesichtsfotos werden gesucht…',
+  'The search for face photos failed ({e}). Draw a rectangle over a face to mask it.': 'Die Suche nach Gesichtsfotos ist fehlgeschlagen ({e}). Zeichnen Sie ein Rechteck über ein Gesicht, um es zu maskieren.',
+  '{n} face photos found, not masked at this level. Choose “Secrets & sensitive data” to mask them.':
+    ['{n} Gesichtsfoto gefunden, auf dieser Stufe nicht maskiert. Wählen Sie „Secrets & sensible Daten“, um es zu maskieren.', '{n} Gesichtsfotos gefunden, auf dieser Stufe nicht maskiert. Wählen Sie „Secrets & sensible Daten“, um sie zu maskieren.'],
+  // The panel of items
+  'Faces and photos': 'Gesichter und Fotos',
+  'Passwords, tokens and keys': 'Passwörter, Tokens und Schlüssel',
+  'People and accounts': 'Personen und Konten',
+  'Network': 'Netzwerk',
+  'Areas you drew': 'Gezeichnete Bereiche',
+  'Looking for items…': 'Elemente werden gesucht…',
+  'Not analyzed': 'Nicht analysiert',
+  '{n} items': ['{n} Element', '{n} Elemente'],
+  '{n} masked': '{n} maskiert',
+  'Items appear here as soon as they are found.': 'Elemente erscheinen hier, sobald sie gefunden werden.',
+  'Values stay hidden. Hover a row to see it.': 'Die Werte bleiben verborgen. Zeigen Sie auf eine Zeile, um den Wert zu sehen.',
+  'Values stay hidden. Tap a row to see it.': 'Die Werte bleiben verborgen. Tippen Sie auf eine Zeile, um den Wert zu sehen.',
+  'Left out of the download': 'Nicht im Download',
+  'This file could not be read, so nothing from it goes into a clean copy or the ZIP.': 'Diese Datei konnte nicht gelesen werden, daher kommt nichts davon in eine bereinigte Kopie oder in die ZIP-Datei.',
+  'No items found': 'Keine Elemente gefunden',
+  'The text in this image could not be read. Draw a rectangle over anything that must not be seen.': 'Der Text in diesem Bild konnte nicht gelesen werden. Zeichnen Sie ein Rechteck über alles, was nicht zu sehen sein darf.',
+  'Nothing in this image looked sensitive. Take a quick look before you share it: draw a rectangle over anything that must not be seen.':
+    'Nichts in diesem Bild sah sensibel aus. Werfen Sie vor dem Teilen einen kurzen Blick darauf: Zeichnen Sie ein Rechteck über alles, was nicht zu sehen sein darf.',
+  'Nothing in this file looked sensitive. Take a quick look before you share it. To hide a specific word, add it to “Words to always mask” in Customize.':
+    'Nichts in dieser Datei sah sensibel aus. Werfen Sie vor dem Teilen einen kurzen Blick darauf. Um ein bestimmtes Wort zu verbergen, fügen Sie es unter „Anpassen“ zu „Immer zu maskierende Wörter“ hinzu.',
+  'Nothing in this file looked sensitive. Take a quick look before you share it. To hide a specific word, choose “Secrets & sensitive data”, then add it to “Words to always mask” in Customize.':
+    'Nichts in dieser Datei sah sensibel aus. Werfen Sie vor dem Teilen einen kurzen Blick darauf. Um ein bestimmtes Wort zu verbergen, wählen Sie „Secrets & sensible Daten“ und fügen Sie es dann unter „Anpassen“ zu „Immer zu maskierende Wörter“ hinzu.',
+  '{n} of {all} masked': '{n} von {all} maskiert',
+  'All faces, avatars and thumbnails found in the image are masked together. Tap one in the image to leave it readable.': 'Alle im Bild gefundenen Gesichter, Avatare und Vorschaubilder werden zusammen maskiert. Tippen Sie im Bild auf eines, um es sichtbar zu lassen.',
+  'All faces, avatars and thumbnails found in the image are masked together. Click one in the image to leave it readable.': 'Alle im Bild gefundenen Gesichter, Avatare und Vorschaubilder werden zusammen maskiert. Klicken Sie im Bild auf eines, um es sichtbar zu lassen.',
+  'Show or hide the items: {g}': 'Elemente ein- oder ausblenden: {g}',
+  'Found {n} times: one box for all of them': '{n}-mal gefunden: ein Kästchen für alle',
+  'Kept readable: “{w}” is in your words to never mask.': 'Lesbar gelassen: „{w}“ steht in Ihren nie zu maskierenden Wörtern.',
+  'Remove from list': 'Aus der Liste entfernen',
+  'Never mask': 'Nie maskieren',
+  'Take “{w}” out of the words to never mask': '„{w}“ aus den nie zu maskierenden Wörtern entfernen',
+  'Add this value to the words to never mask: it stays readable in every file': 'Diesen Wert zu den nie zu maskierenden Wörtern hinzufügen: Er bleibt in jeder Datei lesbar',
+  'Remove': 'Entfernen',
+  'Remove this area': 'Diesen Bereich entfernen',
+  // What the items are called
+  'JWT token': 'JWT-Token',
+  'Client secret': 'Client-Secret',
+  'Public IP address': 'Öffentliche IP-Adresse',
+  'Private IP address': 'Private IP-Adresse',
+  'Cookie': 'Cookie',
+  'Area you drew': 'Gezeichneter Bereich',
+  'AWS access key': 'AWS-Zugriffsschlüssel',
+  'GitHub token': 'GitHub-Token',
+  'Slack token': 'Slack-Token',
+  'API key': 'API-Schlüssel',
+  'Bearer token': 'Bearer-Token',
+  'Basic credentials': 'Basic-Zugangsdaten',
+  'Authorization token': 'Autorisierungstoken',
+  'Password': 'Passwort',
+  'Access key': 'Zugriffsschlüssel',
+  'Token': 'Token',
+  'Secret': 'Secret',
+  'Session key': 'Sitzungsschlüssel',
+  'Secret key': 'Geheimer Schlüssel',
+  'Password, token or key': 'Passwort, Token oder Schlüssel',
+  'Access code': 'Zugangscode',
+  'CSV column value': 'CSV-Spaltenwert',
+  'Command-line password': 'Passwort in der Befehlszeile',
+  'Custom pattern': 'Eigenes Muster',
+  'Customer domain': 'Kundendomain',
+  'Email address': 'E-Mail-Adresse',
+  'Face photo': 'Gesichtsfoto',
+  'Form field value': 'Formularfeldwert',
+  'JWK private key': 'Privater JWK-Schlüssel',
+  'Key file content': 'Inhalt einer Schlüsseldatei',
+  'Kubernetes Secret value': 'Wert eines Kubernetes-Secrets',
+  'License key': 'Lizenzschlüssel',
+  'Long random string': 'Lange Zufallszeichenfolge',
+  'Mail body (base64) holding a secret': 'Mail-Text (base64) mit einem Secret',
+  'Response body (base64) holding a secret': 'Antwort-Body (base64) mit einem Secret',
+  'Cookie "{1}"': 'Cookie „{1}“',
+  'URL parameter "{1}"': 'URL-Parameter „{1}“',
+  'Body: "{1}"': 'Body: „{1}“',
+  '{1} header': 'Header {1}',
+  'One-time code': 'Einmalcode',
+  'Other domain': 'Andere Domain',
+  'PIN code': 'PIN-Code',
+  'Password hash': 'Passwort-Hash',
+  'Password in a URL': 'Passwort in einer URL',
+  'Password on its own line': 'Passwort in eigener Zeile',
+  'Person name': 'Personenname',
+  'Private key': 'Privater Schlüssel',
+  'Private key data': 'Daten eines privaten Schlüssels',
+  'Recovery codes': 'Wiederherstellungscodes',
+  'SAML message': 'SAML-Nachricht',
+  'SQL column value': 'SQL-Spaltenwert',
+  'SQL password': 'SQL-Passwort',
+  'Secret value': 'Geheimer Wert',
+  'Security answer': 'Sicherheitsantwort',
+  'Terraform sensitive output': 'Sensible Terraform-Ausgabe',
+  'Token in a link': 'Token in einem Link',
+  'URL parameter': 'URL-Parameter',
+  'User login': 'Anmeldename',
+  'Personal detail': 'Persönliche Angabe',
+  'Phone number': 'Telefonnummer',
+  'Device or location': 'Gerät oder Ort',
+  'Bank or card number': 'Bank- oder Kartennummer',
+  'Username in a path': 'Benutzername in einem Pfad',
+  // Downloads that ask first
+  'The text in this image could not be read and no area is masked: the file you download is an unmasked copy.': 'Der Text in diesem Bild konnte nicht gelesen werden und kein Bereich ist maskiert: Die heruntergeladene Datei ist eine unmaskierte Kopie.',
+  'Download it anyway?': 'Trotzdem herunterladen?',
+  '{n} images could not be read and have no masked area:': ['{n} Bild konnte nicht gelesen werden und hat keinen maskierten Bereich:', '{n} Bilder konnten nicht gelesen werden und haben keinen maskierten Bereich:'],
+  'They would be exported unmasked, so they are left out of the ZIP. Continue without them? (Cancel: go back and mask by hand.)':
+    ['Es würde unmaskiert exportiert und bleibt daher außerhalb der ZIP-Datei. Ohne es fortfahren? (Abbrechen: zurückgehen und von Hand maskieren.)', 'Sie würden unmaskiert exportiert und bleiben daher außerhalb der ZIP-Datei. Ohne sie fortfahren? (Abbrechen: zurückgehen und von Hand maskieren.)'],
+  // Pasting, dropping
+  'Command V': 'Befehl V',
+  'Ctrl V': 'Strg V',
+  'Click here or press {key} anywhere. Text and screenshots are analyzed right away.': 'Hier klicken oder irgendwo {key} drücken. Text und Screenshots werden sofort analysiert.',
+  'Or paste text in the box below': 'Oder Text in das Feld unten einfügen',
+  'Touch and hold here, then Paste.': 'Hier lange drücken, dann „Einfügen“.',
+  'Add more files': 'Weitere Dateien hinzufügen',
+  'Pasted text {n}': 'Eingefügter Text {n}',
+  'Pasted image {n}': 'Eingefügtes Bild {n}',
+  '"{name}"': '„{name}“',
+  'Added {a}.': '{a} hinzugefügt.',
+  'Added {a} and {b}.': '{a} und {b} hinzugefügt.',
+  'Added {n} files.': '{n} Dateien hinzugefügt.',
+  'Tip: <kbd class="key pk"></kbd> works anywhere on this page.': 'Tipp: <kbd class="key pk"></kbd> funktioniert überall auf dieser Seite.',
+  'Drop to add to your file': 'Ablegen, um sie zu Ihrer Datei hinzuzufügen',
+  'Drop to add to your {n} files': 'Ablegen, um sie zu Ihren {n} Dateien hinzuzufügen'
+} };
+(function () {
+  var nb = {
+    fr: function (s) { return s.replace(/ ([:;?!»%])/g, function (m, c) { return (c === ':' || c === '»' ? '\u00a0' : '\u202f') + c; }).replace(/« /g, '«\u00a0'); },
+    de: function (s) { return s.replace(/ %/g, '\u00a0%'); }
+  };
+  Object.keys(nb).forEach(function (l) {
+    var d = I18N[l];
+    Object.keys(d).forEach(function (k) { d[k] = Array.isArray(d[k]) ? d[k].map(nb[l]) : nb[l](d[k]); });
+  });
+})();
+var LANG_KEY = 'hidesecrets.lang';
+var LANG = (function () {
+  try { var s = localStorage.getItem(LANG_KEY); if (UI_LANGS.hasOwnProperty(s)) return s; } catch (e) { /* storage unavailable */ }
+  var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+  for (var i = 0; i < list.length; i++) { var b = String(list[i]).slice(0, 2).toLowerCase(); if (UI_LANGS.hasOwnProperty(b)) return b; }
+  return 'en';
+})();
+var PLURAL = { en: function (n) { return n === 1 ? 0 : 1; }, fr: function (n) { return n < 2 ? 0 : 1; } };
+function fillIn(x, vars) { return vars ? x.replace(/\{(\w+)\}/g, function (m, k) { return k in vars ? String(vars[k]) : m; }) : x; }
+function T(s, vars) {
+  var d = I18N[LANG], x = d && d.hasOwnProperty(s) ? d[s] : s;
+  return fillIn(Array.isArray(x) ? x[1] : x, vars);
+}
+function Tn(n, one, other, vars) {
+  var v = {}, k; for (k in vars || {}) v[k] = vars[k]; v.n = n;
+  var d = I18N[LANG];
+  if (!d || !d.hasOwnProperty(other)) return fillIn(n === 1 ? one : other, v);
+  var x = d[other];
+  return fillIn(Array.isArray(x) ? x[(PLURAL[LANG] || PLURAL.en)(n)] : x, v);
+}
+function TK(s) { return s; }
+// The texts of the page itself: an element marked data-t is translated whole (its HTML); data-ta lists the attributes to
+// translate. The English original is kept on the element (data-en, data-en-<attribute>), so the language can change again.
+function translatePage() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(function (e) {
+    if (e.dataset.en === undefined) e.dataset.en = e.innerHTML.replace(/\s+/g, ' ').trim();
+    e.innerHTML = T(e.dataset.en);
+  });
+  document.querySelectorAll('[data-ta]').forEach(function (e) {
+    e.dataset.ta.split(' ').forEach(function (a) {
+      var o = e.getAttribute('data-en-' + a);
+      if (o === null) { o = e.getAttribute(a) || ''; e.setAttribute('data-en-' + a, o); }
+      e.setAttribute(a, T(o));
+    });
+  });
+  var code = document.getElementById('langcode'), btn = document.getElementById('langbtn');
+  if (code) code.textContent = LANG.toUpperCase();
+  if (btn) btn.setAttribute('aria-label', T('Language: {name}', { name: UI_LANGS[LANG] }));
+  document.querySelectorAll('#langmenu button').forEach(function (b) {
+    if (b.dataset.lang === LANG) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  });
+}
+translatePage();
+</script>
+
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
+  // A list of names: the first five, then how many more
+  function someOf(list) { return list.slice(0, 5).join(', ') + (list.length > 5 ? T(' and {n} more', { n: list.length - 5 }) : ''); }
+  // A message of the engine (an archive, a pattern) in the language of the page: the engine itself speaks English
+  var WHY = [
+    [/^the archive is too large \(limit: (\d+) files, (\d+) MB\)$/, TK('the archive is too large (limit: {1} files, {2} MB)')],
+    [/^compression method (\d+)$/, TK('compression method {1}')],
+    [/^not a valid regular expression \((.*)\)$/, TK('not a valid regular expression ({1})')],
+    [/^too broad: it also matches "([\s\S]*)" in an ordinary log$/, TK('too broad: it also matches "{1}" in an ordinary log')]
+  ];
+  function whyText(s) {
+    s = String(s);
+    for (var i = 0; i < WHY.length; i++) { var m = WHY[i][0].exec(s); if (m) return T(WHY[i][1], { 1: m[1], 2: m[2] }); }
+    return T(s);
+  }
   var IMG_RE = /\.(png|jpe?g|webp|gif|bmp)$/i;
   // Text formats that can hold secrets: logs, HAR, configuration, scripts, shell history, SQL, CSV, e-mails, notebooks…
   var TXT_RE = /\.(log|txt|har|jsonl?|ndjson|env|ya?ml|toml|ini|cfg|conf|config|properties|tf|tfvars|tfstate|pem|key|crt|cer|sh|bash|zsh|ps1|bat|patch|diff|sql|csv|tsv|eml|xml|ipynb|md|history|out|err|trace)$|\.log\.(?:\d+|\d{4}-\d\d-\d\d)$/i;
@@ -3032,20 +3869,20 @@ function makeSampleHar() {
   // Three groups of about the same size, each with a box that turns the whole group on or off. The optional category is in its
   // group like the others: while it is off, the group's box shows a dash.
   var CATS = [
-    { type: 'Person name', label: 'Person names', group: 'People' },
-    { type: 'Face photo', label: 'Face photos', detail: 'avatars, profile pictures', group: 'People' },
-    { type: 'Email address', label: 'Email addresses', group: 'People' },
-    { type: 'Phone number', label: 'Phone numbers', group: 'People' },
-    { type: 'User login', label: 'Logins', detail: 'name@machine, DOMAIN\\name', group: 'Accounts and records' },
-    { type: 'Username in a path', label: 'User names in paths', group: 'Accounts and records' },
-    { type: 'Personal detail', label: 'Labeled details', detail: 'birth date, address, ID, account, booking', group: 'Accounts and records' },
-    { type: 'Bank or card number', label: 'IBAN and card numbers', group: 'Accounts and records' },
+    { type: 'Person name', label: TK('Person names'), group: TK('People') },
+    { type: 'Face photo', label: TK('Face photos'), detail: TK('avatars, profile pictures'), group: TK('People') },
+    { type: 'Email address', label: TK('Email addresses'), group: TK('People') },
+    { type: 'Phone number', label: TK('Phone numbers'), group: TK('People') },
+    { type: 'User login', label: TK('Logins'), detail: TK('name@machine, DOMAIN\\name'), group: TK('Accounts and records') },
+    { type: 'Username in a path', label: TK('User names in paths'), group: TK('Accounts and records') },
+    { type: 'Personal detail', label: TK('Labeled details'), detail: TK('birth date, address, ID, account, booking'), group: TK('Accounts and records') },
+    { type: 'Bank or card number', label: TK('IBAN and card numbers'), group: TK('Accounts and records') },
     // An option: off by default (private addresses help diagnosis); when off they are not detected, listed or reminded
-    { type: 'Private IP', label: 'Private IP addresses', detail: '10.x, 192.168.x… · off by default', group: 'Network and devices', optIn: true },
-    { type: 'Public IP', label: 'Public IP addresses', detail: 'IPv4, IPv6', group: 'Network and devices' },
-    { type: 'Customer domain', label: 'Customer domain and listed terms', group: 'Network and devices' },
-    { type: 'Other domain', label: 'Other domains', group: 'Network and devices' },
-    { type: 'Device or location', label: 'Devices and locations', detail: 'MAC, serial, GPS', group: 'Network and devices' }
+    { type: 'Private IP', label: TK('Private IP addresses'), detail: TK('10.x, 192.168.x… · off by default'), group: TK('Network and devices'), optIn: true },
+    { type: 'Public IP', label: TK('Public IP addresses'), detail: 'IPv4, IPv6', group: TK('Network and devices') },
+    { type: 'Customer domain', label: TK('Customer domain and listed terms'), group: TK('Network and devices') },
+    { type: 'Other domain', label: TK('Other domains'), group: TK('Network and devices') },
+    { type: 'Device or location', label: TK('Devices and locations'), detail: TK('MAC, serial, GPS'), group: TK('Network and devices') }
   ];
   var CAT_KEY = 'hidesecrets.categoriesOff', OPT_KEY = 'hidesecrets.categoriesOn', catOff = new Set(), optOn = [];
   try {
@@ -3067,9 +3904,9 @@ function makeSampleHar() {
   }
   function catWarning() {
     if (LEVEL !== 'sensitive') return '';
-    var names = CATS.filter(function (c) { return catOff.has(c.type) && !c.optIn; }).map(function (c) { return c.label; });   // an option left off is no oversight
-    if (keepState.entries.length) names.push('words you listed to never mask (' + keepState.entries.length + ')');
-    return names.length ? '⚠ Not masked: ' + names.join(', ') : '';
+    var names = CATS.filter(function (c) { return catOff.has(c.type) && !c.optIn; }).map(function (c) { return T(c.label); });   // an option left off is no oversight
+    if (keepState.entries.length) names.push(T('words you listed to never mask ({n})', { n: keepState.entries.length }));
+    return names.length ? '⚠ ' + T('Not masked: {list}', { list: names.join(', ') }) : '';
   }
   // Turning a category on or off replaces the earlier clicks on its values, in every file
   function setCat(type, on) {
@@ -3153,13 +3990,13 @@ function makeSampleHar() {
     ul.textContent = '';
     patList.forEach(function (p) {
       var li = document.createElement('li'), c = document.createElement('code'), sp = patSpeed[p.source], bad = !!p.error || sp === 'slow';
-      var what = p.error || (sp === 'slow' ? 'too slow on some texts, it could freeze the page on a large log'
-        : sp === 'checking' ? 'checking…' : files.length ? (found[p.source] || 0) + ' found' : 'ready');
+      var what = p.error ? whyText(p.error) : sp === 'slow' ? T('too slow on some texts, it could freeze the page on a large log')
+        : sp === 'checking' ? T('checking…') : files.length ? Tn(found[p.source] || 0, '{n} found', '{n} found') : T('ready');
       c.textContent = p.source;
       li.className = bad ? 'bad' : '';
       li.appendChild(document.createTextNode(bad ? '✗ ' : '✓ '));
       li.appendChild(c);
-      li.appendChild(document.createTextNode((bad ? ': not used, ' : ': ') + what + (p.cfg ? ' (product settings)' : '')));
+      li.appendChild(document.createTextNode((bad ? T(': not used, ') : ': ') + what + (p.cfg ? T(' (product settings)') : '')));
       ul.appendChild(li);
     });
   }
@@ -3228,18 +4065,18 @@ function makeSampleHar() {
         lab.className = 'citem';
         cb.type = 'checkbox'; cb.dataset.type = c.type;
         cb.onchange = function () { setCat(c.type, cb.checked); catsChanged(c.optIn); };
-        t.className = 'clabel'; n.textContent = c.label; t.appendChild(n);
-        if (c.detail) { var d = document.createElement('span'); d.className = 'cdetail'; d.textContent = c.detail; t.appendChild(d); }
+        t.className = 'clabel'; n.textContent = T(c.label); t.appendChild(n);
+        if (c.detail) { var d = document.createElement('span'); d.className = 'cdetail'; d.textContent = T(c.detail); t.appendChild(d); }
         lab.appendChild(cb); lab.appendChild(t);
         var g = groups[c.group];
         if (!g) {
           // The group's name is a box too: checked when all of the group is masked, a dash when part of it is; then how many are
           g = groups[c.group] = document.createElement('fieldset'); g.className = 'cgroup';
           var lg = document.createElement('legend'), h = document.createElement('label'), gcb = document.createElement('input'), gc = document.createElement('span');
-          h.className = 'ghead'; h.title = 'Mask or leave visible the whole group';
+          h.className = 'ghead'; h.title = T('Mask or leave visible the whole group');
           gcb.type = 'checkbox'; gcb.dataset.group = c.group;
           gcb.onchange = function () { setCats(CATS.filter(function (x) { return x.group === c.group; }), gcb.checked); };
-          h.appendChild(gcb); h.appendChild(document.createTextNode(c.group));
+          h.appendChild(gcb); h.appendChild(document.createTextNode(T(c.group)));
           gc.className = 'gcount'; gc.dataset.group = c.group;
           lg.appendChild(h); lg.appendChild(gc); g.appendChild(lg);
           items[c.group] = g.appendChild(document.createElement('div')); items[c.group].className = 'citems';
@@ -3252,9 +4089,9 @@ function makeSampleHar() {
     bar.querySelectorAll('input[data-group]').forEach(function (gcb) {
       var its = CATS.filter(function (c) { return c.group === gcb.dataset.group; }), on = its.filter(function (c) { return !catOff.has(c.type); }).length;
       gcb.checked = on === its.length; gcb.indeterminate = on > 0 && on < its.length;
-      bar.querySelector('.gcount[data-group="' + gcb.dataset.group + '"]').textContent = '· ' + on + ' of ' + its.length;
+      bar.querySelector('.gcount[data-group="' + gcb.dataset.group + '"]').textContent = '· ' + T('{on} of {all}', { on: on, all: its.length });
     });
-    $('catcount').textContent = sens ? CATS.filter(function (c) { return !catOff.has(c.type); }).length + ' of ' + CATS.length + ' types masked' : 'Secrets only';
+    $('catcount').textContent = sens ? T('{on} of {all} types masked', { on: CATS.filter(function (c) { return !catOff.has(c.type); }).length, all: CATS.length }) : T('Secrets only');
     $('catwarn').textContent = $('catwarn2').textContent = catWarning();
   }
   function refresh(f) { if (f === F) render(); else renderFiles(); }
@@ -3272,7 +4109,7 @@ function makeSampleHar() {
       var t = String(r.result);
       // A binary file with a text extension (a Keynote .key is a zip): it cannot be cleaned as text, so it is not exported
       if (t.indexOf('\u0000') >= 0 || (t.match(/\uFFFD/g) || []).length > 20) {
-        f.status = 'unreadable'; f.why = 'This file is not plain text: it may be a document or an archive with a text extension. It cannot be cleaned here, so it stays out of the ZIP.';
+        f.status = 'unreadable'; f.why = T('This file is not plain text: it may be a document or an archive with a text extension. It cannot be cleaned here, so it stays out of the ZIP.');
         refresh(f); return;
       }
       f.text = t; f.dets = detect(f.text, f.name, opts()); f.status = 'ok'; applyChoices(f); learnCustomers(f); refresh(f);
@@ -3285,7 +4122,7 @@ function makeSampleHar() {
     files.push(f);
     var img = new Image();
     img.onload = function () { f.img = img; f.w = img.naturalWidth; f.h = img.naturalHeight; f.status = 'reading'; f.faceState = 'pending'; refresh(f); queueOcr(f); queueFaces(f); };
-    img.onerror = function () { f.status = 'unreadable'; f.why = 'The image could not be opened: it may be damaged, or in a format this browser cannot show. It stays out of the ZIP.'; refresh(f); };
+    img.onerror = function () { f.status = 'unreadable'; f.why = T('The image could not be opened: it may be damaged, or in a format this browser cannot show. It stays out of the ZIP.'); refresh(f); };
     img.src = f.url;
     return f;
   }
@@ -3311,9 +4148,9 @@ function makeSampleHar() {
     var left = visible.filter(function (x) { return !supported(x); });
     var notes = [];
     var say = function () { $('msg').textContent = notes.join(' '); };
-    if (!ok.length && fromFolder) notes.push('Nothing to read in this folder: no image, text file or archive.');
-    if (left.length) notes.push(left.length + ' file' + (left.length > 1 ? 's' : '') + ' left out (unsupported format): ' +
-      left.slice(0, 5).map(function (x) { return x.path; }).join(', ') + (left.length > 5 ? ' and ' + (left.length - 5) + ' more' : '') + '. They are NOT in the cleaned ZIP.');
+    if (!ok.length && fromFolder) notes.push(T('Nothing to read in this folder: no image, text file or archive.'));
+    if (left.length) notes.push(Tn(left.length, '{n} file left out (unsupported format): {list}.', '{n} files left out (unsupported format): {list}.',
+      { list: someOf(left.map(function (x) { return x.path; })) }) + ' ' + T('They are NOT in the cleaned ZIP.'));
     say();
     if (!ok.length) return;
     var first = files.length, arcs = [];
@@ -3330,12 +4167,12 @@ function makeSampleHar() {
     arcs.reduce(function (chain, x) { return chain.then(function () { return openArchive(x, notes, say); }); }, Promise.resolve());
   }
   function openArchive(x, notes, say) {
-    notes.push(x.file.name + ': opening…'); say();
+    notes.push(x.file.name + ': ' + T('opening…')); say();
     var mine = notes.length - 1;
     return x.file.arrayBuffer().then(function (buf) { return readArchive(x.file.name, new Uint8Array(buf)); }).then(function (res) {
       // single: app.log.gz holds one file, which needs no folder
       var base = x.file.name.replace(/\.(tar\.gz|tgz|tar|zip|gz)$/i, ''), first = files.length,
-          single = res.entries.length === 1 && /\.gz$/i.test(x.file.name) && !/\.(tar\.gz|tgz)$/i.test(x.file.name), left = res.skipped.map(function (k) { return k.path + ' (' + k.why + ')'; }), read = 0;
+          single = res.entries.length === 1 && /\.gz$/i.test(x.file.name) && !/\.(tar\.gz|tgz)$/i.test(x.file.name), left = res.skipped.map(function (k) { return k.path + ' (' + whyText(k.why) + ')'; }), read = 0;
       res.entries.sort(function (a, b) { return a.path.localeCompare(b.path); }).forEach(function (e) {
         var nm = baseName(e.path), full = single || e.path.indexOf(base + '/') === 0 ? e.path : base + '/' + e.path, f;
         if (IMG_RE.test(nm)) f = addImage(new File([e.data], nm, { type: MIME[nm.split('.').pop().toLowerCase()] }), nm, full);
@@ -3344,19 +4181,19 @@ function makeSampleHar() {
         if (!single) { f.fromArchive = true; f.label = full.slice(base.length + 1); }   // the path inside the archive tells apart the many "config.yaml"
         read++;
       });
-      notes[mine] = x.file.name + ': ' + read + ' file' + (read === 1 ? '' : 's') + ' opened' +
-        (left.length ? ', ' + left.length + ' left out (not text or image, or unreadable): ' + left.slice(0, 5).join(', ') + (left.length > 5 ? ' and ' + (left.length - 5) + ' more' : '') +
-          '. They are NOT in the cleaned ZIP.' : '.');
+      notes[mine] = x.file.name + ': ' + Tn(read, '{n} file opened', '{n} files opened') +
+        (left.length ? ', ' + Tn(left.length, '{n} left out (not text or image, or unreadable): {list}.', '{n} left out (not text or image, or unreadable): {list}.', { list: someOf(left) }) +
+          ' ' + T('They are NOT in the cleaned ZIP.') : '.');
       say();
       // Nothing could be read in it: the archive is listed, with the reason
       if (!read) badArchive(x, res.skipped.length && res.skipped.every(function (k) { return k.why === 'password-protected'; })
-        ? 'The archive is protected by a password. Remove it from the list, then add a copy without a password.'
-        : 'Nothing in it is a text file or an image that this page can read.');
+        ? T('The archive is protected by a password. Remove it from the list, then add a copy without a password.')
+        : T('Nothing in it is a text file or an image that this page can read.'));
       else if (files.length > first) select(first);
     }, function (err) {
-      var why = String(err && err.message || err);
+      var why = whyText(String(err && err.message || err));
       notes[mine] = x.file.name + ': ' + why + '.'; say();
-      badArchive(x, why.charAt(0).toUpperCase() + why.slice(1) + '. Remove it from the list.');
+      badArchive(x, why.charAt(0).toUpperCase() + why.slice(1) + '. ' + T('Remove it from the list.'));
     });
   }
   // An archive that gave nothing: a row of its own, so that it is not silently missing from the ZIP
@@ -3382,7 +4219,7 @@ function makeSampleHar() {
       var s = document.createElement('script');
       s.src = 'ocr/tesseract.min.js';
       s.onload = ok;
-      s.onerror = function () { ko(new Error('text reader not found')); };
+      s.onerror = function () { ko(new Error(T('text reader not found'))); };
       document.head.appendChild(s);
     }).then(function () {
       var base = new URL('ocr/', location.href).href;
@@ -3435,8 +4272,8 @@ function makeSampleHar() {
         var k = pool.indexOf(slot);
         if (k >= targetWorkers()) { pool.splice(k, 1); slot.w.terminate(); }
         if (!queue.length && !pool.some(function (g) { return g.busy; }) && ocrT0 !== null) {
-          var ms = performance.now() - ocrT0, sec = ms / 1000, took = sec < 60 ? sec.toFixed(1) + ' s' : Math.floor(sec / 60) + ' min ' + Math.round(sec % 60) + ' s';
-          ocrStat = 'Reading the images took ' + took + ' for ' + ocrN + ' image' + (ocrN > 1 ? 's' : '') + '.';
+          var ms = performance.now() - ocrT0, sec = ms / 1000, took = sec < 60 ? sec.toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s' : Math.floor(sec / 60) + ' min ' + Math.round(sec % 60) + ' s';
+          ocrStat = Tn(ocrN, 'Reading the images took {took} for {n} image.', 'Reading the images took {took} for {n} images.', { took: took });
           ocrT0 = null;
           console.info('HideSecrets OCR: ' + ocrN + ' read in ' + took + ' (' + (ms / ocrN / 1000).toFixed(2) + ' s per image, ' + pool.length + ' worker' + (pool.length > 1 ? 's' : '') + ')');
         }
@@ -3467,7 +4304,7 @@ function makeSampleHar() {
   }
   function ocrFailed(f, e) {
     f.status = 'error';
-    f.error = location.protocol === 'file:' ? 'open the page through its web address instead of double-clicking the file' : String(e && e.message || e);
+    f.error = location.protocol === 'file:' ? T('open the page through its web address instead of double-clicking the file') : String(e && e.message || e);
   }
   // Mixed polarity: light text on a dark page with a selected line in dark on light, or a dark panel on a light page.
   // Tesseract then loses lines. A copy of the image where the minority bands are inverted (so the whole picture has one
@@ -3660,7 +4497,7 @@ function makeSampleHar() {
   var faceWorker = null, faceJobs = {}, faceSeq = 0, faceQueue = [], faceBusy = false, faceDown = null;
   function startFaces() {
     if (faceWorker || faceDown) return;
-    try { faceWorker = new Worker('faces/worker.mjs', { type: 'module' }); } catch (e) { faceDown = e.message || 'this browser cannot start it'; return; }
+    try { faceWorker = new Worker('faces/worker.mjs', { type: 'module' }); } catch (e) { faceDown = e.message || T('this browser cannot start it'); return; }
     faceWorker.onmessage = function (e) {
       var j = faceJobs[e.data.id];
       delete faceJobs[e.data.id];
@@ -3669,7 +4506,7 @@ function makeSampleHar() {
     };
     faceWorker.onerror = function (e) {   // the worker could not start (file missing, no module workers…): every image waiting fails
       if (e.preventDefault) e.preventDefault();
-      faceDown = location.protocol === 'file:' ? 'open the page through its web address instead of double-clicking the file' : (e.message || 'the detector could not start');
+      faceDown = location.protocol === 'file:' ? T('open the page through its web address instead of double-clicking the file') : (e.message || T('the detector could not start'));
       faceWorker = null;
       Object.keys(faceJobs).forEach(function (k) { faceJobs[k].ko(new Error(faceDown)); delete faceJobs[k]; });
     };
@@ -3755,7 +4592,8 @@ function makeSampleHar() {
   // "Remove all files" asks first: the review would be lost
   $('clear').onclick = function () {
     if (!files.length) return;
-    $('dlgd').textContent = (files.length === 1 ? 'The file is' : 'The ' + files.length + ' files are') + ' removed from this page and your review is lost. Your original files are not changed.';
+    $('dlgd').textContent = Tn(files.length, 'The file is removed from this page and your review is lost. Your original files are not changed.',
+      'The {n} files are removed from this page and your review is lost. Your original files are not changed.');
     $('dlg').showModal();
   };
   $('dlgno').onclick = function () { $('dlg').close(); };
@@ -3779,7 +4617,7 @@ function makeSampleHar() {
   function matches() { return query ? files.filter(function (f) { return f.path.toLowerCase().indexOf(query) >= 0; }) : []; }
   function updateSearch() {
     var n = matches().length;
-    $('fqn').textContent = query ? (n ? n + ' match' + (n > 1 ? 'es' : '') : 'no match') : '';
+    $('fqn').textContent = query ? (n ? Tn(n, '{n} match', '{n} matches') : T('no match')) : '';
     renderFiles();
     var first = matches()[0];
     if (first && first.row) first.row.scrollIntoView({ block: 'nearest' });
@@ -3823,15 +4661,15 @@ function makeSampleHar() {
   }
   // Where a file stands, under its name: analysis, then review
   function fileState(f, batchBusy, n) {
-    if (f.status === 'unreadable') return { t: 'Couldn’t read this file', c: 'bad' };
-    if (f.status === 'loading') return { t: 'Opening…' };
-    if (f.status === 'reading') return f.ocrAt === undefined ? { t: paused ? 'Paused' : 'Waiting to be read' }
-      : { t: 'Reading the text in the image… ' + Math.round(f.ocrAt * 100) + '%', p: f.ocrAt };
-    if (f.faceState === 'pending') return { t: 'Looking for faces…' };
-    if (f.excluded) return { t: 'Excluded' };
-    if (f.status === 'error') return { t: 'Text not read: mask it by hand', c: 'todo' };
-    if (f.seen) return { t: '✓ Reviewed' + (n ? '' : ' · nothing found'), c: 'ok' };
-    return batchBusy ? { t: '✓ Done', c: 'ok' } : { t: 'Not reviewed yet', c: 'todo' };
+    if (f.status === 'unreadable') return { t: T('Couldn’t read this file'), c: 'bad' };
+    if (f.status === 'loading') return { t: T('Opening…') };
+    if (f.status === 'reading') return f.ocrAt === undefined ? { t: paused ? T('Paused') : T('Waiting to be read') }
+      : { t: T('Reading the text in the image… {p}%', { p: Math.round(f.ocrAt * 100) }), p: f.ocrAt };
+    if (f.faceState === 'pending') return { t: T('Looking for faces…') };
+    if (f.excluded) return { t: T('Excluded') };
+    if (f.status === 'error') return { t: T('Text not read: mask it by hand'), c: 'todo' };
+    if (f.seen) return { t: '✓ ' + (n ? T('Reviewed') : T('Reviewed · nothing found')), c: 'ok' };
+    return batchBusy ? { t: '✓ ' + T('Done'), c: 'ok' } : { t: T('Not reviewed yet'), c: 'todo' };
   }
 
   // One row per file, updated in place so that the list keeps its scroll position
@@ -3855,12 +4693,12 @@ function makeSampleHar() {
         if (th) { th.onerror = function () { th.remove(); }; th.src = f.url; }
         f.st = f.sel.children[1]; f.bar = f.sel.children[2];
         f.sel.firstChild.textContent = f.label || f.name;   // with its extension; the full path in the tooltip
-        f.cb.title = 'Download this file';
-        f.cb.setAttribute('aria-label', 'Download ' + (f.label || f.path));
+        f.cb.title = T('Download this file');
+        f.cb.setAttribute('aria-label', T('Download {name}', { name: f.label || f.path }));
         f.cb.onclick = function (e) { e.stopPropagation(); };   // ticking the box does not open the file
         f.cb.onchange = function () { f.excluded = !f.cb.checked; renderFiles(); };
-        f.dlb.title = 'Download the clean copy of this file only';
-        f.dlb.setAttribute('aria-label', 'Download clean copy of ' + (f.label || f.name));
+        f.dlb.title = T('Download the clean copy of this file only');
+        f.dlb.setAttribute('aria-label', T('Download clean copy of {name}', { name: f.label || f.name }));
         f.dlb.onclick = function (e) { e.stopPropagation(); downloadOne(f); };   // the boxes stay as they are
         f.row.onclick = function () { select(files.indexOf(f)); };
         list.appendChild(f.row);
@@ -3880,24 +4718,24 @@ function makeSampleHar() {
       f.cnt.textContent = bad ? '!' : busy ? '…' : c.n;
     });
     var n = files.length, part = shared ? (selBusy ? done : seen) / shared : 0;
-    $('rtitle').textContent = selBusy ? 'Analyzing your file' + (n > 1 ? 's' : '') : 'Review what was found';
-    $('rsub').textContent = selBusy ? 'This stays on your device.' : 'Uncheck what can stay readable.';
-    $('fcount').textContent = n + ' file' + (n > 1 ? 's' : '') + ' · ' + (batchBusy ? 'analyzing…' : found + ' item' + (found === 1 ? '' : 's') + ' found');
-    $('revlabel').textContent = !shared ? 'No file selected' : selBusy ? done + ' of ' + shared + ' done' : seen + ' of ' + shared + ' reviewed';
-    $('revlabel').title = shared === n ? '' : 'Only the checked files count: an unchecked file is not downloaded, so it needs no review.';
+    $('rtitle').textContent = selBusy ? Tn(n, 'Analyzing your file', 'Analyzing your files') : T('Review what was found');
+    $('rsub').textContent = selBusy ? T('This stays on your device.') : T('Uncheck what can stay readable.');
+    $('fcount').textContent = Tn(n, '{n} file', '{n} files') + ' · ' + (batchBusy ? T('analyzing…') : Tn(found, '{n} item found', '{n} items found'));
+    $('revlabel').textContent = !shared ? T('No file selected') : selBusy ? Tn(done, '{n} of {all} done', '{n} of {all} done', { all: shared }) : Tn(seen, '{n} of {all} reviewed', '{n} of {all} reviewed', { all: shared });
+    $('revlabel').title = shared === n ? '' : T('Only the checked files count: an unchecked file is not downloaded, so it needs no review.');
     $('revbar').style.width = Math.round(part * 100) + '%';
-    $('zinc').textContent = query ? 'Include matches' : 'Include all';
-    $('zexc').textContent = query ? 'Exclude matches' : 'Exclude all';
+    $('zinc').textContent = query ? T('Include matches') : T('Include all');
+    $('zexc').textContent = query ? T('Exclude matches') : T('Exclude all');
     $('zinc').disabled = $('zexc').disabled = !zipTargets().length;
     // Speed and pause while images wait to be read; afterwards, how long the reading took
     var waiting = files.some(function (f) { return f.kind === 'image' && (f.status === 'loading' || f.status === 'reading'); });
     $('ocrbar').hidden = !waiting;
-    $('pause').textContent = paused ? 'Resume' : 'Pause';
+    $('pause').textContent = paused ? T('Resume') : T('Pause');
     var w = targetWorkers();
-    $('speedhint').textContent = paused ? 'Paused: the images already being read will finish first.'
-      : speed === 'quiet' ? 'Reads ' + w + ' image' + (w > 1 ? 's' : '') + ' at a time: slower, but the computer stays calm.'
-      : speed === 'max' ? 'Reads ' + w + ' image' + (w > 1 ? 's' : '') + ' at a time: fastest, but the computer will get warm.'
-      : 'Reads ' + w + ' image' + (w > 1 ? 's' : '') + ' at a time. Choose Quiet if the computer gets hot or slow.';
+    $('speedhint').textContent = paused ? T('Paused: the images already being read will finish first.')
+      : speed === 'quiet' ? Tn(w, 'Reads {n} image at a time: slower, but the computer stays calm.', 'Reads {n} images at a time: slower, but the computer stays calm.')
+      : speed === 'max' ? Tn(w, 'Reads {n} image at a time: fastest, but the computer will get warm.', 'Reads {n} images at a time: fastest, but the computer will get warm.')
+      : Tn(w, 'Reads {n} image at a time. Choose Quiet if the computer gets hot or slow.', 'Reads {n} images at a time. Choose Quiet if the computer gets hot or slow.');
     $('perf').textContent = waiting ? '' : ocrStat;
     $('sidefoot').hidden = !waiting && !ocrStat;
     $('pos').textContent = (cur + 1) + ' / ' + n;
@@ -3908,14 +4746,14 @@ function makeSampleHar() {
   // two or more: a ZIP of their clean copies. Only the checked files matter: one left out never holds the download back.
   function updateButtons() {
     var sel = inZip(), total = zipFiles().length, many = files.length > 1, busy = sel.some(isReading);
-    $('selcount').textContent = many ? sel.length + ' of ' + total + ' file' + (total === 1 ? '' : 's') + ' selected' : '1 file';
+    $('selcount').textContent = many ? Tn(total, '{sel} of {n} file selected', '{sel} of {n} files selected', { sel: sel.length }) : T('1 file');
     $('zbtns').hidden = !many;
-    $('dl').textContent = sel.length > 1 ? 'Download all (ZIP, ' + sel.length + ' files)' : 'Download clean copy';
+    $('dl').textContent = sel.length > 1 ? T('Download all (ZIP, {n} files)', { n: sel.length }) : T('Download clean copy');
     $('dl').disabled = !sel.length || busy;
-    $('dlhelp').textContent = !total ? 'No file could be read.' : !sel.length ? 'Select at least one file' : busy ? 'Available once the analysis is done.' : '';
+    $('dlhelp').textContent = !total ? T('No file could be read.') : !sel.length ? T('Select at least one file') : busy ? T('Available once the analysis is done.') : '';
     var todo = files.filter(toReview).length;
     $('unrev').hidden = !todo || busy;
-    $('unrevt').textContent = todo + ' file' + (todo > 1 ? 's' : '') + ' not reviewed yet';
+    $('unrevt').textContent = Tn(todo, '{n} file not reviewed yet', '{n} files not reviewed yet');
   }
 
   function render() {
@@ -3923,18 +4761,18 @@ function makeSampleHar() {
     var isImg = F.kind === 'image', busy = isReading(F), bad = F.status === 'unreadable', show = !busy && !bad;
     if (show) F.seen = true;
     $('fname').textContent = F.label || F.name; $('fname').title = F.path;
-    $('kind').textContent = F.pasted ? 'Pasted text' : F.pastedImg ? 'Pasted image' : isImg ? 'Image' : F.archive ? 'Archive' : 'Text file';
+    $('kind').textContent = T(F.pasted ? 'Pasted text' : F.pastedImg ? 'Pasted image' : isImg ? 'Image' : F.archive ? 'Archive' : 'Text file');
     // Still being analyzed: a spinner, and nothing to decide yet; could not be read: why, and a way out
     $('busy').hidden = !busy; $('failed').hidden = !bad;
     if (busy) {
-      $('busyt').textContent = 'Analyzing ' + (F.label || F.name) + '…';
-      $('busyp').textContent = isImg ? 'Reading the text in an image can take a few seconds. Everything stays in your browser.' : 'Everything stays in your browser.';
+      $('busyt').textContent = T('Analyzing {name}…', { name: F.label || F.name });
+      $('busyp').textContent = isImg ? T('Reading the text in an image can take a few seconds. Everything stays in your browser.') : T('Everything stays in your browser.');
     }
-    if (bad) { $('failt').textContent = 'We couldn’t read ' + (F.label || F.name); $('failp').textContent = F.why || 'It stays out of the ZIP.'; }
+    if (bad) { $('failt').textContent = T('We couldn’t read {name}', { name: F.label || F.name }); $('failp').textContent = F.why || T('It stays out of the ZIP.'); }
     var none = show && !isImg && !F.dets.length;
     $('helpbar').hidden = !show;
     $('helpbar').classList.toggle('img', isImg);
-    $('hint').textContent = isImg ? (TOUCH ? (drawing ? DRAW_HINT : 'Tap an area to turn it on or off. Pinch to zoom.') : 'Click an area to turn it on or off. Draw a rectangle to add one.') : none ? 'Nothing to mask in this file.' : (TOUCH ? 'Tap a highlight to turn it on or off.' : 'Click a highlight to turn it on or off.');
+    $('hint').textContent = T(isImg ? (TOUCH ? (drawing ? DRAW_HINT : TAP_HINT) : 'Click an area to turn it on or off. Draw a rectangle to add one.') : none ? 'Nothing to mask in this file.' : (TOUCH ? 'Tap a highlight to turn it on or off.' : 'Click a highlight to turn it on or off.'));
     $('legend').hidden = none;
     $('zoombar').hidden = !(show && isImg);
     $('imgstatus').textContent = show && isImg ? statusText(F) : '';
@@ -3947,27 +4785,43 @@ function makeSampleHar() {
   // ---------- What the items are called, and how their values are hidden ----------
   // Groups of the panel of items. The faces of an image are one flat group, with one box for all of them.
   var GROUPS = [
-    { id: 'faces', title: 'Faces and photos', flat: true },
-    { id: 'secrets', title: 'Passwords, tokens and keys' },
-    { id: 'people', title: 'People and accounts' },
-    { id: 'network', title: 'Network' },
-    { id: 'drawn', title: 'Areas you drew' }
+    { id: 'faces', title: TK('Faces and photos'), flat: true },
+    { id: 'secrets', title: TK('Passwords, tokens and keys') },
+    { id: 'people', title: TK('People and accounts') },
+    { id: 'network', title: TK('Network') },
+    { id: 'drawn', title: TK('Areas you drew') }
   ];
   var PEOPLE_T = /^(?:Email address|User login|Person name|Phone number|Username in a path|Personal detail|Bank or card number|Custom pattern)$/;
   var NETWORK_T = /^(?:Public IP|Private IP|Customer domain|Other domain|Device or location)$/;
   function groupOf(d) { return d.face ? 'faces' : d.manual ? 'drawn' : PEOPLE_T.test(d.type) ? 'people' : NETWORK_T.test(d.type) ? 'network' : 'secrets'; }
-  var NAMES = { 'JWT': 'JWT token', 'client_secret': 'Client secret', 'Public IP': 'Public IP address', 'Private IP': 'Private IP address',
-    'Cookie header': 'Cookie', 'Area added by hand': 'Area you drew' };
-  // The name a reader expects: the engine's type, made precise where it is generic ("password=…" is a password)
+  var NAMES = { 'JWT': TK('JWT token'), 'client_secret': TK('Client secret'), 'Public IP': TK('Public IP address'), 'Private IP': TK('Private IP address'),
+    'Cookie header': TK('Cookie'), 'Area added by hand': TK('Area you drew') };
+  // The name a reader expects: the engine's type, made precise where it is generic ("password=…" is a password), in the language
+  // of the page (the engine's types stay in English: they are keys too)
+  // Types the engine builds around a name ('URL parameter "state"', 'X-Api-Key header'): the name stays, the words around it
+  // are translated; a value found inside a token keeps its key after the name of the token ("JWT token › email")
+  var LABELS = [
+    [/^Cookie "(.*)"$/, TK('Cookie "{1}"')],
+    [/^URL parameter "(.*)"$/, TK('URL parameter "{1}"')],
+    [/^Body: "(.*)"$/, TK('Body: "{1}"')],
+    [/^(.+) header$/, TK('{1} header')]
+  ];
   function labelOf(f, d) {
+    var sub = / › (.*)$/.exec(d.type), k, m, i;
+    if (sub) return labelOf(f, { type: d.type.slice(0, sub.index) }) + ' › ' + sub[1];
+    k = labelKey(f, d);
+    for (i = 0; i < LABELS.length; i++) if ((m = LABELS[i][0].exec(k))) return T(LABELS[i][1], { 1: m[1] });
+    return T(k);
+  }
+  function labelKey(f, d) {
     var t = d.type.replace(/\s*\([^)]*\)$/, ''), before = f.kind === 'text' && d.start !== undefined ? f.text.slice(Math.max(0, d.start - 64), d.start) : '';
-    if (t === 'Known API key') return /^AKIA/.test(d.value) ? 'AWS access key' : /^gh[pousr]_/.test(d.value) ? 'GitHub token' : /^xox/.test(d.value) ? 'Slack token' : 'API key';
-    if (t === 'Authorization header') { var a = /(Bearer|Basic)\s+$/i.exec(before); return a ? (a[1].toLowerCase() === 'bearer' ? 'Bearer token' : 'Basic credentials') : 'Authorization token'; }
+    if (t === 'Known API key') return /^AKIA/.test(d.value) ? TK('AWS access key') : /^gh[pousr]_/.test(d.value) ? TK('GitHub token') : /^xox/.test(d.value) ? TK('Slack token') : TK('API key');
+    if (t === 'Authorization header') { var a = /(Bearer|Basic)\s+$/i.exec(before); return a ? (a[1].toLowerCase() === 'bearer' ? TK('Bearer token') : TK('Basic credentials')) : TK('Authorization token'); }
     if (t === 'Password / token / key') {
       var m = /([A-Za-z][\w.-]*)\\?["']?[ \t]*[:=][ \t]*\\?["']?$/.exec(before), n = m ? m[1].toLowerCase() : '';
-      return /pass|pwd|mdp|kennwort/.test(n) ? 'Password' : /client.?secret/.test(n) ? 'Client secret' : /api.?key/.test(n) ? 'API key'
-        : /access.?key/.test(n) ? 'Access key' : /token/.test(n) ? 'Token' : /secret/.test(n) ? 'Secret' : /cookie|sess/.test(n) ? 'Session key'
-        : /key/.test(n) ? 'Secret key' : 'Password, token or key';
+      return /pass|pwd|mdp|kennwort/.test(n) ? TK('Password') : /client.?secret/.test(n) ? TK('Client secret') : /api.?key/.test(n) ? TK('API key')
+        : /access.?key/.test(n) ? TK('Access key') : /token/.test(n) ? TK('Token') : /secret/.test(n) ? TK('Secret') : /cookie|sess/.test(n) ? TK('Session key')
+        : /key/.test(n) ? TK('Secret key') : TK('Password, token or key');
     }
     return NAMES[t] || t;
   }
@@ -4052,18 +4906,18 @@ function makeSampleHar() {
   // ---------- Image: preview and rectangles ----------
   var cv = $('cv'), ctx = cv.getContext('2d'), hover = null, drag = null;
   function statusText(f) {
-    if (f.status === 'loading') return 'Loading image…';
-    if (f.status === 'reading') return 'Reading the text in the image…';
+    if (f.status === 'loading') return T('Loading image…');
+    if (f.status === 'reading') return T('Reading the text in the image…');
     var faces = faceNote(f);
-    if (f.status === 'error') return 'Automatic reading failed (' + f.error + '). Mask areas by hand: until one is masked, this image is left out of the ZIP and its download asks for a confirmation.' + (faces ? ' ' + faces : '');
+    if (f.status === 'error') return T('Automatic reading failed ({e}). Mask areas by hand: until one is masked, this image is left out of the ZIP and its download asks for a confirmation.', { e: f.error }) + (faces ? ' ' + faces : '');
     return faces;
   }
   function faceNote(f) {
-    if (f.faceState === 'pending') return 'Looking for face photos…';
-    if (f.faceState === 'failed') return 'The search for face photos failed (' + f.faceError + '). Draw a rectangle over a face to mask it.';
+    if (f.faceState === 'pending') return T('Looking for face photos…');
+    if (f.faceState === 'failed') return T('The search for face photos failed ({e}). Draw a rectangle over a face to mask it.', { e: f.faceError });
     var n = f.faces ? f.faces.length : 0;
     // Faces are personal data: masked at the sensitive level only, but never silently ignored
-    return n && LEVEL !== 'sensitive' ? n + ' face photo' + (n > 1 ? 's' : '') + ' found, not masked at this level. Choose “Secrets & sensitive data” to mask ' + (n > 1 ? 'them' : 'it') + '.' : '';
+    return n && LEVEL !== 'sensitive' ? Tn(n, '{n} face photo found, not masked at this level. Choose “Secrets & sensitive data” to mask it.', '{n} face photos found, not masked at this level. Choose “Secrets & sensitive data” to mask them.') : '';
   }
   // Zoom, as a multiple of the size that fits the preview (1 = fit). Each image opens fitted. The label says the real size:
   // 100% is the size the image had on screen.
@@ -4257,12 +5111,12 @@ function makeSampleHar() {
   // A finger (a phone, a tablet): a short tap turns an area on or off; a finger that moves scrolls the page or the zoomed image
   // (the browser does it, the tap is then dropped); two fingers zoom the image around them and move it with them. To draw an
   // area, "Draw" is turned on first: the next finger drawn on the image adds a rectangle, then "Draw" turns itself off.
-  var tap = null, pinch = null, drawing = false, DRAW_HINT = 'Drag on the image to add an area.';
+  var tap = null, pinch = null, drawing = false, DRAW_HINT = TK('Drag on the image to add an area.'), TAP_HINT = TK('Tap an area to turn it on or off. Pinch to zoom.');
   function setDraw(on) {
     drawing = !!on;
     cv.classList.toggle('draw', drawing);
     $('zdraw').setAttribute('aria-pressed', String(drawing));
-    if (TOUCH && F && F.kind === 'image') $('hint').textContent = drawing ? DRAW_HINT : 'Tap an area to turn it on or off. Pinch to zoom.';
+    if (TOUCH && F && F.kind === 'image') $('hint').textContent = T(drawing ? DRAW_HINT : TAP_HINT);
   }
   $('zdraw').hidden = !TOUCH;
   $('zdraw').onclick = function () { setDraw(!drawing); };
@@ -4346,19 +5200,19 @@ function makeSampleHar() {
     var list = $('list'), its = items(), isImg = F.kind === 'image', busy = isReading(F), bad = F.status === 'unreadable', c = counts(F);
     var act = document.activeElement, focusId = act && list.contains(act) ? act.id : '', top = list.scrollTop;
     list.textContent = '';
-    $('count').textContent = busy ? 'Looking for items…' : bad ? 'Not analyzed' : c.n + ' item' + (c.n === 1 ? '' : 's') + (c.n ? ' · ' + c.on + ' masked' : '');
-    $('countsub').textContent = busy ? 'Items appear here as soon as they are found.' : bad || !c.n ? '' : 'Values stay hidden. ' + (canHover ? 'Hover' : 'Tap') + ' a row to see it.';
+    $('count').textContent = busy ? T('Looking for items…') : bad ? T('Not analyzed') : Tn(c.n, '{n} item', '{n} items') + (c.n ? ' · ' + Tn(c.on, '{n} masked', '{n} masked') : '');
+    $('countsub').textContent = busy ? T('Items appear here as soon as they are found.') : bad || !c.n ? '' : canHover ? T('Values stay hidden. Hover a row to see it.') : T('Values stay hidden. Tap a row to see it.');
     $('countsub').hidden = !$('countsub').textContent;
     if (busy) {
       list.innerHTML = '<div class="skel" aria-hidden="true"><i class="h"></i><i></i><i></i><i></i><i class="h"></i><i></i><i></i></div>';
       return;
     }
-    if (bad) { list.appendChild(box('warn', 'Left out of the download', 'This file could not be read, so nothing from it goes into a clean copy or the ZIP.')); return; }
+    if (bad) { list.appendChild(box('warn', T('Left out of the download'), T('This file could not be read, so nothing from it goes into a clean copy or the ZIP.'))); return; }
     if (!c.n) {
-      list.appendChild(box('', 'No items found', isImg ? (F.status === 'error' ? 'The text in this image could not be read. Draw a rectangle over anything that must not be seen.'
+      list.appendChild(box('', T('No items found'), T(isImg ? (F.status === 'error' ? 'The text in this image could not be read. Draw a rectangle over anything that must not be seen.'
         : 'Nothing in this image looked sensitive. Take a quick look before you share it: draw a rectangle over anything that must not be seen.')
-        : 'Nothing in this file looked sensitive. Take a quick look before you share it. To hide a specific word, ' +
-          (LEVEL === 'sensitive' ? 'add it to “Words to always mask” in Customize.' : 'choose “Secrets & sensitive data”, then add it to “Words to always mask” in Customize.')));
+        : LEVEL === 'sensitive' ? 'Nothing in this file looked sensitive. Take a quick look before you share it. To hide a specific word, add it to “Words to always mask” in Customize.'
+          : 'Nothing in this file looked sensitive. Take a quick look before you share it. To hide a specific word, choose “Secrets & sensitive data”, then add it to “Words to always mask” in Customize.')));
       return;
     }
     // One entry per value, in the order of the file; a value found several times is one entry
@@ -4369,8 +5223,8 @@ function makeSampleHar() {
       if (!es.length) return;
       var on = es.filter(function (e) { return e.d.checked; }).length;
       var fs = el('fieldset', 'grp'), lg = el('legend'), txt = el('span', 'gtxt');
-      txt.appendChild(el('span', 'gtitle', g.title));
-      txt.appendChild(el('span', 'gcnt', on + ' of ' + es.length + ' masked'));
+      txt.appendChild(el('span', 'gtitle', T(g.title)));
+      txt.appendChild(el('span', 'gcnt', Tn(on, '{n} of {all} masked', '{n} of {all} masked', { all: es.length })));
       fs.appendChild(lg);
       if (g.flat) {
         // Faces: one box for all of them; a single face is left readable by clicking it in the image
@@ -4379,13 +5233,13 @@ function makeSampleHar() {
         cb.checked = on === es.length; cb.indeterminate = on > 0 && on < es.length;
         cb.onchange = function () { setMany(its.filter(function (d) { return groupOf(d) === g.id; }), cb.checked); };
         lab.appendChild(cb); lab.appendChild(txt); lg.appendChild(lab);
-        fs.appendChild(el('div', 'gnote', 'All faces, avatars and thumbnails found in the image are masked together. Click one in the image to leave it readable.'));
+        fs.appendChild(el('div', 'gnote', T(TOUCH ? 'All faces, avatars and thumbnails found in the image are masked together. Tap one in the image to leave it readable.' : 'All faces, avatars and thumbnails found in the image are masked together. Click one in the image to leave it readable.')));
       } else {
         var open = !collapsed[g.id], rows = el('div'), tog = el('button', 'gtog');
         rows.id = 'rows-' + g.id; rows.hidden = !open;
         tog.type = 'button'; tog.id = 'tog-' + g.id;
         tog.setAttribute('aria-expanded', String(open)); tog.setAttribute('aria-controls', rows.id);
-        tog.setAttribute('aria-label', 'Show or hide the items: ' + g.title);
+        tog.setAttribute('aria-label', T('Show or hide the items: {g}', { g: T(g.title) }));
         tog.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
         tog.onclick = function () { collapsed[g.id] = open; renderList(); };
         lg.appendChild(txt); lg.appendChild(tog);
@@ -4405,7 +5259,7 @@ function makeSampleHar() {
     cb.type = 'checkbox'; cb.id = 'c' + d.id; cb.checked = d.checked;
     cb.setAttribute('aria-label', label);
     cb.onchange = function () { toggle(d.id, cb.checked); };
-    if (e.n > 1) { var k = el('small', '', '×' + e.n); k.title = 'Found ' + e.n + ' times: one box for all of them'; l.appendChild(k); }
+    if (e.n > 1) { var k = el('small', '', '×' + e.n); k.title = T('Found {n} times: one box for all of them', { n: e.n }); l.appendChild(k); }
     x.appendChild(l);
     if (d.value) {
       var v = el('span', 'itv'), vv = el('span', 'vv');
@@ -4417,18 +5271,18 @@ function makeSampleHar() {
     }
     // Sensitive data (never a secret) can be kept readable by the list of words to never mask
     var kept = d.sens && !d.manual ? keptBy(d) : '';
-    if (kept) x.appendChild(el('span', 'itn', 'Kept readable: “' + kept + '” is in your words to never mask.'));
+    if (kept) x.appendChild(el('span', 'itn', T('Kept readable: “{w}” is in your words to never mask.', { w: kept })));
     row.appendChild(cb); row.appendChild(x);
     if (d.sens && !d.manual && d.value) {
-      var kb = el('button', 'keepbtn', kept ? 'Remove from list' : 'Never mask');
+      var kb = el('button', 'keepbtn', kept ? T('Remove from list') : T('Never mask'));
       kb.type = 'button';
-      kb.title = kept ? 'Take “' + kept + '” out of the words to never mask' : 'Add this value to the words to never mask: it stays readable in every file';
+      kb.title = kept ? T('Take “{w}” out of the words to never mask', { w: kept }) : T('Add this value to the words to never mask: it stays readable in every file');
       kb.onclick = function () { if (kept) removeKeep(kept); else addKeep(d.value); };
       row.appendChild(kb);
     }
     if (d.manual) {
-      var del = el('button', 'keepbtn del', 'Remove');
-      del.type = 'button'; del.title = 'Remove this area';
+      var del = el('button', 'keepbtn del', T('Remove'));
+      del.type = 'button'; del.title = T('Remove this area');
       del.onclick = function () { F.regions = F.regions.filter(function (r) { return r.key !== d.key; }); renumber(F); hover = null; render(); };
       row.appendChild(del);
     }
@@ -4514,7 +5368,7 @@ function makeSampleHar() {
   function downloadOne(f) {
     if (isReading(f) || !selectable(f)) return;
     if (unprotected(f)) {
-      if (!confirm('The text in this image could not be read and no area is masked: the file you download is an unmasked copy.\n\nDownload it anyway?')) return;
+      if (!confirm(T('The text in this image could not be read and no area is masked: the file you download is an unmasked copy.') + '\n\n' + T('Download it anyway?'))) return;
       f.confirmed = true;
     }
     output(f).then(function (o) { if (o) saveBlob(o.blob, o.single); });
@@ -4560,9 +5414,10 @@ function makeSampleHar() {
     if (!inc.length || inc.some(isReading)) return;
     var shared = batchState();
     var left = inc.filter(unprotected);
-    if (left.length && !confirm(left.length + ' image' + (left.length > 1 ? 's' : '') + ' could not be read and ' + (left.length > 1 ? 'have' : 'has') + ' no masked area:\n\n' +
-        left.slice(0, 8).map(function (f) { return '  ' + f.path; }).join('\n') + (left.length > 8 ? '\n  … and ' + (left.length - 8) + ' more' : '') +
-        '\n\n' + (left.length > 1 ? 'They would' : 'It would') + ' be exported unmasked, so ' + (left.length > 1 ? 'they are' : 'it is') + ' left out of the ZIP. Continue without ' + (left.length > 1 ? 'them' : 'it') + '? (Cancel: go back and mask by hand.)')) return;
+    if (left.length && !confirm(Tn(left.length, '{n} image could not be read and has no masked area:', '{n} images could not be read and have no masked area:') + '\n\n' +
+        left.slice(0, 8).map(function (f) { return '  ' + f.path; }).join('\n') + (left.length > 8 ? '\n  …' + T(' and {n} more', { n: left.length - 8 }) : '') + '\n\n' +
+        Tn(left.length, 'It would be exported unmasked, so it is left out of the ZIP. Continue without it? (Cancel: go back and mask by hand.)',
+          'They would be exported unmasked, so they are left out of the ZIP. Continue without them? (Cancel: go back and mask by hand.)'))) return;
     mapLimit(inc.filter(function (f) { return !unprotected(f); }), 3, function (f) {
       return output(f, shared).then(function (o) {
         if (!o) return null;
@@ -4599,24 +5454,27 @@ function makeSampleHar() {
   // ---------- Pasting ----------
   // The paste shortcut of the visitor's system only: ⌘ V on a Mac, Ctrl V elsewhere (a key cap, read "Command V")
   var IS_MAC = /mac|iphone|ipad|ipod/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent);
-  var PASTE_KEY = IS_MAC ? '⌘ V' : 'Ctrl V';
   function pasteKey(k) {
-    if (IS_MAC) k.innerHTML = '<span aria-hidden="true">⌘ V</span><span class="sr">Command V</span>'; else k.textContent = 'Ctrl V';
+    if (IS_MAC) k.innerHTML = '<span aria-hidden="true">⌘ V</span><span class="sr">' + T('Command V') + '</span>'; else k.textContent = T('Ctrl V');
   }
-  Array.prototype.forEach.call(document.querySelectorAll('kbd.pk'), pasteKey);
-  $('paste').placeholder = 'Click here or press ' + PASTE_KEY + ' anywhere. Text and screenshots are analyzed right away.';
-  // A phone or a tablet without a mouse (TOUCH) has no shortcut to press: the page says to paste in the box (touch and hold, then
-  // Paste), and the keys of a computer are not shown (no tip after a paste, no "How to copy a screenshot"). A screenshot comes
-  // from the photos, through Choose files…
-  if (TOUCH) {
-    document.querySelector('.orkey').textContent = 'Or paste text in the box below';
-    $('paste').placeholder = 'Touch and hold here, then Paste.';
-    document.querySelector('.dropmini > span').innerHTML = '<b>Add more files</b>';
-    document.querySelector('.shotwrap').hidden = true;
+  // The texts that depend on the visitor's system or screen; again after a change of language
+  function deviceTexts() {
+    Array.prototype.forEach.call(document.querySelectorAll('kbd.pk'), pasteKey);
+    $('paste').placeholder = T('Click here or press {key} anywhere. Text and screenshots are analyzed right away.', { key: IS_MAC ? '⌘ V' : T('Ctrl V') });
+    // A phone or a tablet without a mouse (TOUCH) has no shortcut to press: the page says to paste in the box (touch and hold,
+    // then Paste), and the keys of a computer are not shown (no tip after a paste, no "How to copy a screenshot"). A screenshot
+    // comes from the photos, through Choose files…
+    if (TOUCH) {
+      document.querySelector('.orkey').textContent = T('Or paste text in the box below');
+      $('paste').placeholder = T('Touch and hold here, then Paste.');
+      document.querySelector('.dropmini > span').innerHTML = '<b>' + T('Add more files') + '</b>';
+      document.querySelector('.shotwrap').hidden = true;
+    }
   }
+  deviceTexts();
   function addPasted(t) {
     if (!t || !t.trim()) return null;
-    var f = addText(t, 'Pasted text ' + (++pastedSeq)); f.pasted = true;
+    var f = addText(t, T('Pasted text {n}', { n: ++pastedSeq })); f.pasted = true;
     f.file = 'pasted-text-' + pastedSeq + '-clean.txt';   // its clean copy, alone or in the ZIP
     select(files.length - 1);
     return f;
@@ -4643,7 +5501,7 @@ function makeSampleHar() {
         if (!/^image\.\w+$/i.test(f.name)) return f;   // the browser names a pasted screenshot "image.png"
         var ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg'), n = ++pastedImgSeq;
         var g = new File([f], 'pasted-image-' + n + '.' + ext, { type: f.type });
-        names.set(g, 'Pasted image ' + n);
+        names.set(g, T('Pasted image {n}', { n: n }));
         return g;
       }), false, names);
       if (files.length > first) pasted(files.slice(first), true);
@@ -4680,8 +5538,8 @@ function makeSampleHar() {
       pasteCount++;
       try { localStorage.setItem(PASTES_KEY, String(pasteCount)); } catch (e) { /* none */ }
     }
-    var names = list.map(function (f) { return '"' + (f.label || f.name) + '"'; });
-    showPasteMsg('Added ' + (names.length === 1 ? names[0] : names.length === 2 ? names[0] + ' and ' + names[1] : names.length + ' files') + '.', tip);
+    var names = list.map(function (f) { return T('"{name}"', { name: f.label || f.name }); });
+    showPasteMsg(names.length === 1 ? T('Added {a}.', { a: names[0] }) : names.length === 2 ? T('Added {a} and {b}.', { a: names[0], b: names[1] }) : T('Added {n} files.', { n: names.length }), tip);
   }
   function hidePasteMsg() {
     clearTimeout(pmsgTimer);
@@ -4693,7 +5551,7 @@ function makeSampleHar() {
     t.textContent = text;
     if (tip) {
       var s = document.createElement('span'); s.className = 'ptip';
-      s.innerHTML = 'Tip: <kbd class="key pk"></kbd> works anywhere on this page.';
+      s.innerHTML = T('Tip: <kbd class="key pk"></kbd> works anywhere on this page.');
       pasteKey(s.querySelector('kbd'));
       t.appendChild(document.createTextNode(' '));
       t.appendChild(s);
@@ -4762,6 +5620,42 @@ function makeSampleHar() {
     };
   });
 
+  // ---------- Language of the interface ----------
+  // The menu in the header: the page speaks the chosen language at once, open files included, and keeps it in this browser
+  function setLanguage(l) {
+    if (!UI_LANGS.hasOwnProperty(l) || l === LANG) return;
+    LANG = l;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* storage unavailable: for this visit only */ }
+    translatePage();
+    deviceTexts();
+    $('cgrid').textContent = ''; delete $('cats').dataset.built;   // the categories and the rows of files are built once
+    files.forEach(function (f) { if (f.row) { f.row.remove(); f.row = null; } });
+    renderCats(); renderPatterns();
+    if (F) render(); else if (files.length) renderFiles();
+  }
+  // The list opens under the button and closes on a choice, on Escape, on a click elsewhere or when the focus leaves it;
+  // the arrow keys move in it
+  var langBtn = $('langbtn'), langMenu = $('langmenu');
+  function langMenuOpen(open, focus) {
+    langMenu.hidden = !open;
+    langBtn.setAttribute('aria-expanded', String(open));
+    if (open && focus) (langMenu.querySelector('[aria-current=true]') || langMenu.querySelector('button')).focus();
+  }
+  langBtn.onclick = function () { langMenuOpen(langMenu.hidden, true); };
+  langMenu.querySelectorAll('button').forEach(function (b) {
+    b.onclick = function () { langMenuOpen(false); langBtn.focus(); setLanguage(b.dataset.lang); };
+  });
+  $('lang').addEventListener('keydown', function (e) {
+    if (langMenu.hidden) return;
+    var items = Array.prototype.slice.call(langMenu.querySelectorAll('button')), i = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') { langMenuOpen(false); langBtn.focus(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+  document.addEventListener('click', function (e) { if (!langMenu.hidden && !$('lang').contains(e.target)) langMenuOpen(false); });
+  $('lang').addEventListener('focusout', function (e) { if (!langMenu.hidden && e.relatedTarget && !$('lang').contains(e.relatedTarget)) langMenuOpen(false); });
+
   // Files dragged over the drop zone light it up; once files are open, anywhere over the page does (the zone is then a thin bar).
   // The light goes out shortly after the last "dragover", which the browser repeats while the files are held over the page.
   var drop = $('drop'), overTimer = 0;
@@ -4771,7 +5665,7 @@ function makeSampleHar() {
     if (!draggingFiles(e)) return;
     e.preventDefault();   // the browser would open a file dropped there
     if (!working() && !drop.contains(e.target)) return;
-    $('dropn').textContent = 'Drop to add to your ' + (files.length === 1 ? 'file' : files.length + ' files');
+    $('dropn').textContent = files.length === 1 ? T('Drop to add to your file') : T('Drop to add to your {n} files', { n: files.length });
     drop.classList.add('over');
     clearTimeout(overTimer);
     overTimer = setTimeout(function () { drop.classList.remove('over'); }, 200);
