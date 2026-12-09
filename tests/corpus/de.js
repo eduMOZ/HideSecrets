@@ -5,7 +5,7 @@
 //
 // A case is a list of parts: plain text, V(value) for a value that must be masked, K(text) for text that must
 // stay visible. ocrOnly: a reading only an OCR makes, checked on the synthetic screenshot and not as text. The level says from which masking level a value must be masked: "secret" values at both levels,
-// "sensitive" values at the "Secrets and sensitive data" level only. Every value here is invented.
+// "sensitive" values at the "Secrets & sensitive data" level only. Every value here is invented.
 'use strict';
 
 const V = (s) => ({ v: s });

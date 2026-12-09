@@ -6,7 +6,7 @@
 //
 // For each template of templates/ and each variant (scale, theme, text size, image format):
 //   1. render it twice, the second time with the secrets' letters transparent: the difference is the exact ink of each secret;
-//   2. drop the image on index.html (level "Secrets and sensitive data") and let it read and mask the image;
+//   2. drop the image on index.html (level "Secrets & sensitive data") and let it read and mask the image;
 //   3. download the clean image, as a user would;
 //   4. check that every secret's ink is under a mask, that each mask is really painted in the download, that reading the
 //      download again finds no piece of a secret, and that the text marked to stay visible is not masked.
@@ -296,7 +296,7 @@ async function checkFaceUi(browser, base) {
     none.forEach((s, i) => { if (s >= 0.97) bad('face-' + (i + 1), 'a face is masked at “Secrets only”'); });
     // back to the sensitive level: the faces are listed again, the choice for the first one kept
     await level('sensitive');
-    await settled(expected).catch(() => bad('face-level', 'face rows not back at “Secrets and sensitive data”'));
+    await settled(expected).catch(() => bad('face-level', 'face rows not back at “Secrets & sensitive data”'));
     const back = await rows();
     if (back.length === expected && (back[0].checked || back.slice(1).some((r) => !r.checked))) bad('face-level', 'the choices for the faces were not kept when the level changed');
   } catch (e) { bad('face-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }

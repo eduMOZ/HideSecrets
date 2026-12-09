@@ -546,7 +546,7 @@
         <div class="octl">
           <div id="level" class="seg" role="radiogroup" aria-label="Masking level">
             <label><input type="radio" name="lv" value="secret" checked>Secrets only</label>
-            <label><input type="radio" name="lv" value="sensitive">Secrets and sensitive data</label>
+            <label><input type="radio" name="lv" value="sensitive">Secrets &amp; sensitive data</label>
           </div>
           <button type="button" class="ghost" id="custom" aria-expanded="false" aria-controls="cats">Customize<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
         </div>
@@ -4058,7 +4058,7 @@ function makeSampleHar() {
     if (f.faceState === 'failed') return 'The search for face photos failed (' + f.faceError + '). Draw a rectangle over a face to mask it.';
     var n = f.faces ? f.faces.length : 0;
     // Faces are personal data: masked at the sensitive level only, but never silently ignored
-    return n && LEVEL !== 'sensitive' ? n + ' face photo' + (n > 1 ? 's' : '') + ' found, not masked at this level. Choose “Secrets and sensitive data” to mask ' + (n > 1 ? 'them' : 'it') + '.' : '';
+    return n && LEVEL !== 'sensitive' ? n + ' face photo' + (n > 1 ? 's' : '') + ' found, not masked at this level. Choose “Secrets & sensitive data” to mask ' + (n > 1 ? 'them' : 'it') + '.' : '';
   }
   // Zoom, as a multiple of the size that fits the preview (1 = fit). Each image opens fitted. The label says the real size:
   // 100% is the size the image had on screen.
@@ -4353,7 +4353,7 @@ function makeSampleHar() {
       list.appendChild(box('', 'No items found', isImg ? (F.status === 'error' ? 'The text in this image could not be read. Draw a rectangle over anything that must not be seen.'
         : 'Nothing in this image looked sensitive. Take a quick look before you share it: draw a rectangle over anything that must not be seen.')
         : 'Nothing in this file looked sensitive. Take a quick look before you share it. To hide a specific word, ' +
-          (LEVEL === 'sensitive' ? 'add it to “Words to always mask” in Customize.' : 'choose “Secrets and sensitive data”, then add it to “Words to always mask” in Customize.')));
+          (LEVEL === 'sensitive' ? 'add it to “Words to always mask” in Customize.' : 'choose “Secrets & sensitive data”, then add it to “Words to always mask” in Customize.')));
       return;
     }
     // One entry per value, in the order of the file; a value found several times is one entry

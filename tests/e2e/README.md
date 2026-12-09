@@ -5,7 +5,7 @@ These tests check what a user would get: a screenshot dropped on `index.html`, r
 For each screenshot:
 
 1. A template of [`templates/`](templates/) is rendered, with every value to mask marked `data-s="kind"` and every text that must stay visible marked `data-k`. It is rendered three times: as is, with the secrets' letters transparent, and with the kept texts' letters transparent. The differences give the exact ink of each secret and of each kept text.
-2. The image is dropped on the page at the "Secrets and sensitive data" level, and the page reads and masks it as usual.
+2. The image is dropped on the page at the "Secrets & sensitive data" level, and the page reads and masks it as usual.
 3. The clean image is downloaded with the page's own button.
 4. The checks:
    - every letter of every secret is under a mask (a one-pixel sliver of an edge is tolerated);
@@ -18,7 +18,7 @@ For each screenshot:
 
 The two German demo screenshots of [`examples/demo/screenshots/`](../../examples/demo/screenshots/) are checked the same way. Their truth is the list of values to find in what the OCR read, in [`templates.mjs`](templates.mjs).
 
-Once per browser, the run also checks the face areas in the page itself (`faces-ui`): the committed screenshot [`../faces/slack-faces-1x.png`](../faces/slack-faces-1x.png) gets one masked "Face photo" area for each face, and the one box of the faces in the list is checked; a face clicked in the image stays readable in the download while the others are masked, and the box of the faces then shows a dash; at "Secrets only" there is no face area and no mask, and the status line says how many faces were found; back at "Secrets and sensitive data" the faces and the choice made for each are back.
+Once per browser, the run also checks the face areas in the page itself (`faces-ui`): the committed screenshot [`../faces/slack-faces-1x.png`](../faces/slack-faces-1x.png) gets one masked "Face photo" area for each face, and the one box of the faces in the list is checked; a face clicked in the image stays readable in the download while the others are masked, and the box of the faces then shows a dash; at "Secrets only" there is no face area and no mask, and the status line says how many faces were found; back at "Secrets & sensitive data" the faces and the choice made for each are back.
 
 Once per browser too, the list of categories (`cats-ui`), in the panel that **Customize** opens: three group boxes, People and Accounts and records checked at first, a dash on Network and devices because private IPs (in that group, just before the public ones) are off, no reminder for them, and "12 of 13 types masked": they count like any other category; the box of People unchecks its four categories and nothing else, and the red "Not masked" reminder names them; one of them checked again gives the group box a dash; the box of Network and devices turns its five categories on, private IPs included, then off; the count beside each group says how many of its categories are on; going to **Secrets only** and back keeps the boxes, and so does a reload.
 
