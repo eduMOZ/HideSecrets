@@ -122,7 +122,7 @@ async function pageEncode({ a, type, q }) {
 }
 
 async function render(browser, base, t, v) {
-  const ctx = await browser.newContext({ viewport: { width: 1500, height: 1200 }, deviceScaleFactor: v.scale });
+  const ctx = await browser.newContext({ viewport: { width: 1500, height: 1200 }, deviceScaleFactor: v.scale, locale: 'en-US' });
   const page = await ctx.newPage();
   await page.goto(`${base}/tests/e2e/templates/${t.name}.html?theme=${v.theme}&size=${v.size}`);
   await page.evaluate(() => document.fonts.ready);
@@ -141,7 +141,7 @@ async function render(browser, base, t, v) {
 
 // ---------- In HideSecrets ----------
 async function openTool(browser, base) {
-  const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1400, height: 1000 } });
+  const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1400, height: 1000 }, locale: 'en-US' });
   await ctx.addInitScript(() => { try { localStorage.setItem('hidesecrets.level', 'sensitive'); localStorage.setItem('hidesecrets.speed', 'quiet'); } catch (e) { /* none */ } });
   const page = await ctx.newPage();
   page.on('dialog', (d) => d.accept());
@@ -308,7 +308,7 @@ async function checkFaceUi(browser, base) {
 // and adds no area; two fingers apart zoom in; "Draw" on, a finger adds an area, and "Draw" turns itself off
 async function checkTouchUi(browser, base) {
   const problems = [], bad = (id, what) => problems.push({ id, what });
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-US' });
   await ctx.addInitScript(() => { try { localStorage.setItem('hidesecrets.level', 'sensitive'); localStorage.setItem('hidesecrets.terms', ' \n'); } catch (e) { /* none */ } });
   const page = await ctx.newPage();
   try {
@@ -380,6 +380,82 @@ async function checkTouchUi(browser, base) {
     if (st.draw !== 'false') bad('touch-draw', '"Draw" stayed on after the area was added');
   } catch (e) { bad('touch-ui', String((e && e.message) || e)); } finally { await ctx.close(); }
   return { problems };
+}
+
+// Once, in Chromium, the languages of the interface: a browser asking for French gets the page in French, every text of the page
+// itself having its translation in each language (the code's texts are checked by tests/i18n.js); the engine is untouched; the
+// menu of the header opens, changes the language at once (an open file included), closes on Escape, and the choice is kept
+// after a reload; on a phone in German the two buttons of the home page hold on one line and each half of the level on two
+function checkLangUi(browser, base) {
+  const problems = [], bad = (id, what) => problems.push({ id, what });
+  const missing = (page) => page.evaluate(() => {
+    const out = [];
+    Object.keys(I18N).forEach((l) => {
+      const d = I18N[l], has = (k) => Object.prototype.hasOwnProperty.call(d, k);
+      document.querySelectorAll('[data-en]').forEach((e) => { if (e.dataset.en && !has(e.dataset.en)) out.push(l + ': ' + e.dataset.en); });
+      document.querySelectorAll('[data-ta]').forEach((e) => e.dataset.ta.split(' ').forEach((a) => { const k = e.getAttribute('data-en-' + a); if (k && !has(k)) out.push(l + ': ' + k); }));
+    });
+    return out;
+  });
+  const look = (page) => page.evaluate(() => ({ lang: document.documentElement.lang, h1: document.querySelector('h1').textContent.trim(),
+    code: document.getElementById('langcode').textContent, label: document.getElementById('langbtn').getAttribute('aria-label'),
+    open: !document.getElementById('langmenu').hidden, expanded: document.getElementById('langbtn').getAttribute('aria-expanded'),
+    current: (document.querySelector('#langmenu [aria-current=true]') || {}).textContent, kept: localStorage.getItem('hidesecrets.lang'),
+    kind: document.getElementById('kind').textContent, focus: document.activeElement && document.activeElement.id }));
+  return (async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'fr-FR' });
+    const page = await ctx.newPage(), errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message || e)));
+    try {
+      await page.goto(base + '/index.html');
+      let st = await look(page);
+      if (st.lang !== 'fr' || st.h1 !== 'Gardez privé ce qui doit le rester' || st.code !== 'FR' || st.label !== 'Langue\u00a0: Français' || st.current !== 'Français')
+        bad('lang-detect', 'a browser asking for French does not get the page in French: ' + JSON.stringify(st));
+      const holes = await missing(page);
+      if (holes.length) bad('lang-keys', holes.length + ' text(s) of the page without a translation: ' + JSON.stringify(holes.slice(0, 5)));
+      if (!(await page.evaluate(() => Array.isArray(LANGS.en.secret) && Array.isArray(LANGS.de.secret)))) bad('lang-engine', 'the words of the engine (LANGS) were replaced');
+      await page.click('#s-log');
+      await page.waitForFunction(() => document.getElementById('kind').textContent && !document.querySelector('.frow[data-state=busy]'), null, { timeout: 60000 });
+      if ((await look(page)).kind !== 'Fichier texte') bad('lang-file', 'the open file is not described in French');
+      // the menu: opens on the current language, a choice changes the page at once and closes it
+      await page.click('#langbtn');
+      st = await look(page);
+      const focused = await page.evaluate(() => document.activeElement.textContent);
+      if (!st.open || st.expanded !== 'true' || focused !== 'Français') bad('lang-menu', 'the menu does not open on the current language: ' + JSON.stringify([st, focused]));
+      await page.click('#langmenu [data-lang="de"]');
+      st = await look(page);
+      if (st.lang !== 'de' || st.h1 !== 'Was privat ist, bleibt privat' || st.code !== 'DE' || st.open || st.kept !== 'de' || st.kind !== 'Textdatei' || st.focus !== 'langbtn')
+        bad('lang-switch', 'the choice of German did not change the page at once, or was not kept: ' + JSON.stringify(st));
+      // Escape closes the menu and gives the focus back to its button; a click elsewhere closes it too
+      await page.click('#langbtn'); await page.keyboard.press('Escape');
+      st = await look(page);
+      if (st.open || st.expanded !== 'false' || st.focus !== 'langbtn') bad('lang-escape', 'Escape did not close the menu: ' + JSON.stringify(st));
+      await page.click('#langbtn'); await page.mouse.click(5, 600);
+      if ((await look(page)).open) bad('lang-outside', 'a click elsewhere did not close the menu');
+      await page.reload();
+      st = await look(page);
+      if (st.lang !== 'de' || st.h1 !== 'Was privat ist, bleibt privat') bad('lang-kept', 'the choice of German was not kept after a reload: ' + JSON.stringify(st));
+      if (errors.length) bad('lang-errors', 'errors in the page: ' + JSON.stringify(errors.slice(0, 3)));
+    } catch (e) { bad('lang-ui', String((e && e.message) || e)); } finally { await ctx.close(); }
+    // a phone in German: the longest words
+    const phone = await browser.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'de-DE' });
+    const p2 = await phone.newPage();
+    try {
+      await p2.goto(base + '/index.html');
+      const st = await p2.evaluate(() => {
+        const b = [...document.querySelectorAll('#drop .dbtns button')].map((x) => x.getBoundingClientRect());
+        const lh = parseFloat(getComputedStyle(document.querySelector('.seg label')).lineHeight);
+        const head = [document.querySelector('.brand'), document.getElementById('langbtn')].map((x) => x.getBoundingClientRect());
+        return { lang: document.documentElement.lang, rows: new Set(b.map((r) => Math.round(r.top))).size,
+          lines: [...document.querySelectorAll('.seg label > span')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => Math.round(s.getBoundingClientRect().height / lh)),
+          head: Math.abs((head[0].top + head[0].bottom) - (head[1].top + head[1].bottom)) < 8, wide: document.documentElement.scrollWidth > innerWidth };
+      });
+      if (st.lang !== 'de' || st.rows !== 1) bad('lang-phone', 'in German on a phone, the two buttons of the home page are not on one line: ' + JSON.stringify(st));
+      if (st.lines.some((n) => n > 2)) bad('lang-phone', 'in German on a phone, a half of the level takes more than two lines: ' + JSON.stringify(st.lines));
+      if (!st.head || st.wide) bad('lang-phone', 'in German on a phone, the header is broken or the page is wider than the screen: ' + JSON.stringify(st));
+    } catch (e) { bad('lang-ui', String((e && e.message) || e)); } finally { await phone.close(); }
+    return { problems };
+  })();
 }
 
 // Once per browser, the categories of sensitive data, in the panel that Customize opens: the box of a group turns all its
@@ -734,6 +810,13 @@ try {
       failed += r.problems.length;
       results.push({ browser: bname, id: 'touch-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
       console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' touch-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+      r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
+    }
+    if (bname === 'chromium' && (!ONLY || ONLY === 'lang-ui')) {
+      const t0 = Date.now(), r = await checkLangUi(browser, base);
+      failed += r.problems.length;
+      results.push({ browser: bname, id: 'lang-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
+      console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' lang-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
       r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
     }
     if (!ONLY || ONLY === 'faces-ui') {
