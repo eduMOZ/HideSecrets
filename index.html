@@ -73,7 +73,8 @@
   .home { display:flex; flex-direction:column; gap:32px; padding-top:32px; }
   .intro { display:flex; flex-direction:column; gap:12px; }
   h1 { margin:0; font-size:44px; line-height:1.1; letter-spacing:-.025em; font-weight:800; text-wrap:balance; }
-  /* The subtitle holds on one line of the home column (about 930 px at 17 px, for 992 px). Where it does not, it breaks at its
+  /* The subtitle holds on one line of the home column (about 930 px at 17 px, for 992 px), in each language: a translation is
+     kept that short (tests/e2e lang-ui measures it). Where it does not, it breaks at its
      colon, not in the middle of a half: each half is kept whole on its line. On a phone neither half holds on a line: the
      sentence then simply fills the width (its halves kept apart left ragged lines of two thirds of it) */
   .lede { margin:0; font-size:17px; line-height:1.5; color:var(--muted2); text-wrap:pretty; }
@@ -3037,7 +3038,7 @@ var I18N = { fr: {
   // The page itself (the HTML of an element marked data-t, the attributes listed in data-ta)
   'Your data never leaves your browser': 'Vos données restent dans votre navigateur',
   'Keep private what should be private': 'Gardez privé ce qui doit le rester',
-  'Sanitize logs, network captures, screenshots and support bundles:': 'Nettoyez journaux, captures réseau, captures d’écran et archives de support :',
+  'Sanitize logs, network captures, screenshots and support bundles:': 'Nettoyez journaux, captures réseau et d’écran, archives :',
   'mask secrets and personal data before you share them.': 'masquez secrets et données personnelles avant de les partager.',
   'Drop or paste': 'Déposez ou collez',
   'logs, configs, archives, screenshots': 'journaux, configs, archives, captures',
@@ -3401,8 +3402,8 @@ var I18N = { fr: {
   // The page itself
   'Your data never leaves your browser': 'Ihre Daten bleiben in Ihrem Browser',
   'Keep private what should be private': 'Was privat ist, bleibt privat',
-  'Sanitize logs, network captures, screenshots and support bundles:': 'Bereinigen Sie Logs, Netzwerkmitschnitte, Screenshots und Support-Archive:',
-  'mask secrets and personal data before you share them.': 'Maskieren Sie Secrets und personenbezogene Daten, bevor Sie sie teilen.',
+  'Sanitize logs, network captures, screenshots and support bundles:': 'Logs, Netzwerkmitschnitte, Screenshots und Archive bereinigen:',
+  'mask secrets and personal data before you share them.': 'Secrets und persönliche Daten vor dem Teilen maskieren.',
   'Drop or paste': 'Ablegen oder einfügen',
   'logs, configs, archives, screenshots': 'Logs, Konfigurationen, Archive, Screenshots',
   'Review what was found': 'Prüfen, was gefunden wurde',
