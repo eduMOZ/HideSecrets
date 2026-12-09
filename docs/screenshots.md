@@ -33,6 +33,8 @@ Reading the text in a screenshot is the slow part: one to several seconds per im
 
 The **Pause** button stops starting new images (the ones being read finish first); **Resume** continues. The time spent paused is not counted. The choice of speed is remembered in your browser.
 
+On a phone or a tablet without a mouse, the setting is not shown: the speed stays **Automatic**.
+
 When the last image is read, the line under the file list shows how long the batch took, for example `Reading the images took 3 min 37 s for 307 images.` The browser's console gives the details (time per image, number of workers).
 
 Measured on a 16-inch MacBook Pro (Apple M5 Pro, 48 GB) with a folder of 307 screenshots:

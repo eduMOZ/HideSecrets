@@ -76,6 +76,7 @@
     .home { gap:24px; padding-top:24px; }
     h1 { font-size:32px; }
     .lede { font-size:16px; }
+    .lede span { display:inline; }
   }
   /* Once files are loaded: a compact bar that stays on screen, as wide as the work area */
   body.working header { position:sticky; top:0; z-index:20; display:flex; align-items:center; height:56px; padding:0; background:var(--bg); border-bottom:1px solid var(--line); box-shadow:0 1px 6px rgb(0 0 0 / .08); }
@@ -132,7 +133,11 @@
   #paste { display:block; width:100%; height:72px; margin:0; padding:12px 16px; border:1px solid var(--field-line); border-radius:12px; background:var(--field); color:var(--ink); font:14px/1.5 ui-monospace, Menlo, Consolas, monospace; resize:vertical; }
   #msg { margin:0; }
   #msg:empty { display:none; }
-  @media (max-width: 600px) { #drop { gap:16px; padding:28px 16px 20px; } .dropmsg { font-size:16px; } }
+  /* On a phone the invitation to try a fake file takes a line of its own, and the three buttons, named by the kind of file only,
+     hold on the line under it (still 44 px high, in 15 px letters) */
+  .tries .narrow { display:none; }
+  @media (max-width: 600px) { #drop { gap:16px; padding:28px 16px 20px; } .dropmsg { font-size:16px; } .orkey { font-size:16px; }
+    .tries > .tlead { flex-basis:100%; } .tries .chip { padding:0 16px; } .tries .wide { display:none; } .tries .narrow { display:inline; } }
   /* Once files are open, the drop zone shrinks to one line ("Add more files"); files dragged anywhere over the page fill it */
   .dropmini, .dropover { display:none; }
   body.working #drop { flex-direction:row; flex-wrap:wrap; justify-content:space-between; gap:12px 16px; padding:12px 20px; border-radius:16px; box-shadow:none; text-align:left; }
@@ -264,12 +269,18 @@
   .legend i { width:16px; height:12px; border-radius:3px; }
   .lg-on { background:var(--mask-bg); border:1px solid var(--mask-line); }
   .helpbar.img .lg-on { background:#24123f; border-color:#24123f; }
+  /* in dark mode the swatch of a mask, as dark as the bar, gets a light edge */
+  @media (prefers-color-scheme: dark) { .helpbar.img .lg-on { border-color:#9a8cb8; } }
   .lg-off { border:1px dashed var(--open-line); }
   #zoombar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:8px 20px; border-bottom:1px solid var(--line2); font-size:13px; color:var(--muted2); }
   #zoombar .round, #nav .round { width:36px; height:36px; border-radius:18px; }
   #zlabel { min-width:56px; min-height:36px; padding:0 6px; border:0; border-radius:18px; background:transparent; color:var(--ink); font-size:14px; font-weight:600; }
   .pillbtn { min-height:36px; padding:0 14px; border:1px solid var(--line3); border-radius:18px; background:var(--card); color:var(--accent-ink); font-size:14px; font-weight:600; }
   #imgstatus { padding:10px 20px; border-bottom:1px solid var(--line2); font-size:14px; line-height:1.45; color:var(--soft-ink); }
+  /* A phone or a tablet without a mouse: no keys to show for the zoom, no reading speed to tune (the automatic one suits it).
+     On a phone the bars above the image are thinner, so that the image keeps most of the screen */
+  @media (hover: none) and (pointer: coarse) { #zoombar > span, #ocrbar { display:none !important; } }
+  @media (max-width: 600px) { .chead { min-height:0; padding:8px 16px 6px; } .helpbar { gap:4px 16px; padding:8px 16px; } #hint { font-size:13px; } #zoombar { padding:6px 16px; } #imgstatus { padding:8px 16px; font-size:13px; } }
   #imgstatus:empty { display:none; }
   .state { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:32px; text-align:center; }
   .state b { font-size:18px; font-weight:700; overflow-wrap:anywhere; }
@@ -478,8 +489,8 @@
         <button type="button" class="primary" id="pickdir">Choose a folder…</button>
       </div>
       <p class="orkey">Or just press <kbd class="key key-lg pk">Ctrl V</kbd> anywhere to paste text or a screenshot</p>
-      <div class="tries"><span>Not sure yet? Try with</span>
-        <button type="button" class="chip" id="s-log">a fake .log</button><button type="button" class="chip" id="s-har">a fake .har</button><button type="button" class="chip" id="s-img">a fake screenshot</button></div>
+      <div class="tries"><span class="tlead"><span class="wide">Not sure yet? Try with</span><span class="narrow">Not sure yet? Try a fake file:</span></span>
+        <button type="button" class="chip" id="s-log" aria-label="a fake .log"><span class="wide">a fake </span>.log</button><button type="button" class="chip" id="s-har" aria-label="a fake .har"><span class="wide">a fake </span>.har</button><button type="button" class="chip" id="s-img" aria-label="a fake screenshot"><span class="wide">a fake </span>screenshot</button></div>
       <div class="pastebox">
         <textarea id="paste" rows="3" placeholder="Click here or press Ctrl V anywhere. Text and screenshots are analyzed right away." aria-label="Paste text or a screenshot"></textarea>
         <button type="button" class="ghost" id="gopaste" hidden>Analyze typed text</button>
@@ -2832,6 +2843,8 @@ function makeSampleHar() {
   var MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', bmp: 'image/bmp' };
   var files = [], cur = -1, F = null;   // F: the file being shown
   var manualSeq = 0, pastedSeq = 0, LEVEL = 'secret';
+  // A phone or a tablet without a mouse: words for a finger (tap), no keys of a computer
+  var TOUCH = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
   // Customer domains found so far in any file: they are masked in every file of the session
   var customers = {}, relearn = null, userTerms = [], userPatterns = [];
   function opts() { return { sensitive: LEVEL === 'sensitive', customers: Object.keys(customers), privateIps: !catOff.has('Private IP'), terms: userTerms, patterns: userPatterns }; }
@@ -3737,7 +3750,7 @@ function makeSampleHar() {
     var none = show && !isImg && !F.dets.length;
     $('helpbar').hidden = !show;
     $('helpbar').classList.toggle('img', isImg);
-    $('hint').textContent = isImg ? 'Click an area to turn it on or off. Draw a rectangle to add one.' : none ? 'Nothing to mask in this file.' : 'Click a highlight to turn it on or off.';
+    $('hint').textContent = isImg ? (TOUCH ? 'Tap an area to turn it on or off. Drag to add one.' : 'Click an area to turn it on or off. Draw a rectangle to add one.') : none ? 'Nothing to mask in this file.' : (TOUCH ? 'Tap a highlight to turn it on or off.' : 'Click a highlight to turn it on or off.');
     $('legend').hidden = none;
     $('zoombar').hidden = !(show && isImg);
     $('imgstatus').textContent = show && isImg ? statusText(F) : '';
@@ -4364,6 +4377,15 @@ function makeSampleHar() {
   }
   Array.prototype.forEach.call(document.querySelectorAll('kbd.pk'), pasteKey);
   $('paste').placeholder = 'Click here or press ' + PASTE_KEY + ' anywhere. Text and screenshots are analyzed right away.';
+  // A phone or a tablet without a mouse (TOUCH) has no shortcut to press: the page says to paste in the box (touch and hold, then
+  // Paste), and the keys of a computer are not shown (no tip after a paste, no "How to copy a screenshot"). A screenshot comes
+  // from the photos, through Choose files…
+  if (TOUCH) {
+    document.querySelector('.orkey').textContent = 'Or paste text in the box below';
+    $('paste').placeholder = 'Touch and hold here, then Paste.';
+    document.querySelector('.dropmini > span').innerHTML = '<b>Add more files.</b> Choose them with the buttons.';
+    document.querySelector('.shotwrap').hidden = true;
+  }
   function addPasted(t) {
     if (!t || !t.trim()) return null;
     var f = addText(t, 'Pasted text ' + (++pastedSeq)); f.pasted = true;
@@ -4426,7 +4448,7 @@ function makeSampleHar() {
     list.forEach(flash);
     var tip = false;
     if (counted) {
-      tip = pasteCount < 2;
+      tip = !TOUCH && pasteCount < 2;
       pasteCount++;
       try { localStorage.setItem(PASTES_KEY, String(pasteCount)); } catch (e) { /* none */ }
     }
