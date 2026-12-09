@@ -4,7 +4,9 @@
 
 **Try it now, nothing to install: <https://edumoz.github.io/HideSecrets/>**
 
-![A screenshot under review: masked values on the image, detections listed on the right](docs/screenshot-image.webp)
+![An invented service desk ticket under review: photos, names, contact details, a password and a token masked, the detections listed on the right](docs/screenshot-ticket.webp)
+
+An invented service desk ticket: the profile photos, the names, the phone number and the e-mail address, the password and the token are masked, and so is the customer's name, listed in **Words to always mask**; the private IP address, the error and the version stay readable. The photos are public-domain NASA portraits, shown as anonymous avatars ([details](tests/faces/README.md)).
 
 ## What it looks like
 
