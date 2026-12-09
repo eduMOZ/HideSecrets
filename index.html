@@ -3085,7 +3085,9 @@ function makeSampleHar() {
   // Words to always mask: typed here, remembered in this browser, added to the "terms" of the product settings
   var TERMS_KEY = 'hidesecrets.terms', termsTimer = null;
   function parseTerms(t) { return String(t || '').split(/[\n,;]+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length >= 2; }).slice(0, 200); }
-  try { $('terms').value = localStorage.getItem(TERMS_KEY) || ''; } catch (e) { /* storage unavailable */ }
+  // A field kept with spaces or empty lines only comes back empty, so that its example shows again
+  function savedRules(key) { var v = localStorage.getItem(key) || ''; return v.trim() ? v : ''; }
+  try { $('terms').value = savedRules(TERMS_KEY); } catch (e) { /* storage unavailable */ }
   userTerms = parseTerms($('terms').value);
   $('terms').oninput = function () {
     clearTimeout(termsTimer);
@@ -3150,7 +3152,7 @@ function makeSampleHar() {
     if (userPatterns.map(function (p) { return p.source; }).join('\n') !== before) applyLevel();
     renderPatterns();
   }
-  try { $('patterns').value = localStorage.getItem(PAT_KEY) || ''; } catch (e) { /* storage unavailable */ }
+  try { $('patterns').value = savedRules(PAT_KEY); } catch (e) { /* storage unavailable */ }
   readPatterns();
   renderPatterns();
   $('patterns').oninput = function () {
@@ -3164,7 +3166,7 @@ function makeSampleHar() {
   var KEEP_KEY = 'hidesecrets.keep', keepTimer = null, keepState = { entries: [], always: [] };
   function refreshKeep() { keepState = { entries: keepEntries(parseTerms($('keep').value)), always: keepEntries(cfgList('terms').concat(userTerms)) }; }
   function keptBy(d) { return keepMatch(d, keepState.entries, keepState.always); }
-  try { $('keep').value = localStorage.getItem(KEEP_KEY) || ''; } catch (e) { /* storage unavailable */ }
+  try { $('keep').value = savedRules(KEEP_KEY); } catch (e) { /* storage unavailable */ }
   refreshKeep();
   function keepChanged() {
     clearTimeout(keepTimer);
