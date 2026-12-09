@@ -152,6 +152,15 @@
   body.working #drop.over > * { display:none; }
   body.working #drop.over > .dropover { display:flex; align-items:center; gap:12px; font-size:18px; font-weight:700; color:var(--accent-ink); }
   .dropover svg { width:28px; height:28px; }
+  /* Nothing can be dropped on a phone (touch, 600 px at most): the zone says which files it takes, in a plain frame, without the
+     arrow and without the line about pasting (the box under it says so). The buttons then hold on the first screen */
+  .dropmsg .dm-pick { display:none; }
+  @media (hover: none) and (pointer: coarse) and (max-width: 600px) {
+    #drop { border-style:solid; border-width:1px; }
+    #drop > :is(.dropico, .orkey) { display:none; }
+    .dropmsg .dm-drop { display:none; }
+    .dropmsg .dm-pick { display:inline; }
+  }
   /* Buttons: small and square in the work area; round and large (44 to 48 px) on the home page */
   button { font:inherit; padding:7px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
   button.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; }
@@ -495,7 +504,7 @@
     </ol>
     <section id="drop" aria-label="Add files">
       <svg class="dropico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
-      <p class="dropmsg">Drop logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots or a folder here</p>
+      <p class="dropmsg"><span class="dm-drop">Drop logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots or a folder here</span><span class="dm-pick">Logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>) or screenshots</span></p>
       <div class="dropmini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
         <span><b>Add more files.</b> Drop them here, or press <kbd class="key pk">Ctrl V</kbd> anywhere on this page to paste text or a screenshot.</span></div>
       <div class="dropover" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="dropn"></span></div>

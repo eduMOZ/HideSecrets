@@ -309,10 +309,21 @@ async function checkFaceUi(browser, base) {
 async function checkTouchUi(browser, base) {
   const problems = [], bad = (id, what) => problems.push({ id, what });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(() => { try { localStorage.setItem('hidesecrets.level', 'sensitive'); } catch (e) { /* none */ } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('hidesecrets.level', 'sensitive'); localStorage.setItem('hidesecrets.terms', ' \n'); } catch (e) { /* none */ } });
   const page = await ctx.newPage();
   try {
     await page.goto(base + '/index.html');
+    // the home page of a phone: the zone says which files it takes (nothing can be dropped), without the arrow and the line about
+    // pasting, and its two buttons hold on one line on the first screen; a rules field kept with spaces only comes back empty
+    const home = await page.evaluate(() => {
+      const shown = (s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; };
+      const b = [...document.querySelectorAll('#drop .dbtns button')].map((x) => x.getBoundingClientRect());
+      return { pick: shown('.dropmsg .dm-pick'), drop: shown('.dropmsg .dm-drop'), arrow: shown('#drop .dropico'), orkey: shown('#drop .orkey'),
+        rows: new Set(b.map((r) => Math.round(r.top))).size, bottom: Math.round(Math.max(...b.map((r) => r.bottom))), terms: document.getElementById('terms').value };
+    });
+    if (!home.pick || home.drop || home.arrow || home.orkey) bad('touch-home', 'the drop zone of a phone speaks of dropping, or shows the arrow or the line about pasting: ' + JSON.stringify(home));
+    if (home.rows !== 1 || home.bottom > 680) bad('touch-home', 'the two buttons are not on one line on the first screen: ' + JSON.stringify(home));
+    if (home.terms !== '') bad('touch-home', 'a rules field kept with spaces only did not come back empty: ' + JSON.stringify(home.terms));
     const cdp = await ctx.newCDPSession(page);
     const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
     const swipe = async (from, to, steps = 8) => {   // one or two fingers, from [[x, y]…] to [[x, y]…]
