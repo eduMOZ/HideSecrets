@@ -276,6 +276,9 @@
   #zoombar .round, #nav .round { width:36px; height:36px; border-radius:18px; }
   #zlabel { min-width:56px; min-height:36px; padding:0 6px; border:0; border-radius:18px; background:transparent; color:var(--ink); font-size:14px; font-weight:600; }
   .pillbtn { min-height:36px; padding:0 14px; border:1px solid var(--line3); border-radius:18px; background:var(--card); color:var(--accent-ink); font-size:14px; font-weight:600; }
+  #zdraw { display:inline-flex; align-items:center; gap:6px; margin-left:auto; }
+  #zdraw svg { width:16px; height:16px; }
+  #zdraw[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
   #imgstatus { padding:10px 20px; border-bottom:1px solid var(--line2); font-size:14px; line-height:1.45; color:var(--soft-ink); }
   /* A phone or a tablet without a mouse: no keys to show for the zoom, no reading speed to tune (the automatic one suits it).
      On a phone the bars above the image are thinner, so that the image keeps most of the screen */
@@ -307,7 +310,9 @@
      shrink to nothing then, unlike centering, which would cut it) */
   #imgwrap { flex:1; min-height:0; overflow:auto; padding:20px; display:flex; flex-direction:column; }
   #cvbox { position:relative; width:max-content; margin:auto; flex:none; }
-  #cv { display:block; max-width:none; height:auto; cursor:crosshair; touch-action:none; }
+  /* A finger moves the page or the zoomed image as everywhere (the browser scrolls); while "Draw" is on, it draws instead */
+  #cv { display:block; max-width:none; height:auto; cursor:crosshair; touch-action:pan-x pan-y; }
+  #cv.draw { touch-action:none; }
   #cvbtns { position:absolute; inset:0; pointer-events:none; }
   #cvbtns button { position:absolute; margin:0; padding:0; border:0; border-radius:2px; background:transparent; pointer-events:none; }
   /* Items found: in groups by type, each with how many are masked and a chevron that folds it; one row per value, whose box is its
@@ -592,7 +597,8 @@
         <div class="helpbar" id="helpbar"><span id="hint"></span>
           <span class="legend" id="legend"><span><i class="lg-on"></i>Will be masked</span><span><i class="lg-off"></i>Left readable</span></span></div>
         <div id="zoombar"><button type="button" class="round" id="zout" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" id="zlabel" title="Show at actual size (1)"></button><button type="button" class="round" id="zin" aria-label="Zoom in" title="Zoom in (+)">+</button>
-          <button type="button" class="pillbtn" id="zfit" title="Fit the image (0)">Fit</button><span>Pinch or ⌘/Ctrl + scroll to zoom · hold space and drag to move</span></div>
+          <button type="button" class="pillbtn" id="zfit" title="Fit the image (0)">Fit</button><span>Pinch or ⌘/Ctrl + scroll to zoom · hold space and drag to move</span>
+          <button type="button" class="pillbtn" id="zdraw" aria-pressed="false" aria-label="Draw an area" title="Draw an area to mask" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/></svg>Draw</button></div>
         <div id="imgstatus"></div>
         <div class="state" id="busy" role="status" hidden><span class="spin" aria-hidden="true"></span><b id="busyt"></b><p id="busyp"></p></div>
         <div class="state" id="failed" role="alert" hidden><span class="bang" aria-hidden="true">!</span><b id="failt"></b><p id="failp"></p><button type="button" class="ghost" id="rmfile">Remove this file</button></div>
@@ -3691,7 +3697,7 @@ function makeSampleHar() {
   // are searched.
   function isReading(f) { return f.status === 'loading' || f.status === 'reading' || f.faceState === 'pending'; }
   function select(i) {
-    if (files[i] !== F) { zoom = 1; var wr = $('imgwrap'); wr.scrollLeft = wr.scrollTop = 0; $('text').scrollTop = 0; resetHover(); }   // each image opens fitted
+    if (files[i] !== F) { zoom = 1; var wr = $('imgwrap'); wr.scrollLeft = wr.scrollTop = 0; $('text').scrollTop = 0; resetHover(); setDraw(false); }   // each image opens fitted
     cur = i; F = files[i];
     var first = !document.body.classList.contains('working');
     document.body.classList.add('working');
@@ -3899,7 +3905,7 @@ function makeSampleHar() {
     var none = show && !isImg && !F.dets.length;
     $('helpbar').hidden = !show;
     $('helpbar').classList.toggle('img', isImg);
-    $('hint').textContent = isImg ? (TOUCH ? 'Tap an area to turn it on or off. Drag to add one.' : 'Click an area to turn it on or off. Draw a rectangle to add one.') : none ? 'Nothing to mask in this file.' : (TOUCH ? 'Tap a highlight to turn it on or off.' : 'Click a highlight to turn it on or off.');
+    $('hint').textContent = isImg ? (TOUCH ? (drawing ? DRAW_HINT : 'Tap an area to turn it on or off. Pinch to zoom.') : 'Click an area to turn it on or off. Draw a rectangle to add one.') : none ? 'Nothing to mask in this file.' : (TOUCH ? 'Tap a highlight to turn it on or off.' : 'Click a highlight to turn it on or off.');
     $('legend').hidden = none;
     $('zoombar').hidden = !(show && isImg);
     $('imgstatus').textContent = show && isImg ? statusText(F) : '';
@@ -4219,11 +4225,54 @@ function makeSampleHar() {
   });
   window.addEventListener('pointerup', function () { if (pan) { pan = null; setHand(); } });
 
+  // A finger (a phone, a tablet): a short tap turns an area on or off; a finger that moves scrolls the page or the zoomed image
+  // (the browser does it, the tap is then dropped); two fingers zoom the image around them and move it with them. To draw an
+  // area, "Draw" is turned on first: the next finger drawn on the image adds a rectangle, then "Draw" turns itself off.
+  var tap = null, pinch = null, drawing = false, DRAW_HINT = 'Drag on the image to add an area.';
+  function setDraw(on) {
+    drawing = !!on;
+    cv.classList.toggle('draw', drawing);
+    $('zdraw').setAttribute('aria-pressed', String(drawing));
+    if (TOUCH && F && F.kind === 'image') $('hint').textContent = drawing ? DRAW_HINT : 'Tap an area to turn it on or off. Pinch to zoom.';
+  }
+  $('zdraw').hidden = !TOUCH;
+  $('zdraw').onclick = function () { setDraw(!drawing); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawing) setDraw(false); });
   cv.addEventListener('pointerdown', function (e) {
     if (!F || F.kind !== 'image' || !F.img || spaceDown) return;
+    if (e.pointerType === 'touch' && !drawing) { tap = pinch ? null : { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
     var p = pt(e); drag = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, moved: false };
     e.preventDefault();
   });
+  cv.addEventListener('pointermove', function (e) {
+    if (tap && e.pointerId === tap.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap = null;
+  });
+  cv.addEventListener('pointercancel', function () { tap = null; });   // the browser took the finger to scroll
+  cv.addEventListener('pointerup', function (e) {
+    if (!tap || e.pointerId !== tap.id) return;
+    tap = null;
+    var hit = regionAt(pt(e));
+    if (hit) toggle(hit.id);
+  });
+  var touchDist = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+  var touchMid = function (t) { var b = $('imgwrap').getBoundingClientRect(); return { x: (t[0].clientX + t[1].clientX) / 2 - b.left, y: (t[0].clientY + t[1].clientY) / 2 - b.top }; };
+  $('imgwrap').addEventListener('touchstart', function (e) {
+    if (!F || F.kind !== 'image' || !F.img || e.touches.length !== 2) return;
+    e.preventDefault();   // no zoom of the whole page, no scroll
+    tap = null;
+    if (drag) { drag = null; drawCanvas(); }
+    var m = touchMid(e.touches);
+    pinch = { d: Math.max(1, touchDist(e.touches)), z: zoom, x: m.x, y: m.y };
+  }, { passive: false });
+  $('imgwrap').addEventListener('touchmove', function (e) {
+    if (!pinch || e.touches.length !== 2) return;
+    if (e.cancelable) e.preventDefault();
+    var m = touchMid(e.touches), wrap = $('imgwrap');
+    setZoom(pinch.z * touchDist(e.touches) / pinch.d, m);
+    wrap.scrollLeft += pinch.x - m.x; wrap.scrollTop += pinch.y - m.y;
+    pinch.x = m.x; pinch.y = m.y;
+  }, { passive: false });
+  ['touchend', 'touchcancel'].forEach(function (t) { $('imgwrap').addEventListener(t, function (e) { if (pinch && e.touches.length < 2) pinch = null; }); });
   window.addEventListener('pointermove', function (e) {
     if (!drag) return;
     var p = pt(e); drag.x1 = p.x; drag.y1 = p.y;
@@ -4244,6 +4293,7 @@ function makeSampleHar() {
     if (d.moved) {
       var q = normRect(d);
       F.regions.push({ x: q.x, y: q.y, w: q.w, h: q.h, type: 'Area added by hand', value: '', key: 'manual-' + (++manualSeq), checked: true, manual: true });
+      setDraw(false);
       renumber(F); render();
     } else {
       var hit = regionAt({ x: d.x0, y: d.y0 });

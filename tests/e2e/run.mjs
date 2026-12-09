@@ -303,6 +303,74 @@ async function checkFaceUi(browser, base) {
   return { problems, faces: expected };
 }
 
+// Once, in Chromium (its touch input is driven through the DevTools protocol), the image with a finger on a phone: the hint speaks of
+// tapping and pinching, "Draw" is shown; a tap on a face leaves it readable; a finger that moves over the image scrolls the page
+// and adds no area; two fingers apart zoom in; "Draw" on, a finger adds an area, and "Draw" turns itself off
+async function checkTouchUi(browser, base) {
+  const problems = [], bad = (id, what) => problems.push({ id, what });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await ctx.addInitScript(() => { try { localStorage.setItem('hidesecrets.level', 'sensitive'); } catch (e) { /* none */ } });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(base + '/index.html');
+    const cdp = await ctx.newCDPSession(page);
+    const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
+    const swipe = async (from, to, steps = 8) => {   // one or two fingers, from [[x, y]…] to [[x, y]…]
+      await touch('touchStart', from);
+      for (let k = 1; k <= steps; k++) { await touch('touchMove', from.map(([x, y], i) => [x + (to[i][0] - x) * k / steps, y + (to[i][1] - y) * k / steps])); await page.waitForTimeout(16); }
+      await touch('touchEnd', []);
+      await page.waitForTimeout(300);
+    };
+    const state = () => page.evaluate(() => ({
+      hint: document.getElementById('hint').textContent, draw: document.getElementById('zdraw').getAttribute('aria-pressed'),
+      drawShown: !document.getElementById('zdraw').hidden && getComputedStyle(document.getElementById('zdraw')).display !== 'none',
+      zoom: document.getElementById('zlabel').textContent, scroll: Math.round(scrollY), pageScale: window.visualViewport ? visualViewport.scale : 1,
+      faces: [...document.querySelectorAll('#cvbtns button[data-key^="face-"]')].map((b) => b.getAttribute('aria-pressed')),
+      manual: [...document.querySelectorAll('#cvbtns button[data-key^="manual-"]')].length }));
+    // a point of the image, in px of the image, on the screen (the canvas brought into view first)
+    const onScreen = (x, y) => page.evaluate(({ x, y }) => { const c = document.getElementById('cv'), b = c.getBoundingClientRect(); return [b.left + x * b.width / c.width, b.top + y * b.height / c.height]; }, { x, y });
+    await page.setInputFiles('#file', { name: 'slack-faces.png', mimeType: 'image/png', buffer: fs.readFileSync(path.join(root, 'tests', 'faces', 'slack-faces-1x.png')) });
+    await page.waitForFunction(() => !document.querySelector('.frow[data-state=busy]') && document.querySelectorAll('#cvbtns button[data-key^="face-"]').length > 0, null, { timeout: 240000 });
+    await page.evaluate(() => { const c = document.getElementById('center'); scrollTo(0, c.getBoundingClientRect().top + scrollY - 60); });
+    await page.waitForTimeout(300);
+    let st = await state();
+    if (!/^Tap an area/.test(st.hint) || !/Pinch to zoom/.test(st.hint)) bad('touch-hint', 'the hint does not speak of tapping and pinching: ' + JSON.stringify(st.hint));
+    if (!st.drawShown || st.draw !== 'false') bad('touch-draw', '"Draw" is not shown, or is on at first');
+    // a tap on the first face: readable
+    const face = await page.evaluate(() => { const q = document.querySelector('#cvbtns button[data-key="face-1"]').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+    await touch('touchStart', [face]); await page.waitForTimeout(60); await touch('touchEnd', []); await page.waitForTimeout(300);
+    st = await state();
+    if (st.faces[0] !== 'false') bad('touch-tap', 'a tap on a face did not leave it readable: ' + JSON.stringify(st.faces));
+    // one finger up the image: the page scrolls, no area is added
+    const mid = await onScreen(400, 260), before = st.scroll;
+    await swipe([mid], [[mid[0], mid[1] - 220]]);
+    st = await state();
+    if (st.manual) bad('touch-scroll', 'a finger moved over the image added an area');
+    if (st.scroll <= before) bad('touch-scroll', 'a finger moved over the image did not scroll the page (' + before + ' -> ' + st.scroll + ')');
+    // two fingers apart: zoom in (the image back in view first)
+    const toImage = () => page.evaluate(() => { const c = document.getElementById('center'); scrollTo(0, c.getBoundingClientRect().top + scrollY - 60); });
+    await toImage(); await page.waitForTimeout(300);
+    const z0 = parseInt(st.zoom, 10), c2 = await onScreen(400, 200);
+    await swipe([[c2[0] - 30, c2[1]], [c2[0] + 30, c2[1]]], [[c2[0] - 110, c2[1]], [c2[0] + 110, c2[1]]]);
+    st = await state();
+    if (!(parseInt(st.zoom, 10) > z0 * 1.5)) bad('touch-pinch', 'two fingers apart did not zoom in: ' + z0 + '% -> ' + st.zoom);
+    if (st.manual) bad('touch-pinch', 'two fingers added an area');
+    if (st.pageScale !== 1) bad('touch-pinch', 'two fingers zoomed the whole page (scale ' + st.pageScale + ')');
+    // Draw on: a finger adds an area, then Draw turns itself off
+    await page.evaluate(() => document.getElementById('zfit').click());
+    await toImage(); await page.waitForTimeout(300);
+    await page.tap('#zdraw');
+    st = await state();
+    if (st.draw !== 'true' || !/^Drag on the image/.test(st.hint)) bad('touch-draw', '"Draw" did not turn on: ' + JSON.stringify([st.draw, st.hint]));
+    const a = await onScreen(300, 150), b2 = await onScreen(500, 260);
+    await swipe([a], [b2]);
+    st = await state();
+    if (st.manual !== 1) bad('touch-draw', 'a finger with "Draw" on added ' + st.manual + ' areas, expected 1');
+    if (st.draw !== 'false') bad('touch-draw', '"Draw" stayed on after the area was added');
+  } catch (e) { bad('touch-ui', String((e && e.message) || e)); } finally { await ctx.close(); }
+  return { problems };
+}
+
 // Once per browser, the categories of sensitive data, in the panel that Customize opens: the box of a group turns all its
 // categories on or off, the optional private IPs included, shows a dash when only part of the group is on (so Network and
 // devices by default), and the count beside it says how many are on; the boxes are kept from one level to the other and after
@@ -648,6 +716,13 @@ try {
       failed += r.problems.length;
       results.push({ browser: bname, id: 'paste-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
       console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' paste-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+      r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
+    }
+    if (bname === 'chromium' && (!ONLY || ONLY === 'touch-ui')) {
+      const t0 = Date.now(), r = await checkTouchUi(browser, base);
+      failed += r.problems.length;
+      results.push({ browser: bname, id: 'touch-ui', secrets: 0, regions: 0, problems: r.problems, fresh: r.problems.length, ms: Date.now() - t0 });
+      console.log((r.problems.length ? 'FAILED    ' : 'ok        ') + (bname + ' touch-ui').padEnd(56) + ' ' + r.problems.length + ' problem(s), ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
       r.problems.forEach((p) => console.log('   ' + p.id + ': ' + p.what));
     }
     if (!ONLY || ONLY === 'faces-ui') {
