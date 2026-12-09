@@ -1,4 +1,4 @@
-# Runs the detection tests on every push and pull request.
+# Runs the detection tests and the check of the languages of the interface on every push and pull request.
 name: tests
 on:
   push:
@@ -12,3 +12,4 @@ jobs:
         with:
           node-version: 22
       - run: node tests/verify.js
+      - run: node tests/i18n.js
