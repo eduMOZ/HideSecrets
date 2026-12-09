@@ -9,7 +9,7 @@
 
 ## What each language covers
 
-HideSecrets reads **English, French and German**, all at once: a file that mixes them (a German mail quoting an English log) is read in each language. What depends on a language is the words that label a value (`password`, `mot de passe`, `Passwort`), the titles and greetings before a name (`Mr`, `Madame`, `Herr`), the closing formulas before a signature (`Best regards`, `Cordialement`, `Mit freundlichen Grüßen`), the names of identity documents and numbers written in groups (`Steuer-ID`, `Sozialversicherungsnummer`), month names in dates, the first names, and the national phone formats. Everything else (IP addresses, IBAN, cards, tokens, domains, MAC addresses) is the same in every language.
+HideSecrets reads **English, French and German**, all at once: a file that mixes them (a German mail quoting an English log) is read in each language, whatever language the page itself speaks (the interface is in English, French or German too: see [Language of the page](usage.md#language-of-the-page)). What depends on a language is the words that label a value (`password`, `mot de passe`, `Passwort`), the titles and greetings before a name (`Mr`, `Madame`, `Herr`), the closing formulas before a signature (`Best regards`, `Cordialement`, `Mit freundlichen Grüßen`), the names of identity documents and numbers written in groups (`Steuer-ID`, `Sozialversicherungsnummer`), month names in dates, the first names, and the national phone formats. Everything else (IP addresses, IBAN, cards, tokens, domains, MAC addresses) is the same in every language.
 
 | | English | French | German |
 |---|---|---|---|
@@ -34,8 +34,8 @@ A new language is ready to publish when: its fixture masks every value it lists 
 
 ## Limits of the multilingual design
 
-- **All languages are always on.** There is no language choice: a word that is a label, a title or a first name in one language is also read as such in the others, so a word can be taken for a value in a language you did not expect. Uncheck the detection, or turn the category off.
-- **The interface is in English only.** Only the data being read is multilingual.
+- **All languages are always on.** There is no language choice for the detection (the language of the page does not change it): a word that is a label, a title or a first name in one language is also read as such in the others, so a word can be taken for a value in a language you did not expect. Uncheck the detection, or turn the category off.
+- **The interface speaks English, French or German.** A fourth language of the interface is a new block of translations in `index.html` (see the comment above `UI_LANGS`); `node tests/i18n.js` lists every text still missing. It is independent of the languages the detection reads.
 - **Without a clue, nothing is masked.** National identity numbers, postal addresses and birth dates are found only after a label in one of the three languages. Company and customer names stay visible in every language unless you list them in [Words to always mask](custom-rules.md#words-to-always-mask).
 - **Names are found from a list of first names**, built mainly from English and French names, with about a hundred German ones added; an unusual first name needs a label, a title, a greeting or a closing before it.
 - **Phone formats** are North American, French and German, plus the international form. Another national format is found only as an international number or after a label.
