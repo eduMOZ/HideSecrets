@@ -296,6 +296,7 @@
   .pillbtn { min-height:36px; padding:0 14px; border:1px solid var(--line3); border-radius:18px; background:var(--card); color:var(--accent-ink); font-size:14px; font-weight:600; }
   #zdraw { display:inline-flex; align-items:center; gap:6px; margin-left:auto; }
   #zdraw svg { width:16px; height:16px; }
+  #zfit svg { display:none; width:16px; height:16px; }
   #zdraw[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
   #imgstatus { padding:10px 20px; border-bottom:1px solid var(--line2); font-size:14px; line-height:1.45; color:var(--soft-ink); }
   /* A phone or a tablet without a mouse: no keys to show for the zoom, no reading speed to tune (the automatic one suits it).
@@ -304,7 +305,8 @@
   @media (max-width: 600px) { .chead { min-height:0; padding:8px 16px 6px; } .helpbar { gap:4px 16px; padding:8px 16px; } #hint { font-size:13px; } #zoombar { padding:6px 16px; } #imgstatus { padding:8px 16px; font-size:13px; } }
   /* On a phone the zoom bar holds on one line down to about 340 px (a small phone, or a page that the browser enlarges): minus,
      the zoom and plus close together, Fit a little apart, Draw on the right; the buttons keep their 36 px */
-  @media (max-width: 600px) { #zoombar { gap:4px; padding:6px 12px; } #zlabel { min-width:48px; padding:0 4px; } #zfit { margin-left:8px; } #zfit, #zdraw { padding:0 12px; } }
+  @media (max-width: 600px) { #zoombar { gap:4px; padding:6px 12px; } #zlabel { min-width:48px; padding:0 4px; } #zfit { margin-left:4px; } #zdraw { gap:4px; padding:0 10px; }
+    #zfit { display:inline-flex; align-items:center; justify-content:center; width:36px; padding:0; } #zfit svg { display:block; } #zfit > span { display:none; } }
   #imgstatus:empty { display:none; }
   .state { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:32px; text-align:center; }
   .state b { font-size:18px; font-weight:700; overflow-wrap:anywhere; }
@@ -430,6 +432,7 @@
   /* The radio button covers its label, invisible: the whole segment is clickable, and the keyboard works as for any radio group */
   .seg input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
   .seg label:has(input:checked) { background:var(--accent); color:var(--on-accent); }
+  .seg .sm { display:none; }
   .seg label:has(input:focus-visible) { outline:3px solid var(--accent); outline-offset:2px; }
   #custom { display:inline-flex; align-items:center; gap:8px; }
   #custom svg { width:16px; height:16px; transition:transform .15s; }
@@ -440,12 +443,14 @@
   body.working .ohead { padding:8px 12px 8px 20px; }
   body.working .osum { flex-direction:row; flex-wrap:wrap; align-items:baseline; column-gap:12px; row-gap:2px; }
   #cats { display:flex; flex-direction:column; gap:20px; padding:20px; border-top:1px solid var(--line2); }
-  /* On a phone: the level in two equal halves, Customize under it, both on the whole width */
+  /* On a phone: the level in two equal halves, Customize under it, both on the whole width; the second half says only what it adds
+     ("+ Sensitive data"), its full name stays for screen readers */
   @media (max-width: 600px) {
     .ohead, #cats { padding:16px; }
     .octl, .seg, #custom { flex:1 1 100%; }
     .seg label { flex:1; justify-content:center; padding:4px 10px; line-height:1.25; text-align:center; }
     #custom { justify-content:center; }
+    .seg .lg { display:none; } .seg .sm { display:inline; }
   }
   .cgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:24px; }
   /* A group: its box and name, how many of its types are masked, then its types set in under it, on a thin line */
@@ -546,7 +551,7 @@
         <div class="octl">
           <div id="level" class="seg" role="radiogroup" aria-label="Masking level">
             <label><input type="radio" name="lv" value="secret" checked>Secrets only</label>
-            <label><input type="radio" name="lv" value="sensitive">Secrets &amp; sensitive data</label>
+            <label><input type="radio" name="lv" value="sensitive" aria-label="Secrets &amp; sensitive data"><span class="lg">Secrets &amp; sensitive data</span><span class="sm">+ Sensitive data</span></label>
           </div>
           <button type="button" class="ghost" id="custom" aria-expanded="false" aria-controls="cats">Customize<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
         </div>
@@ -619,7 +624,7 @@
         <div class="helpbar" id="helpbar"><span id="hint"></span>
           <span class="legend" id="legend"><span><i class="lg-on"></i>Will be masked</span><span><i class="lg-off"></i>Left readable</span></span></div>
         <div id="zoombar"><button type="button" class="round" id="zout" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" id="zlabel" title="Show at actual size (1)"></button><button type="button" class="round" id="zin" aria-label="Zoom in" title="Zoom in (+)">+</button>
-          <button type="button" class="pillbtn" id="zfit" title="Fit the image (0)">Fit</button><span>Pinch or ⌘/Ctrl + scroll to zoom · hold space and drag to move</span>
+          <button type="button" class="pillbtn" id="zfit" aria-label="Fit the image" title="Fit the image (0)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span>Fit</span></button><span>Pinch or ⌘/Ctrl + scroll to zoom · hold space and drag to move</span>
           <button type="button" class="pillbtn" id="zdraw" aria-pressed="false" aria-label="Draw an area" title="Draw an area to mask" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/></svg>Draw</button></div>
         <div id="imgstatus"></div>
         <div class="state" id="busy" role="status" hidden><span class="spin" aria-hidden="true"></span><b id="busyt"></b><p id="busyp"></p></div>
