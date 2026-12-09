@@ -23,12 +23,14 @@
     --line:#ddd3f0; --line2:#e7def7; --line3:#bba7ee; --field-line:#cfc2ec; --drop-line:#8e6be8; --field:#faf7ff; --tint:#f7f3fe; --seg:#f1eafd;
     --accent:#5e2cd1; --accent-hover:#4a1fb0; --accent-ink:#3f1a94; --on-accent:#fff; --hit:#ffd9d6; --hit-line:#d9433b; --off:#f1e7f8; --shadow:0 8px 32px rgb(94 44 209 / .08);
     --mask-bg:#e3d7fb; --mask-line:#8e6be8; --open-line:#8a7ba8; --ok:#1e6b3a; --todo:#8a4b00; --bad:#9b1c31; --bad-bg:#fce8ec;
-    --warn-bg:#fff4e0; --warn-line:#f0d9a8; --warn-ink:#6b4300; --warn-btn:#b07a1a; --skel:#f6f2fa; --skel2:#efe9f6; --off-btn:#d9cfef; }
+    --warn-bg:#fff4e0; --warn-line:#f0d9a8; --warn-ink:#6b4300; --warn-btn:#b07a1a; --skel:#f6f2fa; --skel2:#efe9f6; --off-btn:#d9cfef;
+    --pill:#fff; --pill-line:#ddd3f0; }
   @media (prefers-color-scheme: dark) { :root { --page:linear-gradient(180deg,#221a36 0,#18151f 380px,#15141a 100%); --bg:#15141a; --card:#201e29; --ink:#f4eef6; --muted:#b4abc6; --muted2:#cbc2da; --soft-ink:#ddd4ea;
     --line:#38354a; --line2:#2f2c3e; --line3:#5b4e88; --field-line:#4a4266; --drop-line:#8a6fe0; --field:#1b1924; --tint:#252136; --seg:#2c2742;
     --accent:#a98bff; --accent-hover:#bea6ff; --accent-ink:#cdbbff; --on-accent:#210340; --hit:#5a2420; --hit-line:#ff7b72; --off:#2b2838; --shadow:none;
     --mask-bg:#3a2d6b; --mask-line:#8a6fe0; --open-line:#9a8cb8; --ok:#7fd49b; --todo:#f0b45c; --bad:#ff8a9b; --bad-bg:#4a1f2a;
-    --warn-bg:#3a2d12; --warn-line:#6b5420; --warn-ink:#f5d08a; --warn-btn:#a07a30; --skel:#262233; --skel2:#2e2940; --off-btn:#34304a; } }
+    --warn-bg:#3a2d12; --warn-line:#6b5420; --warn-ink:#f5d08a; --warn-btn:#a07a30; --skel:#262233; --skel2:#2e2940; --off-btn:#34304a;
+    --pill:#2c2742; --pill-line:#4a4266; } }
   * { box-sizing:border-box; }
   html { scrollbar-gutter:stable; }   /* the page does not shift when the scrollbar appears */
   body { margin:0; min-height:100vh; background:var(--page) var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -46,15 +48,17 @@
     background-image:linear-gradient(90deg, #ff6600 0%, #fb2872 55%, #7543e3 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
   @supports not ((background-clip:text) or (-webkit-background-clip:text)) { .brand { background-image:none; color:#fb2872; -webkit-text-fill-color:currentColor; } }
   @media (forced-colors: active) { .brand { background-image:none; color:CanvasText; -webkit-text-fill-color:CanvasText; } }
-  .pill { display:flex; align-items:center; gap:8px; margin:0; padding:8px 16px; border-radius:24px; background:var(--card); border:1px solid var(--line); font-size:14px; color:var(--soft-ink); }
-  .pill svg { width:16px; height:16px; flex:none; }
+  /* The promise stands a little above the page: white on the light page; in dark mode a violet a shade lighter than the top of
+     the page (the color of the cards there, greyer and darker, made it read as a hole). The lock in the accent color */
+  .pill { display:flex; align-items:center; gap:8px; margin:0; padding:8px 16px; border-radius:24px; background:var(--pill); border:1px solid var(--pill-line); font-size:14px; color:var(--soft-ink); }
+  .pill svg { width:16px; height:16px; flex:none; color:var(--accent-ink); }
   /* What the tool does, the three steps, the drop zone (the main action), then the settings, folded */
   .home { display:flex; flex-direction:column; gap:32px; padding-top:32px; }
   .intro { display:flex; flex-direction:column; gap:12px; }
   h1 { margin:0; font-size:44px; line-height:1.1; letter-spacing:-.025em; font-weight:800; text-wrap:balance; }
   /* The subtitle holds on one line of the home column (about 930 px at 17 px, for 992 px). Where it does not, it breaks at its
-     colon, not in the middle of a half: each half is kept whole on its line (on a phone, a half too long for the line wraps
-     within itself, in lines of even length) */
+     colon, not in the middle of a half: each half is kept whole on its line. On a phone neither half holds on a line: the
+     sentence then simply fills the width (its halves kept apart left ragged lines of two thirds of it) */
   .lede { margin:0; font-size:17px; line-height:1.5; color:var(--muted2); text-wrap:pretty; }
   .lede span { display:inline-block; text-wrap:balance; }
   .steps { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap:16px 32px; font-size:15px; line-height:1.4; color:var(--soft-ink); }
