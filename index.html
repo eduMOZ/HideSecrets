@@ -434,7 +434,6 @@
     .octl, .seg, #custom { flex:1 1 100%; }
     .seg label { flex:1; justify-content:center; padding:4px 10px; line-height:1.25; text-align:center; }
     #custom { justify-content:center; }
-    #lists { padding:16px; }
   }
   .cgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:24px; }
   /* A group: its box and name, how many of its types are masked, then its types set in under it, on a thin line */
@@ -449,6 +448,8 @@
   .cdetail { font-size:13px; line-height:1.4; color:var(--muted); }
   /* The user's own rules: set apart from the groups by a tint and a title of their own. One line of status per pattern */
   #lists { display:flex; flex-direction:column; gap:16px; padding:16px 20px; border:1px solid var(--line2); border-radius:16px; background:var(--tint); }
+  /* On a phone they are not a card in the card: a thin line above their title, and the fields on the card's whole width */
+  @media (max-width: 600px) { #lists { padding:16px 0 0; border:0; border-top:1px solid var(--line2); border-radius:0; background:none; } }
   .rtitle { font-size:16px; font-weight:700; }
   .rsub { font-size:14px; line-height:1.4; color:var(--muted2); }
   .rgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:16px 24px; }
