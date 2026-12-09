@@ -420,6 +420,8 @@
   .adl { grid-column:3; justify-self:end; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px 16px; }
   #dlhelp { font-size:13px; color:var(--soft-ink); }
   #dl { min-width:260px; padding:0 28px; }
+  #dl .dlm, #dl .dls { display:block; line-height:1.2; }
+  #dl .dls { font-size:12px; font-weight:500; opacity:.85; }
   @media (max-width: 960px) {
     #actions { grid-template-columns:minmax(0,1fr); }
     .asel, #unrev, .adl { grid-column:1; }
@@ -3250,7 +3252,8 @@ var I18N = { fr: {
   // The bar under the panels
   '{sel} of {n} files selected': 'Sélection : {sel} sur {n}',
   '1 file': '1 fichier',
-  'Download all (ZIP, {n} files)': 'Tout télécharger (ZIP, {n} fichiers)',
+  'Download all': 'Tout télécharger',
+  'ZIP · {n} files': 'ZIP · {n} fichiers',
   'Download clean copy': 'Télécharger la copie nettoyée',
   'No file could be read.': 'Aucun fichier n’a pu être lu.',
   'Select at least one file': 'Sélectionnez au moins un fichier',
@@ -3614,7 +3617,8 @@ var I18N = { fr: {
   // The bar under the panels
   '{sel} of {n} files selected': '{sel} von {n} ausgewählt',
   '1 file': '1 Datei',
-  'Download all (ZIP, {n} files)': 'Alle herunterladen (ZIP, {n} Dateien)',
+  'Download all': 'Alle herunterladen',
+  'ZIP · {n} files': 'ZIP · {n} Dateien',
   'Download clean copy': 'Bereinigte Kopie herunterladen',
   'No file could be read.': 'Keine Datei konnte gelesen werden.',
   'Select at least one file': 'Wählen Sie mindestens eine Datei aus',
@@ -4753,7 +4757,10 @@ translatePage();
     var sel = inZip(), total = zipFiles().length, many = files.length > 1, busy = sel.some(isReading);
     $('selcount').textContent = many ? Tn(total, '{sel} of {n} file selected', '{sel} of {n} files selected', { sel: sel.length }) : T('1 file');
     $('zbtns').hidden = !many;
-    $('dl').textContent = sel.length > 1 ? T('Download all (ZIP, {n} files)', { n: sel.length }) : T('Download clean copy');
+    // From two files on, a ZIP: the action on its line, what it gives under it, smaller (a long translation no longer cuts the
+    // parenthesis in two on a phone)
+    if (sel.length > 1) $('dl').replaceChildren(el('span', 'dlm', T('Download all')), el('span', 'dls', T('ZIP · {n} files', { n: sel.length })));
+    else $('dl').textContent = T('Download clean copy');
     $('dl').disabled = !sel.length || busy;
     $('dlhelp').textContent = !total ? T('No file could be read.') : !sel.length ? T('Select at least one file') : busy ? T('Available once the analysis is done.') : '';
     var todo = files.filter(toReview).length;

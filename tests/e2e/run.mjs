@@ -589,7 +589,7 @@ async function checkDownloadUi(browser, base) {
   const tool = await openTool(browser, base), { page } = tool;
   try {
     const st = () => page.evaluate(() => ({
-      sel: document.getElementById('selcount').textContent, label: document.getElementById('dl').textContent, off: document.getElementById('dl').disabled,
+      sel: document.getElementById('selcount').textContent, label: document.getElementById('dl').innerText.replace(/\s*\n\s*/g, ' / '), off: document.getElementById('dl').disabled,
       help: document.getElementById('dlhelp').textContent, unrev: document.getElementById('unrev').hidden ? '' : document.getElementById('unrevt').textContent,
       rows: [...document.querySelectorAll('.frow')].map((r) => r.querySelector('.fn').textContent + ': ' + r.querySelector('.st').textContent)
     }));
@@ -599,7 +599,7 @@ async function checkDownloadUi(browser, base) {
     await page.waitForFunction(() => document.querySelectorAll('.frow').length === 3 && !document.querySelector('.frow[data-state=busy]'), null, { timeout: 30000 });
     let s = await st();
     const first = s.rows[0].replace(/:.*/, '');   // the file shown first; the two others are not reviewed yet
-    if (s.sel !== '3 of 3 files selected' || s.label !== 'Download all (ZIP, 3 files)' || s.off) bad('download-zip', 'three files checked: ' + JSON.stringify(s));
+    if (s.sel !== '3 of 3 files selected' || s.label !== 'Download all / ZIP · 3 files' || s.off) bad('download-zip', 'three files checked: ' + JSON.stringify(s));
     if (s.unrev !== '2 files not reviewed yet') bad('download-review', 'two files not shown yet, the note says ' + JSON.stringify(s.unrev));
     let name = await save(() => page.click('#dl'));
     if (!/\.zip$/.test(name)) bad('download-zip', 'three files checked, the button gave ' + name);
@@ -625,7 +625,7 @@ async function checkDownloadUi(browser, base) {
     if (!s.off || s.help !== 'Select at least one file') bad('download-none', 'no file checked: ' + JSON.stringify(s));
     await page.click('#zinc');
     s = await st();
-    if (s.label !== 'Download all (ZIP, 3 files)' || s.off) bad('download-zip', 'all files checked again: ' + JSON.stringify(s));
+    if (s.label !== 'Download all / ZIP · 3 files' || s.off) bad('download-zip', 'all files checked again: ' + JSON.stringify(s));
   } catch (e) { bad('download-ui', String((e && e.message) || e)); } finally { await tool.ctx.close(); }
   return { problems };
 }
