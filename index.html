@@ -74,9 +74,9 @@
   .intro { display:flex; flex-direction:column; gap:12px; }
   h1 { margin:0; font-size:44px; line-height:1.1; letter-spacing:-.025em; font-weight:800; text-wrap:balance; }
   /* The subtitle holds on one line of the home column (about 930 px at 17 px, for 992 px), in each language: a translation is
-     kept that short (tests/e2e lang-ui measures it). Where it does not, it breaks at its
-     colon, not in the middle of a half: each half is kept whole on its line. On a phone neither half holds on a line: the
-     sentence then simply fills the width (its halves kept apart left ragged lines of two thirds of it) */
+     kept no longer than the English (tests/e2e lang-ui compares them). Where it does not, as with the wider font of many
+     Linux systems, it breaks at its colon, not in the middle of a half: each half is kept whole on its line. On a phone
+     neither half holds on a line: the sentence then simply fills the width (its halves kept apart left ragged lines of two thirds of it) */
   .lede { margin:0; font-size:17px; line-height:1.5; color:var(--muted2); text-wrap:pretty; }
   .lede span { display:inline-block; text-wrap:balance; }
   .steps { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap:16px 32px; font-size:15px; line-height:1.4; color:var(--soft-ink); }

@@ -402,16 +402,23 @@ function checkLangUi(browser, base) {
     open: !document.getElementById('langmenu').hidden, expanded: document.getElementById('langbtn').getAttribute('aria-expanded'),
     current: (document.querySelector('#langmenu [aria-current=true]') || {}).textContent, kept: localStorage.getItem('hidesecrets.lang'),
     kind: document.getElementById('kind').textContent, focus: document.activeElement && document.activeElement.id }));
-  // at home on a computer: the subtitle on one line, as in English, and the three fields of Your own rules aligned although
-  // their helps take different heights
+  // at home on a computer: the subtitle on no more lines than in English (one with the fonts of macOS or Windows, two with the
+  // wider font of the Linux runners, where English breaks too), and the three fields of Your own rules aligned although their
+  // helps take different heights
   const desk = (page) => page.evaluate(async () => {
-    const l = document.querySelector('.lede'), lines = Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight));
+    const l = document.querySelector('.lede'), lh = parseFloat(getComputedStyle(l).lineHeight), n = (e) => Math.round(e.getBoundingClientRect().height / lh);
+    const en = l.cloneNode(true);   // the English subtitle, in the same place and width
+    en.querySelectorAll('[data-t]').forEach((s) => { s.innerHTML = s.dataset.en; });
+    Object.assign(en.style, { position: 'absolute', visibility: 'hidden', width: l.getBoundingClientRect().width + 'px' });
+    l.after(en);
+    const lines = n(l), enLines = n(en);
+    en.remove();
     document.querySelector('#level input[value=sensitive]').click();
     if (document.getElementById('custom').getAttribute('aria-expanded') !== 'true') document.getElementById('custom').click();
     await new Promise((ok) => setTimeout(ok, 100));
     const tops = ['terms', 'keep', 'patterns'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().top));
     const helps = [...document.querySelectorAll('.rule .rhelp')].map((h) => { const r = document.createRange(); r.selectNodeContents(h); return Math.round(r.getBoundingClientRect().height); });   // the text, not its stretched row
-    return { lines, aligned: new Set(tops).size === 1 && tops[0] > 0, tops, helps };
+    return { lines, enLines, aligned: new Set(tops).size === 1 && tops[0] > 0, tops, helps };
   });
   return (async () => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'fr-FR' });
@@ -423,7 +430,7 @@ function checkLangUi(browser, base) {
       if (st.lang !== 'fr' || st.h1 !== 'Gardez privé ce qui doit le rester' || st.code !== 'FR' || st.label !== 'Langue\u00a0: Français' || st.current !== 'Français')
         bad('lang-detect', 'a browser asking for French does not get the page in French: ' + JSON.stringify(st));
       let d = await desk(page);
-      if (d.lines !== 1) bad('lang-lede', 'in French the subtitle takes ' + d.lines + ' lines on a computer, not one');
+      if (!(d.lines <= d.enLines)) bad('lang-lede', 'in French the subtitle takes ' + d.lines + ' lines on a computer, in English ' + d.enLines);
       if (!d.aligned) bad('lang-rules', 'in French the fields of Your own rules are not aligned: ' + JSON.stringify(d));
       await page.reload();
       const holes = await missing(page);
@@ -451,7 +458,7 @@ function checkLangUi(browser, base) {
       st = await look(page);
       if (st.lang !== 'de' || st.h1 !== 'Was privat ist, bleibt privat') bad('lang-kept', 'the choice of German was not kept after a reload: ' + JSON.stringify(st));
       d = await desk(page);
-      if (d.lines !== 1) bad('lang-lede', 'in German the subtitle takes ' + d.lines + ' lines on a computer, not one');
+      if (!(d.lines <= d.enLines)) bad('lang-lede', 'in German the subtitle takes ' + d.lines + ' lines on a computer, in English ' + d.enLines);
       if (!d.aligned || new Set(d.helps).size < 2) bad('lang-rules', 'in German the fields of Your own rules are not aligned (or the helps no longer differ, and the check proves nothing): ' + JSON.stringify(d));
       if (errors.length) bad('lang-errors', 'errors in the page: ' + JSON.stringify(errors.slice(0, 3)));
     } catch (e) { bad('lang-ui', String((e && e.message) || e)); } finally { await ctx.close(); }
