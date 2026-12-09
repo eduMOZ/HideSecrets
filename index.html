@@ -50,11 +50,12 @@
   .pill svg { width:16px; height:16px; flex:none; }
   /* What the tool does, the three steps, the drop zone (the main action), then the settings, folded */
   .home { display:flex; flex-direction:column; gap:32px; padding-top:32px; }
-  .intro { display:flex; flex-direction:column; gap:12px; max-width:720px; }
+  .intro { display:flex; flex-direction:column; gap:12px; }
   h1 { margin:0; font-size:44px; line-height:1.1; letter-spacing:-.025em; font-weight:800; text-wrap:balance; }
-  .lede { margin:0; font-size:18px; line-height:1.5; color:var(--muted2); text-wrap:pretty; }
-  /* The sentence breaks at its colon, not in the middle of a half: each half is kept whole on its line (on a phone, a half
-     too long for the line wraps within itself, in lines of even length) */
+  /* The subtitle holds on one line of the home column (about 930 px at 17 px, for 992 px). Where it does not, it breaks at its
+     colon, not in the middle of a half: each half is kept whole on its line (on a phone, a half too long for the line wraps
+     within itself, in lines of even length) */
+  .lede { margin:0; font-size:17px; line-height:1.5; color:var(--muted2); text-wrap:pretty; }
   .lede span { display:inline-block; text-wrap:balance; }
   .steps { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap:16px 32px; font-size:15px; line-height:1.4; color:var(--soft-ink); }
   .steps li { display:flex; flex-direction:column; gap:2px; }
