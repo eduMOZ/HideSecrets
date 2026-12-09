@@ -158,6 +158,15 @@
   button.primary:hover:not(:disabled) { background:var(--accent-hover); border-color:var(--accent-hover); }
   button:disabled { opacity:.4; cursor:default; }
   .home button.primary { min-height:48px; padding:0 24px; border-radius:24px; font-size:16px; }
+  /* On a phone the two buttons hold on one line, on the home page and in the bar above the review (15 px, still 44 px high,
+     without their ellipsis) */
+  @media (max-width: 600px) {
+    .home button.primary { min-height:44px; padding:0 14px; font-size:15px; white-space:nowrap; }
+    .home button.primary .ell { display:none; }
+    .dbtns { gap:8px; }
+    body.working #drop { gap:8px 12px; padding:10px 12px; }
+    body.working #drop .dbtns button { padding:0 14px; }
+  }
   .chip, .ghost { min-height:44px; padding:0 16px; border:1px solid var(--line3); border-radius:24px; background:var(--card); color:var(--accent-ink); font-size:15px; font-weight:600; }
   .ghost { min-height:48px; padding:0 20px; }
   .pastebox .ghost { border-color:var(--accent); }
@@ -490,8 +499,8 @@
         <span><b>Add more files.</b> Drop them here, or press <kbd class="key pk">Ctrl V</kbd> anywhere on this page to paste text or a screenshot.</span></div>
       <div class="dropover" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="dropn"></span></div>
       <div class="dbtns">
-        <button type="button" class="primary" id="pick">Choose files…</button>
-        <button type="button" class="primary" id="pickdir">Choose a folder…</button>
+        <button type="button" class="primary" id="pick">Choose files<span class="ell">…</span></button>
+        <button type="button" class="primary" id="pickdir">Choose a folder<span class="ell">…</span></button>
       </div>
       <p class="orkey">Or just press <kbd class="key key-lg pk">Ctrl V</kbd> anywhere to paste text or a screenshot</p>
       <div class="tries"><span class="tlead"><span class="wide">Not sure yet? Try with</span><span class="narrow">Not sure yet? Try a fake file:</span></span>
@@ -4582,7 +4591,7 @@ function makeSampleHar() {
   if (TOUCH) {
     document.querySelector('.orkey').textContent = 'Or paste text in the box below';
     $('paste').placeholder = 'Touch and hold here, then Paste.';
-    document.querySelector('.dropmini > span').innerHTML = '<b>Add more files.</b> Choose them with the buttons.';
+    document.querySelector('.dropmini > span').innerHTML = '<b>Add more files</b>';
     document.querySelector('.shotwrap').hidden = true;
   }
   function addPasted(t) {
