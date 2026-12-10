@@ -73,7 +73,7 @@
         "time": 40,
         "request": {
           "method": "GET",
-          "url": "https://api.nimbus.[CUSTOMER_1]/1.5/42/info/collections",
+          "url": "https://api.nimbus.[CUSTOMER_1]/1.5/[PERSONAL_1]/info/collections",
           "httpVersion": "HTTP/2",
           "headers": [
             {

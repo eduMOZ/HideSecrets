@@ -161,8 +161,8 @@ async function archiveTests() {
     eq('phone: spoken in German', run('Rückruf unter null eins sieben eins, zwei drei vier fünf sechs sieben'), 'Rückruf unter [PHONE_1]');
     eq('phone: zeros alone are no number', run('Rückruf: null null null null null null null null null'), 'Rückruf: null null null null null null null null null');
   }
-  {   // Firefox's network logs: a header written header="…" value="…" (HttpBaseChannel::SetRequestHeader), and the Hawk header of
-      // Firefox Sync (id, nonce and mac masked, ts kept)
+  {   // Firefox's network logs: a header written header="…" value="…" (HttpBaseChannel::SetRequestHeader), the Hawk header of Firefox Sync
+      // (id, nonce and mac masked, ts kept) and the account number in a Sync link (with the sensitive data only)
     const run = (t, o) => ctx.sanitize(t, ctx.detect(t, 'necko.log', o || {}));
     eq('header: as Firefox logs it', run('SetRequestHeader [this=7f1a header="authorization" value="Bearer 9c4e7a1f3b6d2e8a5c0f7b9d4e1a6c3f" merge=0]'),
       'SetRequestHeader [this=7f1a header="authorization" value="Bearer [SECRET_1]" merge=0]');
@@ -172,6 +172,9 @@ async function archiveTests() {
       'Authorization: Hawk id="[SECRET_1]", ts="1765350012", nonce="[SECRET_2]", mac="[SECRET_3]"');
     eq('header: Hawk as Firefox logs it', run('header="authorization" value="Hawk id="dGVzdC1pZC0xMjM0NTY", ts="1765350012", nonce="Xa9Lk2Qp", mac="q8Zt2mR5wK1v="" merge=0'),
       'header="authorization" value="Hawk id="[SECRET_1]", ts="1765350012", nonce="[SECRET_2]", mac="[SECRET_3]"" merge=0');
+    eq('sync: the account number in a link', run('POST /1.5/482913507/storage/tabs HTTP/1.1\nGET /1.5/482913507/info/collections\nGET /docs/1.5/7/guide', { sensitive: true }),
+      'POST /1.5/[PERSONAL_1]/storage/tabs HTTP/1.1\nGET /1.5/[PERSONAL_1]/info/collections\nGET /docs/1.5/7/guide');
+    eq('sync: kept at the level Secrets only', run('POST /1.5/482913507/storage/tabs HTTP/1.1'), 'POST /1.5/482913507/storage/tabs HTTP/1.1');
   }
   {   // titles, greetings and signatures, in the three languages; a team name signs no person
     const cases = [

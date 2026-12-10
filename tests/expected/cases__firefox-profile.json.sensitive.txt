@@ -45,5 +45,5 @@
 "HttpBaseChannel::SetRequestHeader [this=7f1a2b3c5a20 header=\"authorization\" value=\"Bearer [SECRET_10]\" merge=0]",
 "HttpBaseChannel::SetRequestHeader [this=7f1a2b3c5b40 header=\"authorization\" value=\"Hawk id=\"[SECRET_11]\", ts=\"1765350012\", nonce=\"[SECRET_12]\", mac=\"[SECRET_13]\"\" merge=0]",
 "HttpBaseChannel::SetRequestHeader [this=7f1a2b3c5b40 header=\"cookie\" value=\"theme=light; sync_sid=[SECRET_14]\" merge=0]",
-"nsHttpChannel::Init [this=7f1a2b3c5b40 uri=https://sync-1-us-west1-g.sync.example.org/1.5/482913507/storage/tabs]",
-"  POST /1.5/482913507/storage/tabs HTTP/1.1"]}}
+"nsHttpChannel::Init [this=7f1a2b3c5b40 uri=https://sync-1-us-west1-g.sync.example.org/1.5/[PERSONAL_1]/storage/tabs]",
+"  POST /1.5/[PERSONAL_1]/storage/tabs HTTP/1.1"]}}
