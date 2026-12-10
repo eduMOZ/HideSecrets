@@ -69,7 +69,7 @@
   #langmenu button[aria-current=true] { font-weight:700; }
   #langmenu button[aria-current=true] svg { visibility:visible; }
   @media (max-width: 600px) { .lang { order:1; margin-left:auto; } .pill { order:2; margin-left:0; } }
-  /* What the tool does, the three steps, the drop zone (the main action), then the settings, folded */
+  /* What the tool does, the four steps, the drop zone (the main action), then the settings, folded */
   .home { display:flex; flex-direction:column; gap:32px; padding-top:32px; }
   .intro { display:flex; flex-direction:column; gap:12px; }
   h1 { margin:0; font-size:44px; line-height:1.1; letter-spacing:-.025em; font-weight:800; text-wrap:balance; }
@@ -79,11 +79,14 @@
      neither half holds on a line: the sentence then simply fills the width (its halves kept apart left ragged lines of two thirds of it) */
   .lede { margin:0; font-size:17px; line-height:1.5; color:var(--muted2); text-wrap:pretty; }
   .lede span { display:inline-block; text-wrap:balance; }
-  .steps { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap:16px 32px; font-size:15px; line-height:1.4; color:var(--soft-ink); }
+  /* Four steps in a row on a computer, two by two on a tablet, one under the other on a phone (closer together there, so the
+     buttons of the drop zone stay on the first screen) */
+  .steps { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; font-size:15px; line-height:1.4; color:var(--soft-ink); }
+  @media (max-width: 1040px) { .steps { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   /* Each step: its number in a round badge (white, a card in dark mode), its title and line beside it. The list gives the order
      to screen readers, so the badge's digit is not read a second time */
-  .steps li { display:flex; align-items:center; gap:12px; }
-  .steps .num { flex:none; display:grid; place-items:center; width:32px; height:32px; border:1px solid var(--line3); border-radius:50%; background:var(--card); color:var(--accent-ink); font-size:15px; font-weight:700; line-height:1; }
+  .steps li { display:flex; align-items:flex-start; gap:12px; }
+  .steps .num { flex:none; margin-top:6px; display:grid; place-items:center; width:32px; height:32px; border:1px solid var(--line3); border-radius:50%; background:var(--card); color:var(--accent-ink); font-size:15px; font-weight:700; line-height:1; }
   .steps .stxt { display:flex; flex-direction:column; gap:2px; }
   .steps b { color:var(--ink); }
   @media (max-width: 600px) {
@@ -95,6 +98,7 @@
     h1 { font-size:32px; }
     .lede { font-size:16px; }
     .lede span { display:inline; }
+    .steps { grid-template-columns:minmax(0, 1fr); gap:8px; }
   }
   /* Once files are loaded: a compact bar that stays on screen, as wide as the work area */
   body.working header { position:sticky; top:0; z-index:20; display:flex; align-items:center; height:56px; padding:0; background:var(--bg); border-bottom:1px solid var(--line); box-shadow:0 1px 6px rgb(0 0 0 / .08); }
@@ -539,9 +543,10 @@
       <p class="lede"><span data-t>Sanitize logs, network captures, screenshots and support bundles:</span> <span data-t>mask secrets and personal data before you share them.</span></p>
     </section>
     <ol class="steps">
-      <li><span class="num" aria-hidden="true">1</span><span class="stxt"><b data-t>Drop or paste</b><span data-t>logs, configs, archives, screenshots</span></span></li>
-      <li><span class="num" aria-hidden="true">2</span><span class="stxt"><b data-t>Review what was found</b><span data-t>uncheck what can stay readable</span></span></li>
-      <li><span class="num" aria-hidden="true">3</span><span class="stxt"><b data-t>Download the clean copy</b><span data-t>the original is never changed</span></span></li>
+      <li><span class="num" aria-hidden="true">1</span><span class="stxt"><b data-t>Drop or paste</b><span data-t>files, text or screenshots</span></span></li>
+      <li><span class="num" aria-hidden="true">2</span><span class="stxt"><b data-t>Choose what to mask</b><span data-t>secrets only, or more</span></span></li>
+      <li><span class="num" aria-hidden="true">3</span><span class="stxt"><b data-t>Review what was found</b><span data-t>uncheck what is harmless</span></span></li>
+      <li><span class="num" aria-hidden="true">4</span><span class="stxt"><b data-t>Download the clean copy</b><span data-t>the original is not touched</span></span></li>
     </ol>
     <section id="drop" aria-label="Add files" data-ta="aria-label">
       <svg class="dropico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
@@ -3047,11 +3052,13 @@ var I18N = { fr: {
   'Sanitize logs, network captures, screenshots and support bundles:': 'Nettoyez journaux, captures réseau et d’écran, archives :',
   'mask secrets and personal data before you share them.': 'masquez secrets et données personnelles avant de les partager.',
   'Drop or paste': 'Déposez ou collez',
-  'logs, configs, archives, screenshots': 'journaux, configs, archives, captures',
-  'Review what was found': 'Vérifiez ce qui a été trouvé',
-  'uncheck what can stay readable': 'décochez ce qui peut rester lisible',
-  'Download the clean copy': 'Téléchargez la copie nettoyée',
-  'the original is never changed': 'l’original n’est jamais modifié',
+  'files, text or screenshots': 'fichiers, texte ou captures',
+  'Choose what to mask': 'Choisissez quoi masquer',
+  'secrets only, or more': 'secrets seulement, ou plus',
+  'Review what was found': 'Vérifiez les résultats',
+  'uncheck what is harmless': 'décochez ce qui est anodin',
+  'Download the clean copy': 'Téléchargez la copie',
+  'the original is not touched': 'l’original reste intact',
   'Add files': 'Ajouter des fichiers',
   'Drop logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots or a folder here': 'Déposez ici des journaux, des <b>.har</b>, des fichiers de configuration, des archives (<b>.zip</b>, <b>.tar.gz</b>), des captures d’écran ou un dossier',
   'Logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>) or screenshots': 'Journaux, <b>.har</b>, configurations, archives (<b>.zip</b>, <b>.tar.gz</b>) ou captures d’écran',
@@ -3412,11 +3419,13 @@ var I18N = { fr: {
   'Sanitize logs, network captures, screenshots and support bundles:': 'Logs, Netzwerkmitschnitte, Screenshots und Archive bereinigen:',
   'mask secrets and personal data before you share them.': 'Secrets und persönliche Daten vor dem Teilen maskieren.',
   'Drop or paste': 'Ablegen oder einfügen',
-  'logs, configs, archives, screenshots': 'Logs, Konfigurationen, Archive, Screenshots',
-  'Review what was found': 'Prüfen, was gefunden wurde',
-  'uncheck what can stay readable': 'abwählen, was lesbar bleiben darf',
-  'Download the clean copy': 'Bereinigte Kopie herunterladen',
-  'the original is never changed': 'das Original bleibt unverändert',
+  'files, text or screenshots': 'Dateien, Text, Screenshots',
+  'Choose what to mask': 'Maskierung auswählen',
+  'secrets only, or more': 'nur Secrets oder mehr',
+  'Review what was found': 'Ergebnisse prüfen',
+  'uncheck what is harmless': 'Harmloses abwählen',
+  'Download the clean copy': 'Kopie herunterladen',
+  'the original is not touched': 'das Original bleibt intakt',
   'Add files': 'Dateien hinzufügen',
   'Drop logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>), screenshots or a folder here': 'Logs, <b>.har</b>, Konfigurationsdateien, Archive (<b>.zip</b>, <b>.tar.gz</b>), Screenshots oder einen Ordner hier ablegen',
   'Logs, <b>.har</b>, configuration files, archives (<b>.zip</b>, <b>.tar.gz</b>) or screenshots': 'Logs, <b>.har</b>, Konfigurationsdateien, Archive (<b>.zip</b>, <b>.tar.gz</b>) oder Screenshots',
