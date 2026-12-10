@@ -18,6 +18,7 @@ The [`examples/demo/`](../examples/demo/) folder is a demo kit you can drop on t
 | [`customer-email.txt`](../examples/cases/customer-email.txt) | An email from a customer describing their problem and pasting a secret and passwords along the way (including one written in French) |
 | [`directory-and-cloud.txt`](../examples/cases/directory-and-cloud.txt) | LDAP/Active Directory entries (DN, `uid=`, SID, `sAMAccountName`), labeled cloud accounts (tenant, subscription, account, project, ARN), one-time codes, recovery codes, reset links, `git@host:path`; `client_id`, `uidNumber` and `default` stay visible |
 | [`browsing.har`](../examples/cases/browsing.har) | A browser network export: credentials sent at sign-in, session cookie, access token, customer domain |
+| [`firefox-profile.json`](../examples/cases/firefox-profile.json) | A Firefox profile recorded with logging on: the log lines kept as markers hold `Authorization` and `Proxy-Authorization` headers, session cookies, an OAuth code and a token in a WebSocket link; its tables (runs of `null`, times as decimals) stay as they are, and the clean copy is still valid JSON |
 | [`kubernetes.yaml`](../examples/cases/kubernetes.yaml) | A kubeconfig (key data, token) and a Kubernetes `Secret`; a `ConfigMap` and a public certificate stay readable |
 | [`commands.sh`](../examples/cases/commands.sh) | Commands from a shell history: `curl -u`, `--password`, `mysql -p`, `sshpass`, an API key header, an exported token |
 | [`netrc.conf`](../examples/cases/netrc.conf) | A `.netrc` file, in its two layouts |

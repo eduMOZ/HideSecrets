@@ -46,4 +46,5 @@ Your own words and patterns are masked as `[CUSTOMER_n]` and `[CUSTOM_n]`: see [
 - Identifiers that are not secret: `client_id`, service account names, UUIDs (`crontab_id=…`), Kubernetes pod names, container image names (`owner/image`), commit hashes
 - Paths to key files (`private_key: /app/secrets/hub-private-key`): the path is not the key
 - Values that look like code or an ordinary word (`theme=dark`, `${VARIABLE}`, `true`)
+- The tables of numbers in JSON, as in a Firefox profile: a run of `null` is no phone number spelled out in German (`null` is zero there), decimals side by side in a list are no GPS position, and the whole part of a decimal number is no card number
 - What you list in [Words to never mask](custom-rules.md#words-to-never-mask) (sensitive data only, never a secret)

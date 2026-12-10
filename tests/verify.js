@@ -147,11 +147,19 @@ async function archiveTests() {
     // the product settings give the patterns when the page gives none (config.example.js: NIM-######)
     eq('patterns: from the product settings', ctx.sanitize('id NIM-004211', ctx.detect('id NIM-004211', 'x.txt', { sensitive: true })), 'id [CUSTOM_1]');
   }
-  {   // JSON stays valid JSON (a Firefox profile still opens): a value masked outside a string gets its placeholder in quotes
+  {   // JSON stays valid JSON (a Firefox profile still opens): a value masked outside a string gets its placeholder in quotes; the tables
+      // of a profile (runs of nulls, times as decimals) are no phone number, no position and no card
     const run = (t) => ctx.sanitize(t, ctx.detect(t, 'x.json', { sensitive: true }));
     eq('json: a number masked in quotes', run('{"n":4111111111111111,"s":"card 4111111111111111"}'), '{"n":"[BANK_1]","s":"card [BANK_1]"}');
     eq('json: JSON Lines too', run('{"n":4111111111111111}\n{"n":1}'), '{"n":"[BANK_1]"}\n{"n":1}');
     eq('json: no quotes in a text that is not JSON', run('card 4111111111111111 {'), 'card [BANK_1] {');
+    eq('json: a decimal number is no card', run('{"t":4600496292114.3,"u":0.4111111111111111}'), '{"t":4600496292114.3,"u":0.4111111111111111}');
+    eq('json: the tables of a profile stay', run('{"stack":[null,null,null,null,null,null,null,null,null,null],"time":[0.6534,1.6521,2.6577,3.6612]}'),
+      '{"stack":[null,null,null,null,null,null,null,null,null,null],"time":[0.6534,1.6521,2.6577,3.6612]}');
+    eq('json: a position in a pair', run('{"coordinates":[2.35222,48.85661]}'), '{"coordinates":["[DEVICE_1]"]}');
+    eq('position: in a text, and beside a CSV id', run('Location: 48.85661, 2.35222\n1042,48.85661,2.35222,Paris'), 'Location: [DEVICE_1]\n1042,[DEVICE_2],Paris');
+    eq('phone: spoken in German', run('Rückruf unter null eins sieben eins, zwei drei vier fünf sechs sieben'), 'Rückruf unter [PHONE_1]');
+    eq('phone: zeros alone are no number', run('Rückruf: null null null null null null null null null'), 'Rückruf: null null null null null null null null null');
   }
   {   // titles, greetings and signatures, in the three languages; a team name signs no person
     const cases = [

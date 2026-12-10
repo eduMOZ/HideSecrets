@@ -1887,7 +1887,7 @@ function ibanOcrOk(s) {
   if (ibanOk(s)) return true;
   return ['5', '8'].some(function (sv) { return ibanOk(s.slice(0, 2) + s.slice(2).replace(/[OBIlSZ]/g, function (c) { return { O: '0', B: '8', I: '1', l: '1', S: sv, Z: '2' }[c]; })); });   // S stands for 5 or 8
 }
-var CARD_RE = /(?<![\d-])\d(?:[ -]?\d){12,18}(?![\d-])/g;
+var CARD_RE = /(?<![\d-]|\d\.)\d(?:[ -]?\d){12,18}(?![\d-]|\.\d)/g;   // a decimal number (1766165494918.82, a time in a profile) is no card
 var CARD_IIN = /^(?:4|5[1-5]|2[2-7]|3[47]|35|6011|65)/;
 var MAC_RE = /(?<![\w:-])[0-9A-Fa-f]{2}(?:[:-][0-9A-Fa-f]{2}){5}(?![\w:-])/g;
 var IPV6_RE = /(?<![\w:.])(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6})?::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6})?)(?![\w:])/gi;
@@ -2007,12 +2007,20 @@ function piiPass(text, out, privateIps) {
       });
     }
   }
+  // "null" is zero in German, but a run of nulls alone is a list of empty values (JSON, a Firefox profile), not a number
   [SPOKEN_PHONE_FR, SPOKEN_PHONE_EN, SPOKEN_PHONE_DE].forEach(function (re) {
     re.lastIndex = 0;
-    while ((m = re.exec(text))) add(m.index, m.index + m[0].length, 'Phone number', 'PHONE');
+    while ((m = re.exec(text))) if (!/^null(?:[\s,\/.-]+null)*$/i.test(m[0])) add(m.index, m.index + m[0].length, 'Phone number', 'PHONE');
   });
+  // Two decimals side by side inside a longer list of decimals or nulls are values of a table (the times of a Firefox
+  // profile), not a position; an integer beside them, as the id column of a CSV, does not make a list
   GPS_RE.lastIndex = 0;
-  while ((m = GPS_RE.exec(text))) add(m.index, m.index + m[0].length, 'Device or location', 'DEVICE');
+  while ((m = GPS_RE.exec(text))) {
+    var gEnd = m.index + m[0].length;
+    if (/(?:\d\.\d+|\bnull|\btrue|\bfalse)[ \t]*,[ \t]*$/.test(text.slice(Math.max(0, m.index - 40), m.index)) ||
+        /^[ \t]*,[ \t]*(?:-?\d+\.\d|null\b|true\b|false\b)/.test(text.slice(gEnd, gEnd + 40))) continue;
+    add(m.index, gEnd, 'Device or location', 'DEVICE');
+  }
   DMS_RE.lastIndex = 0;
   while ((m = DMS_RE.exec(text))) add(m.index, m.index + m[0].length, 'Device or location', 'DEVICE');
   UNC_USER_RE.lastIndex = 0;
