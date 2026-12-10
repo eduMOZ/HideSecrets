@@ -36,8 +36,8 @@ HideSecrets finds these values, replaces them with readable placeholders (`[SECR
 
 ## How to use it
 
-1. **Choose what to mask** in the card **What gets masked**: **Secrets only**, or **Secrets & sensitive data**.
-2. **Give it some content**: paste text or a screenshot (⌘ V on a Mac, Ctrl V elsewhere), or drop files, an archive or a folder.
+1. **Give it some content**: paste text or a screenshot (⌘ V on a Mac, Ctrl V elsewhere), or drop files, an archive or a folder.
+2. **Choose what to mask** in the card **What gets masked**: **Secrets only**, or **Secrets & sensitive data**. Files already there are analyzed again at once.
 3. **Review**: every value found is masked and listed on the right. Uncheck what should stay readable; on an image, draw a rectangle over anything that was missed.
 4. **Download** the clean copy, or a ZIP for several files. The originals are never changed.
 
