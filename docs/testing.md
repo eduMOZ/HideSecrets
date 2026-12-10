@@ -38,7 +38,7 @@ For each text example, demo folder included, [`tests/expected/`](../tests/expect
 node tests/verify.js
 ```
 
-The script reads the engine straight from `index.html` and reports the first difference. After an intentional change to the rules, `node tests/verify.js --update` regenerates the expected results. **Review them before committing**: they are the reference for what must be masked.
+The script reads the engine straight from `index.html` and reports the first difference. A JSON example (`.har`, `.json`, JSON Lines) must also stay valid JSON once cleaned, at each level. After an intentional change to the rules, `node tests/verify.js --update` regenerates the expected results. **Review them before committing**: they are the reference for what must be masked.
 
 The same script also builds small archives in memory (zip, tar.gz, gz) and checks that the reader unpacks them, cleans their paths, reports encrypted entries and stops an oversized one.
 

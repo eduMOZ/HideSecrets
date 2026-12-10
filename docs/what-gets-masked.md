@@ -30,6 +30,8 @@ Your own words and patterns are masked as `[CUSTOMER_n]` and `[CUSTOM_n]`: see [
 
 **A given value always gets the same placeholder, and different values get different ones**, so you can still follow relationships in a cleaned file.
 
+**A JSON file stays valid JSON** (a HAR, JSON Lines, a Firefox profile): a value masked outside quotes, such as a number, gets its placeholder in quotes (`"[BANK_1]"`), so the file still opens in the tool that made it.
+
 ## The customer domain and other domains
 
 **The customer domain** is listed with the network items, with one checkbox for all its occurrences. Once known, it is masked wherever it appears (`NO_PROXY=<vendor>.<customer>`, `sso.<customer>`…) and in every other file of the session.

@@ -36,6 +36,12 @@ function walk(dir, rel) {
     .flatMap((e) => e.isDirectory() ? walk(path.join(dir, e.name), rel + e.name + '/') : [rel + e.name]);
 }
 const SKIP = /\.(png|jpe?g|webp|gif|bmp)$|(^|\/)README\.md$/i;
+// One JSON value, or one per line (JSON Lines)
+function validJson(t) {
+  try { JSON.parse(t); return true; } catch (e) {
+    return t.split('\n').every((l) => { if (!l.trim()) return true; try { JSON.parse(l); return true; } catch (e2) { return false; } });
+  }
+}
 for (const rel of walk(examplesDir, '').filter((n) => !SKIP.test(n))) {
   const name = path.basename(rel), flat = rel.replace(/\//g, '__');   // expected results are kept flat: cases__german.txt.secret.txt
   const text = fs.readFileSync(path.join(examplesDir, rel), 'utf8');
@@ -43,6 +49,8 @@ for (const rel of walk(examplesDir, '').filter((n) => !SKIP.test(n))) {
     const actual = ctx.sanitize(text, ctx.detect(text, name, LEVELS[level]));
     const file = path.join(expectedDir, flat + '.' + level + '.txt');
     const label = (flat + ' (' + level + ')').padEnd(42);
+    // a JSON file (a .har, a Firefox profile, JSON Lines) must stay valid once cleaned, or no tool opens it again
+    if (/\.(json|har)$/i.test(name) && !validJson(actual)) { console.log('NOT JSON  ' + label + ' the clean copy is no longer valid JSON'); mismatches++; }
     if (update) {
       fs.mkdirSync(expectedDir, { recursive: true });
       fs.writeFileSync(file, actual);
@@ -138,6 +146,12 @@ async function archiveTests() {
     eq('patterns: a long blob stays fast', Date.now() - t0 < 2000, true);
     // the product settings give the patterns when the page gives none (config.example.js: NIM-######)
     eq('patterns: from the product settings', ctx.sanitize('id NIM-004211', ctx.detect('id NIM-004211', 'x.txt', { sensitive: true })), 'id [CUSTOM_1]');
+  }
+  {   // JSON stays valid JSON (a Firefox profile still opens): a value masked outside a string gets its placeholder in quotes
+    const run = (t) => ctx.sanitize(t, ctx.detect(t, 'x.json', { sensitive: true }));
+    eq('json: a number masked in quotes', run('{"n":4111111111111111,"s":"card 4111111111111111"}'), '{"n":"[BANK_1]","s":"card [BANK_1]"}');
+    eq('json: JSON Lines too', run('{"n":4111111111111111}\n{"n":1}'), '{"n":"[BANK_1]"}\n{"n":1}');
+    eq('json: no quotes in a text that is not JSON', run('card 4111111111111111 {'), 'card [BANK_1] {');
   }
   {   // titles, greetings and signatures, in the three languages; a team name signs no person
     const cases = [

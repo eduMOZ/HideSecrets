@@ -2421,16 +2421,40 @@ function keepMatch(d, entries, always) {
   return '';
 }
 
+// The strings of a JSON file or of JSON Lines, as [start, end) with their quotes; null when the text is not JSON
+function jsonStrings(text) {
+  if (!/^\s*[\[{]/.test(text)) return null;
+  try { JSON.parse(text); } catch (e) {
+    var lines = text.split('\n');
+    for (var l = 0; l < lines.length; l++) { if (lines[l].trim()) try { JSON.parse(lines[l]); } catch (e2) { return null; } }
+  }
+  var res = [], i = 0, n = text.length;
+  while (i < n) {
+    if (text.charCodeAt(i) !== 34) { i++; continue; }
+    var s = i++;
+    while (i < n && text.charCodeAt(i) !== 34) i += text.charCodeAt(i) === 92 ? 2 : 1;
+    res.push([s, ++i]);
+  }
+  return res;
+}
+
 // A given value always gets the same placeholder; different values stay distinguishable.
 // "shared" (from batchNumbering) makes that true across the files of a batch: the same value has the same
 // placeholder in every file, so a reader (or an AI assistant) can follow it from one file to the next.
+// A JSON file stays valid JSON (a Firefox profile still opens): a value masked outside a string, a number, gets its placeholder in quotes.
 function sanitize(text, dets, shared) {
-  var nums = shared ? shared.nums : {}, counts = shared ? shared.counts : {}, out = '', pos = 0;
+  var nums = shared ? shared.nums : {}, counts = shared ? shared.counts : {}, out = '', pos = 0, si = 0;
+  var strs = dets.some(function (d) { return d.checked; }) ? jsonStrings(text) : null;
   dets.forEach(function (d) {
     if (!d.checked) return;
     var p = d.prefix || 'SECRET', k = p + '|' + d.key;
     if (!(k in nums)) nums[k] = counts[p] = (counts[p] || 0) + 1;
-    out += text.slice(pos, d.start) + '[' + p + '_' + nums[k] + ']';
+    var ph = '[' + p + '_' + nums[k] + ']';
+    if (strs) {
+      while (si < strs.length && strs[si][1] <= d.start) si++;
+      if (!(si < strs.length && strs[si][0] < d.start)) ph = '"' + ph + '"';
+    }
+    out += text.slice(pos, d.start) + ph;
     pos = d.end;
   });
   return out + text.slice(pos);
