@@ -161,6 +161,18 @@ async function archiveTests() {
     eq('phone: spoken in German', run('Rückruf unter null eins sieben eins, zwei drei vier fünf sechs sieben'), 'Rückruf unter [PHONE_1]');
     eq('phone: zeros alone are no number', run('Rückruf: null null null null null null null null null'), 'Rückruf: null null null null null null null null null');
   }
+  {   // Firefox's network logs: a header written header="…" value="…" (HttpBaseChannel::SetRequestHeader), and the Hawk header of
+      // Firefox Sync (id, nonce and mac masked, ts kept)
+    const run = (t, o) => ctx.sanitize(t, ctx.detect(t, 'necko.log', o || {}));
+    eq('header: as Firefox logs it', run('SetRequestHeader [this=7f1a header="authorization" value="Bearer 9c4e7a1f3b6d2e8a5c0f7b9d4e1a6c3f" merge=0]'),
+      'SetRequestHeader [this=7f1a header="authorization" value="Bearer [SECRET_1]" merge=0]');
+    eq('header: Basic with its padding', run('header="proxy-authorization" value="Basic dXNlcjpwYXNzd29yZA==" merge=0'), 'header="proxy-authorization" value="Basic [SECRET_1]" merge=0');
+    eq('header: a cookie as Firefox logs it', run('header="cookie" value="theme=light; sync_sid=f3a9c1e7b5d24f8a6c0e" merge=0'), 'header="cookie" value="theme=light; sync_sid=[SECRET_1]" merge=0');
+    eq('header: Hawk', run('Authorization: Hawk id="dGVzdC1pZC0xMjM0NTY", ts="1765350012", nonce="Xa9Lk2Qp", mac="q8Zt2mR5wK1v+u/PiOkMnBc="'),
+      'Authorization: Hawk id="[SECRET_1]", ts="1765350012", nonce="[SECRET_2]", mac="[SECRET_3]"');
+    eq('header: Hawk as Firefox logs it', run('header="authorization" value="Hawk id="dGVzdC1pZC0xMjM0NTY", ts="1765350012", nonce="Xa9Lk2Qp", mac="q8Zt2mR5wK1v="" merge=0'),
+      'header="authorization" value="Hawk id="[SECRET_1]", ts="1765350012", nonce="[SECRET_2]", mac="[SECRET_3]"" merge=0');
+  }
   {   // titles, greetings and signatures, in the three languages; a team name signs no person
     const cases = [
       ['Bonjour Madame Dupont, voici le dossier.', 'Bonjour Madame [PERSON_1], voici le dossier.'],

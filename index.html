@@ -859,8 +859,13 @@ var RULES = [
   { type: 'Private key (PEM, cut)', g: 0, re: /-----BEGIN [A-Z ]*PRIVATE KEY-----(?:[ \t]*\r?\n[ \t]*[A-Za-z0-9+\/=]{16,}[ \t]*)+/gd },
   { type: 'JWT', g: 0, re: /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/gd },
   { type: 'Known API key', g: 0, re: /(?<![\w-])(?:AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35})\b/gd },
-  { type: 'Authorization header', g: 1, any: true, re: /authorization(?:\\?["'])?[ \t]*[:=][ \t]*(?:\\?["'])?(?:(?:Bearer|Basic|Token|Digest|Negotiate)\s+)?([^\s"'\\,;]{4,})/gid },
-  { type: 'Cookie header', g: 1, needsEq: true, cookie: true, re: new RegExp('(?:\\b|(?<=[a-z]))(?:' + lang('cookieHeader') + ')(?:\\\\?["\'])?[ \\t]*[:=][ \\t]*(?:\\\\?["\'])?([^\\r\\n"\\\\]{4,})', 'gid') },
+  // Also as Firefox's network logs write it (HttpBaseChannel::SetRequestHeader): header="authorization" value="Bearer …".
+  // Hawk (Firefox Sync) and Digest give named values (id="…", mac="…"), masked one by one by the rule after: not the scheme's name.
+  { type: 'Authorization header', g: 1, any: true, re: /authorization(?:\\?["'])?(?:[ \t]+value)?[ \t]*[:=][ \t]*(?:\\?["'])?(?:(?:Bearer|Basic|Token|Digest|Negotiate|Hawk)\s+)?(?!(?:Hawk|Digest)\s)(?!(?:id|username|realm|nonce|uri|response|cnonce|qop|nc|opaque|algorithm|ts|mac|hash|ext)=)([^\s"'\\,;]{4,})/gid },
+  // Hawk: Hawk id="…", ts="…", nonce="…", mac="…". The id of Firefox Sync holds the account (its uid, node, hashed ids): id, nonce,
+  // mac and ext are masked, ts stays (a time, it helps diagnosis)
+  { type: 'Authorization header', g: 1, any: true, re: /(?<=\bHawk[ \t]+(?:[A-Za-z]+=\\?"[^"\\]*\\?",[ \t]*)*)(?:id|nonce|mac|ext)=\\?"([^"\\]+)/gid },
+  { type: 'Cookie header', g: 1, needsEq: true, cookie: true, re: new RegExp('(?:\\b|(?<=[a-z]))(?:' + lang('cookieHeader') + ')(?:\\\\?["\'])?(?:[ \\t]+value)?[ \\t]*[:=][ \\t]*(?:\\\\?["\'])?([^\\r\\n"\\\\]{4,})', 'gid') },
   // ("dient_secret", "dlient_secret": OCR reads "cl" as "d" or "dl"; a colon lost by the OCR leaves a space before a value with a digit)
   // A cookie with its attributes, whose header the OCR lost or misread: "Sitzungscooki portal_sitzung=demo_…; Secure; HttpOnly"
   { type: 'Cookie (with attributes)', g: 2, cookieLike: true, re: /(?<![\w.-])([A-Za-z0-9_.-]{2,40})=([^\s;"']{6,})(?=;[ \t]*(?:[A-Za-z0-9_.-]+(?:=[^\s;]*)?;[ \t]*)*(?:Secure|HttpOnly|Path|Domain|SameSite|Expires|Max-Age)\b)/gd },

@@ -6,8 +6,8 @@
 "pages":[{"tabID":6442450945,"innerWindowID":6442450946,"url":"https://shop.example.com/cart","embedderInnerWindowID":0},{"tabID":6442450945,"innerWindowID":6442450951,"url":"https://login.example.com/oauth/authorize?client_id=shop-web","embedderInnerWindowID":0}],
 "threads":[{"name":"Socket Thread","processType":"default","processName":"Parent Process","pid":"40712","tid":40733,"registerTime":1.0021,"unregisterTime":null,
 "samples":{"length":12,"stack":[null,0,0,1,null,null,null,null,null,null,null,null],"time":[0.6534,1.6521,2.6577,3.6612,4.6630,5.6648,6.6702,7.6713,8.6745,9.6781,10.6802,11.6839],"weight":null,"weightType":"samples","threadCPUDelta":[null,412,388,951,12,0,0,0,0,0,0,0]},
-"markers":{"length":12,"category":[1,1,1,1,1,1,1,1,1,1,1,1],"phase":[0,0,0,0,0,0,0,0,0,0,0,0],"startTime":[1.2018,1.2033,1.2049,1.2051,1.2066,2.0471,2.5132,3.0094,3.6208,4.1157,4.8840,5.2263],"endTime":[null,null,null,null,null,null,null,null,null,null,null,null],
-"name":[0,0,0,0,0,0,0,0,0,0,0,0],"data":[
+"markers":{"length":17,"category":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"phase":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"startTime":[1.2018,1.2033,1.2049,1.2051,1.2066,2.0471,2.5132,3.0094,3.6208,4.1157,4.8840,5.2263,5.4410,5.4423,5.4431,5.4436,5.4440],"endTime":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+"name":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"data":[
 {"type":"Log","module":"D/nsHttp","name":1},
 {"type":"Log","module":"D/nsHttp","name":2},
 {"type":"Log","module":"D/nsHttp","name":3},
@@ -19,7 +19,12 @@
 {"type":"Log","module":"D/nsHttp","name":9},
 {"type":"Log","module":"D/nsHttp","name":10},
 {"type":"Log","module":"D/nsHostResolver","name":11},
-{"type":"Log","module":"D/nsHttp","name":12}]},
+{"type":"Log","module":"D/nsHttp","name":12},
+{"type":"Log","module":"D/nsHttp","name":15},
+{"type":"Log","module":"D/nsHttp","name":16},
+{"type":"Log","module":"D/nsHttp","name":17},
+{"type":"Log","module":"D/nsHttp","name":18},
+{"type":"Log","module":"D/nsHttp","name":19}]},
 "stackTable":{"length":2,"frame":[0,1],"prefix":[null,0]},"frameTable":{"length":2,"address":[183745,-1],"func":[0,1],"line":[null,1187],"column":[null,17],"category":[1,1],"subcategory":[0,0],"inlineDepth":[0,0],"nativeSymbol":[null,null],"innerWindowID":[null,null]},
 "funcTable":{"length":2,"name":[13,14],"isJS":[false,false],"relevantForJS":[false,false],"resource":[-1,-1],"fileName":[null,null],"lineNumber":[null,null],"columnNumber":[null,null]}}],
 "counters":[{"name":"malloc","category":"Memory","description":"Amount of allocated memory","samples":{"length":4,"time":[0.5123,1.5234,2.5345,3.5456],"count":[10240,-2048,4096,1024],"number":[12,3,5,1]}}],
@@ -36,4 +41,9 @@
 "nsFile: open /Users/[USERNAME_1]/Library/Application Support/Firefox/Profiles/k3j9x2a1.default-release/cookies.sqlite",
 "nsHostResolver: lookup sync.example.org done, 2 addresses",
 "nsHttpChannel::OnStartRequest [this=7f1a2b3c4d00 status=0 response=200]",
-"nsSocketTransportService::Run","nsHttpConnection::OnSocketWritable"]}}
+"nsSocketTransportService::Run","nsHttpConnection::OnSocketWritable",
+"HttpBaseChannel::SetRequestHeader [this=7f1a2b3c5a20 header=\"authorization\" value=\"Bearer [SECRET_10]\" merge=0]",
+"HttpBaseChannel::SetRequestHeader [this=7f1a2b3c5b40 header=\"authorization\" value=\"Hawk id=\"[SECRET_11]\", ts=\"1765350012\", nonce=\"[SECRET_12]\", mac=\"[SECRET_13]\"\" merge=0]",
+"HttpBaseChannel::SetRequestHeader [this=7f1a2b3c5b40 header=\"cookie\" value=\"theme=light; sync_sid=[SECRET_14]\" merge=0]",
+"nsHttpChannel::Init [this=7f1a2b3c5b40 uri=https://sync-1-us-west1-g.sync.example.org/1.5/482913507/storage/tabs]",
+"  POST /1.5/482913507/storage/tabs HTTP/1.1"]}}
